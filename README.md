@@ -15,7 +15,7 @@ the lecture notes, in-class activities, and tutorials for one subject area.
 
 | | What it is |
 |---|---|
-| 🥽 **[Introduction to VR](#introduction-to-vr)** | Seven **interactive HTML lecture-note topics**, **30 Unity project skeletons** (one per class meeting), and a **Git/GitHub tutorial** for student VR teams. |
+| 🥽 **[Introduction to VR](#introduction-to-vr)** | Seven **interactive HTML lecture-note topics**, **in-class activities** for every class meeting, and a **Git/GitHub tutorial** for student VR teams. |
 | 🧪 **[Advanced Game Testing and Debugging](#advanced-game-testing-and-debugging)** | A **course hub** with a 30-session calendar, **eight interactive lessons** (Unity and Unreal side by side), and **30 activity briefs**. |
 
 > A companion repository, **Resources for AI Courses**, holds the same kind of material for
@@ -25,7 +25,7 @@ the lecture notes, in-class activities, and tutorials for one subject area.
 
 ## Introduction to VR
 
-A 15-week introduction to virtual reality and game development in **Unity 6.5 (6000.5.x)**
+A 15-week introduction to virtual reality and game development in **Unity**
 targeting **Meta Quest 3**. The whole course is built around one running project —
 *Realm of Legends*, a VR adventure quest game — that grows by one milestone per topic, and every
 in-class activity is a stepping stone toward the milestone due in that topic.
@@ -57,14 +57,14 @@ Pages, or from any static host, online or offline.
 
 ### 🎮 [Activities](./Introduction%20to%20VR/Activities)
 
-Thirty small Unity projects, one per class meeting. Each folder is a **complete Unity 6.5 project
-skeleton**: open it in Unity Hub, import the two XR Interaction Toolkit samples, run
+Topic 1 is a gentle start in **Unity 6.3 LTS** for people who have never used Unity. For Topics 2 to 7,
+each folder is a **complete Unity 6.5 project skeleton**: open it in Unity Hub, import the two XR Interaction Toolkit samples, run
 **Activity > Build Starter Scene**, read the project's `README.md`, and implement the numbered
 TODOs in `Assets/Scripts/`.
 
 | Topic | Activities |
 |---|---|
-| [1 · Introduction to VR](./Introduction%20to%20VR/Activities/Topic-1-Introduction-to-VR) | Hello Elaria · Mock View Studio · Story Beats in Space · Greybox Elaria |
+| [1 · Introduction to VR](./Introduction%20to%20VR/Activities/Topic-1-Introduction-to-VR) | Team Up and Set Up · Your First Unity App · Your First Quest App · Mock View Gallery |
 | [2 · VR Game Design Principles](./Introduction%20to%20VR/Activities/Topic-2-VR-Game-Design-Principles) | Grab the Shard · First Steps · Menus in Space · Build to Quest and Measure |
 | [3 · 3D Modeling and VR Environments](./Introduction%20to%20VR/Activities/Topic-3-3D-Modeling-and-VR-Environments) | Plant the Forest · Mountain Pass · Make It Fast · Ancient Ruins |
 | [4 · VR Interaction and UI](./Introduction%20to%20VR/Activities/Topic-4-VR-Interaction-and-UI) | Inventory · Speak with the Sage · Runestone Puzzle · Usability Lab |
@@ -88,7 +88,7 @@ experience; Windows (PowerShell) and macOS (Terminal) commands side by side.
 
 ### Requirements
 
-Unity 6.5 (6000.5.x) with Android Build Support · XR Interaction Toolkit 3.5 · OpenXR 1.17 ·
+Unity with Android Build Support (6.3 LTS for Topic 1, 6.5 for the projects in Topics 2 to 7) · XR Interaction Toolkit 3.5 · OpenXR 1.17 ·
 Visual Studio Code · a Meta Quest 3 for porting. Packages resolve automatically on first open of
 an activity. The lecture notes need only a browser.
 

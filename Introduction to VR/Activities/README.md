@@ -1,5 +1,7 @@
 # Introduction to VR In-Class Activities — Realm of Legends stepping stones
 
+> **New to Unity? Start with Topic 1.** Topic 1 is a gentle introduction in **Unity 6.3 LTS**, with step-by-step guides. The description below is for Topics 2 to 7, which are being simplified one topic at a time and still use Unity 6.5 projects.
+
 Thirty small Unity projects, one per class meeting. Each folder is a complete Unity 6.5 project skeleton: open it in Unity Hub, import the two XR Interaction Toolkit samples, run **Activity > Build Starter Scene**, read the project's `README.md`, and implement the numbered TODOs in `Assets/Scripts/`. Every activity is a stepping stone toward that topic's course-project milestone.
 
 ## How a class meeting runs
@@ -20,10 +22,10 @@ Unity 6.5 (6000.5.x) with Android Build Support · XR Interaction Toolkit 3.5 ·
 
 | # | Week · Day | Activity | Stepping stone to | Scripts | Assets needed |
 |---|---|---|---|---|---|
-| 1.1 | W1 · Tue | [Hello, Elaria](Topic-1-Introduction-to-VR/Activity-1.1-hello-elaria/README.md) | Milestone 1 | SpinCollectible, LookAtPlayer, EyeHeightProbe | no |
-| 1.2 | W1 · Thu | [Mock View Studio](Topic-1-Introduction-to-VR/Activity-1.2-mock-view-studio/README.md) | Milestone 1 | ViewpointCycler, AnnotationPin, PropPlacer | no |
-| 1.3 | W2 · Tue | [Story Beats in Space](Topic-1-Introduction-to-VR/Activity-1.3-story-beats/README.md) | Milestone 1 | StoryBeat, BeatStation, StoryBeatSequencer, GuideVoice | no |
-| 1.4 | W2 · Thu | [Greybox Elaria](Topic-1-Introduction-to-VR/Activity-1.4-greybox-elaria/README.md) | Milestone 1 | ZoneTrigger, ZoneAnnouncer, PlayerMetrics | no |
+| 1.0 | W1 · Tue | [Team Up and Set Up](Topic-1-Introduction-to-VR/Activity-1.0-team-up-and-set-up/README.md) | Milestone 1 | none | no |
+| 1.1 | W1 · Tue/Thu | [Your First Unity App](Topic-1-Introduction-to-VR/Activity-1.1-your-first-unity-app/README.md) | Milestone 1 | Bouncer, Spinner | no |
+| 1.2 | W2 · Tue | [Your First Quest App](Topic-1-Introduction-to-VR/Activity-1.2-your-first-quest-app/README.md) | Milestone 1 | none | no |
+| 1.3 | W2 · Thu | [Mock View Gallery](Topic-1-Introduction-to-VR/Activity-1.3-mock-view-gallery/README.md) | Milestone 1 | Mock View Kit | no |
 | 2.1 | W3 · Tue | [Grab the Shard](Topic-2-VR-Game-Design-Principles/Activity-2.1-grab-the-shard/README.md) | Milestone 2 | GrabHighlighter, ShardSocketCheck, GrabCounter | no |
 | 2.2 | W3 · Thu | [First Steps: Teleport and Move](Topic-2-VR-Game-Design-Principles/Activity-2.2-first-steps/README.md) | Milestone 2 | LocomotionModeSwitch, ComfortVignette, TeleportSpotRandomizer | no |
 | 2.3 | W4 · Tue | [Menus in Space](Topic-2-VR-Game-Design-Principles/Activity-2.3-menus-in-space/README.md) | Milestone 2 | PauseMenuController, FollowHeadLazy, MenuButtonFeedback | no |
@@ -55,10 +57,10 @@ Unity 6.5 (6000.5.x) with Android Build Support · XR Interaction Toolkit 3.5 ·
 
 ### Topic 1: Introduction to Virtual Reality — Milestone 1 — Project Proposal and Concept Development
 
-- **1.1 Hello, Elaria** — Your first running VR scene: an Enchanted Forest clearing at true scale with spinning artifact shards, a placeholder Guide, and a probe that measures eye height, distance, and angular size — the numbers you will quote when you justify your concept.
-- **1.2 Mock View Studio** — A diorama stage with preset viewpoints, annotation pins, and a prop placer so you can compose and measure the Unity mock views your 'Re-imagining an Experience in VR' report and concept video need.
-- **1.3 Story Beats in Space** — Your GDD storyline (beginning, middle, end) staged as five physical stations that light up in sequence while the Guide speaks each beat — the spatial storyboard for your concept video and character sheet.
-- **1.4 Greybox Elaria** — A true-scale greybox of all three Elaria environments in one scene with zone announcements and a walk-time/distance log — the spatial evidence for your project plan — plus your team's Git repository set up and ready for Topic 2.
+- **1.0 Team Up and Set Up**: find a team, share a game idea, and start the accounts and downloads that take time.
+- **1.1 Your First Unity App**: a small playground with a falling ball, a jumping cube and a spinning shape.
+- **1.2 Your First Quest App**: a VR room with a cube you can grab, running on your own headset.
+- **1.3 Mock View Gallery**: life-size 3D sketches for the re-imagining report, made with the Mock View Kit.
 
 ### Topic 2: VR Game Design Principles on a Variety of Platforms — Milestone 2 — Platform Compatibility Design
 
