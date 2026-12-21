@@ -28,8 +28,8 @@ Our game has one scene with three small zones: a forest, a mountain pass and rui
 
 Some of these need waiting time. Start now, finish at home.
 
-1. **Meta account:** make a Meta account, then join or create a developer team on the [Meta Horizon Developer Dashboard](https://developers.meta.com/horizon/manage/).
-2. **Verify the account:** open the *Verification* tab and follow the steps. You cannot use developer mode until this is done.
+1. **Meta account:** make a Meta account. Then join or create a developer organization. It is free. Your team can share one.
+2. **Verify the account:** open the [Verification page](https://developers.meta.com/vr/manage/verify/) and follow the steps. You cannot use developer mode until this is done. Meta asks you to be **18 or older**. If you are younger, tell your instructor today.
 3. **Phone app:** install the **Meta Horizon** app and pair your headset. The *Pairing* post on the Padlet shows each step.
 4. **Unity Hub:** install it from [unity.com/download](https://unity.com/download) and sign in. Choose the free Personal license if it asks.
 5. **Unity 6.3 LTS:** in Unity Hub choose *Installs*, then *Install Editor*, and pick the newest **6.3 LTS**.

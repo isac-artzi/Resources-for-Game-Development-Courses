@@ -37,7 +37,7 @@ Week 2, Tuesday · about 60 minutes · laptop and headset
 ## Part C. Turn on developer mode (5 min)
 
 1. Turn on the headset. Open the **Meta Horizon** app on your phone.
-2. Open your headset's settings in the app, find **Developer Mode**, and switch it on.
+2. In the app tap the **headset icon**, tap your headset, then **Headset Settings**, then **Developer Mode**. Switch it on.
 3. Connect the headset to the laptop with the cable.
 4. **Put the headset on.** A message asks to *Allow USB debugging*. Choose **Always allow from this computer**.
 
