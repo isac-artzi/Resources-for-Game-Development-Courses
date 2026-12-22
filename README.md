@@ -3,6 +3,7 @@
 ### ▶ [Read the lecture notes online](https://isac-artzi.github.io/Resources-for-Game-Development-Courses/)
 
 [![Advanced Game Testing and Debugging](https://img.shields.io/badge/Open-Advanced%20Game%20Testing%20and%20Debugging-1f6feb?style=for-the-badge)](https://isac-artzi.github.io/Resources-for-Game-Development-Courses/advanced-game-testing-and-debugging/)
+[![Game Engine Architecture](https://img.shields.io/badge/Open-Game%20Engine%20Architecture-0f8b8d?style=for-the-badge)](https://isac-artzi.github.io/Resources-for-Game-Development-Courses/game-engine-architecture/)
 [![Introduction to VR](https://img.shields.io/badge/Open-Introduction%20to%20VR-3b4fd8?style=for-the-badge)](https://isac-artzi.github.io/Resources-for-Game-Development-Courses/introduction-to-vr/)
 
 A collection of teaching resources for game development courses. Each course folder groups
@@ -15,11 +16,51 @@ the lecture notes, in-class activities, and tutorials for one subject area.
 
 | | What it is |
 |---|---|
+| ⚙️ **[Game Engine Architecture](#game-engine-architecture)** | Seven **interactive HTML lecture-note topics**, **thirty beginner activities** with steps for Unity, Unreal Engine and Godot, and **four helper tools**. |
 | 🥽 **[Introduction to VR](#introduction-to-vr)** | Seven **interactive HTML lecture-note topics**, **in-class activities** for every class meeting, and a **Git/GitHub tutorial** for student VR teams. |
 | 🧪 **[Advanced Game Testing and Debugging](#advanced-game-testing-and-debugging)** | A **course hub** with a 30-session calendar, **eight interactive lessons** (Unity and Unreal side by side), and **30 activity briefs**. |
 
 > A companion repository, **Resources for AI Courses**, holds the same kind of material for
 > machine learning, deep learning, NLP, and reinforcement learning.
+
+---
+
+## Game Engine Architecture
+
+A 15-week introduction to how game engines work, for students who are new to them. It compares how
+**Unity**, **Unreal Engine** and **Godot** solve the same problems. Students choose one engine, build
+small things with it, and look at the other two.
+
+### 📓 [Lecture Notes](https://isac-artzi.github.io/Resources-for-Game-Development-Courses/game-engine-architecture/)
+
+*Live pages. The [source files](./Game%20Engine%20Architecture/Lecture%20Notes) are here in the repo.*
+
+| Topic | Weeks | Classes |
+|---|---|---|
+| [1 · Game Engine Fundamentals](https://isac-artzi.github.io/Resources-for-Game-Development-Courses/game-engine-architecture/topic-1.html) | 1–3 | 6 |
+| [2 · Introduction to Gameplay Systems](https://isac-artzi.github.io/Resources-for-Game-Development-Courses/game-engine-architecture/topic-2.html) | 4–5 | 4 |
+| [3 · How Low-Level Systems Are Used in Game Engines](https://isac-artzi.github.io/Resources-for-Game-Development-Courses/game-engine-architecture/topic-3.html) | 6–7 | 4 |
+| [4 · Introduction to the Rendering Engine](https://isac-artzi.github.io/Resources-for-Game-Development-Courses/game-engine-architecture/topic-4.html) | 8–9 | 4 |
+| [5 · Game Development Patterns](https://isac-artzi.github.io/Resources-for-Game-Development-Courses/game-engine-architecture/topic-5.html) | 10–11 | 3 |
+| [6 · Game Engine Survey](https://isac-artzi.github.io/Resources-for-Game-Development-Courses/game-engine-architecture/topic-6.html) | 12–13 | 4 |
+| [7 · Future Trends in Game Engines](https://isac-artzi.github.io/Resources-for-Game-Development-Courses/game-engine-architecture/topic-7.html) | 14–15 | 4 |
+
+### 🎮 [Activities](./Game%20Engine%20Architecture/Activities)
+
+Thirty guides, one for each class and one take-home, with engine tabs and scripts in C# and GDScript.
+Unreal steps use Blueprints.
+
+### 🧰 Helpers
+
+[Engine Dictionary](https://isac-artzi.github.io/Resources-for-Game-Development-Courses/game-engine-architecture/tools/dictionary.html) ·
+[Engine Picker](https://isac-artzi.github.io/Resources-for-Game-Development-Courses/game-engine-architecture/tools/engine-picker.html) ·
+[Git and GitHub Guide](https://isac-artzi.github.io/Resources-for-Game-Development-Courses/game-engine-architecture/tools/github-guide.html) ·
+[Fix It](https://isac-artzi.github.io/Resources-for-Game-Development-Courses/game-engine-architecture/tools/fix-it.html)
+
+### Requirements
+
+One engine: Unity 6.3 LTS or a newer LTS, Unreal Engine 5.8 or newer, or Godot 4.7 or newer · Visual
+Studio Code · a free GitHub account.
 
 ---
 
