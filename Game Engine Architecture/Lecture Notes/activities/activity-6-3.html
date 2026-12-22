@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Activity 6.3: Speed and Money — Game Engine Architecture</title><style>:root{--bg: #fbfbfd;--paper: #ffffff;--ink: #1d2233;--ink-2: #4a5169;--ink-3: #7b819a;--line: #e3e6ef;--line-2: #cfd4e3;--accent: #3b4fd8;--accent-2: #2a3aa6;--accent-soft: #eef0fd;--teal: #0f8b8d;--teal-soft: #e6f5f5;--amber: #b26a00;--amber-soft: #fff5e0;--rose: #c2334d;--rose-soft: #fdeaee;--green: #2f8f4e;--green-soft: #e8f6ec;--code-bg: #f4f5f9;--radius: 10px;--shadow: 0 1px 2px rgba(20,25,50,.06),0 6px 20px rgba(20,25,50,.05);--font: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;--mono: ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;--serif: Georgia,"Times New Roman",serif;color-scheme: light}*{box-sizing: border-box}html{scroll-behavior: smooth}body{margin: 0;background: var(--bg);color: var(--ink);font-family: var(--font);font-size: 16.5px;line-height: 1.6;-webkit-font-smoothing: antialiased}a{color: var(--accent);text-decoration: none}a:hover{text-decoration: underline}h1,h2,h3,h4{line-height: 1.25;margin: 0;font-weight: 700;letter-spacing: -0.01em}h2{font-size: 1.55rem;margin: 2.4rem 0 .8rem;padding-top: .4rem}h3{font-size: 1.2rem;margin: 1.8rem 0 .6rem;color: var(--ink)}h4{font-size: 1.02rem;margin: 1.2rem 0 .4rem}p,ul,ol{margin: 0 0 1rem}ul,ol{padding-left: 1.4rem}li{margin: .25rem 0}strong{font-weight: 650}code{font-family: var(--mono);font-size: .9em;background: var(--code-bg);padding: .1em .35em;border-radius: 5px}pre{margin: 1rem 0}pre code{background: none;padding: 0;font-size: .86rem}hr{border: 0;border-top: 1px solid var(--line);margin: 2rem 0}table{border-collapse: collapse;width: 100%;margin: 1rem 0;font-size: .95rem}th,td{text-align: left;padding: .55rem .7rem;border-bottom: 1px solid var(--line);vertical-align: top}th{background: var(--accent-soft);font-weight: 650;color: var(--accent-2)}.table-wrap{overflow-x: auto}.site-header{background: var(--paper);border-bottom: 1px solid var(--line);position: sticky;top: 0;z-index: 50}.site-header .inner{max-width: 1080px;margin: 0 auto;padding: .7rem 1.25rem 0}.crumbs{font-size: .8rem;color: var(--ink-3);display: flex;gap: .5rem;align-items: center;flex-wrap: wrap}.crumbs a{color: var(--ink-3)}.crumbs a:hover{color: var(--accent)}.title-row{display: flex;align-items: baseline;justify-content: space-between;gap: 1rem;flex-wrap: wrap;margin-top: .15rem}.title-row h1{font-size: 1.35rem}.title-row .topic-tag{font-size: .78rem;color: var(--accent-2);background: var(--accent-soft);padding: .15rem .6rem;border-radius: 999px;font-weight: 600;white-space: nowrap}main{max-width: 1080px;margin: 0 auto;padding: 1.5rem 1.25rem 4rem}@keyframes fade{from{opacity: 0;transform: translateY(4px)}to{opacity: 1;transform: none}}@media (max-width: 820px){.topic-intro{grid-template-columns: 1fr}}.box{background: var(--paper);border: 1px solid var(--line);border-radius: var(--radius);padding: 1rem 1.2rem;margin: 1.2rem 0;box-shadow: var(--shadow)}.box>:last-child{margin-bottom: 0}.box h4{margin-top: 0}.next{border-left: 4px solid var(--ink-3)}.next h4{color: var(--ink-2)}.callout{border-radius: var(--radius);padding: .9rem 1.1rem;margin: 1.2rem 0;border: 1px solid transparent}.callout>:last-child{margin-bottom: 0}.callout .label{display: block;font-weight: 700;font-size: .78rem;text-transform: uppercase;letter-spacing: .07em;margin-bottom: .3rem}.callout.note{background: var(--accent-soft);border-color: #d7dcf8}.callout.note .label{color: var(--accent-2)}.callout.tip{background: var(--green-soft);border-color: #cfe8d6}.callout.tip .label{color: var(--green)}.callout.warn{background: var(--amber-soft);border-color: #f2dfb3}.callout.warn .label{color: var(--amber)}.callout.unity{background: var(--teal-soft);border-color: #bfe3e3}.callout.unity .label{color: var(--teal)}.callout.project{background: #f3f0fb;border-color: #dcd3f2}.callout.project .label{color: #5b3fa8}.concepts{display: grid;grid-template-columns: repeat(auto-fit,minmax(280px,1fr));gap: .9rem;margin: 1.2rem 0}.concept{background: var(--paper);border: 1px solid var(--line);border-radius: var(--radius);padding: .9rem 1rem;box-shadow: var(--shadow)}.concept dt,.concept h4{font-weight: 700;color: var(--accent-2);margin: 0 0 .3rem;font-size: 1rem}.concept dd,.concept p{margin: 0;color: var(--ink-2);font-size: .95rem}.concept .why{margin-top: .5rem;font-size: .86rem;color: var(--ink-3);border-top: 1px dashed var(--line);padding-top: .4rem}.concept .why b{color: var(--ink-2)}dfn{font-style: normal;font-weight: 650;color: var(--accent-2);border-bottom: 1px dotted var(--accent);cursor: help}.steps{counter-reset: step;list-style: none;padding-left: 0;margin: 1rem 0}.steps>li{position: relative;padding-left: 2.6rem;margin: .7rem 0}.steps>li::before{counter-increment: step;content: counter(step);position: absolute;left: 0;top: .05rem;width: 1.8rem;height: 1.8rem;border-radius: 50%;background: var(--accent);color: #fff;font-weight: 700;font-size: .85rem;display: flex;align-items: center;justify-content: center}.steps>li>:first-child{margin-top: 0}.ui{font-weight: 600;color: var(--ink);background: #f0f1f6;padding: .05em .4em;border-radius: 4px;font-size: .92em}.code{position: relative;background: var(--code-bg);border: 1px solid var(--line);border-radius: var(--radius);margin: 1rem 0;overflow: hidden}.code .code-head{display: flex;justify-content: space-between;align-items: center;padding: .4rem .9rem;border-bottom: 1px solid var(--line);background: #eceef5;font-size: .8rem;color: var(--ink-2);font-family: var(--mono)}.code .code-head button{font: inherit;font-size: .75rem;border: 1px solid var(--line-2);background: #fff;border-radius: 6px;padding: .15rem .6rem;cursor: pointer;color: var(--ink-2)}.code .code-head button:hover{border-color: var(--accent);color: var(--accent)}.code pre{margin: 0;padding: .9rem 1rem;overflow-x: auto;line-height: 1.5}.code pre code{background: none}@media (max-width: 760px){.widget-body{grid-template-columns: 1fr}}@media (max-width: 760px){.controls{border-right: 0;border-bottom: 1px solid var(--line)}}details.more{border: 1px solid var(--line);border-radius: var(--radius);padding: .6rem 1rem;margin: 1rem 0;background: var(--paper)}details.more summary{cursor: pointer;font-weight: 650;color: var(--accent-2)}details.more[open] summary{margin-bottom: .5rem}@media (max-width: 760px){.cols{grid-template-columns: 1fr}}.site-footer{border-top: 1px solid var(--line);margin-top: 2rem;padding: 1.2rem 1.25rem 2rem;color: var(--ink-3);font-size: .85rem}.site-footer .inner{max-width: 1080px;margin: 0 auto;display: flex;justify-content: space-between;flex-wrap: wrap;gap: .5rem}@media print{.site-header{position: static}.tabs,.session-nav{display: none}.session{display: block !important;page-break-before: always}.widget{break-inside: avoid}}.engines{border:1px solid var(--line-2);border-radius:12px;margin:1.1rem 0;background:var(--paper);box-shadow:var(--shadow)}.engines .bar{display:flex;gap:.25rem;padding:.4rem .5rem 0;border-bottom:1px solid var(--line);background:#fafbfe;border-radius:12px 12px 0 0;align-items:center;flex-wrap:wrap}.engines .bar button{font:inherit;font-size:.92rem;font-weight:650;border:0;background:none;padding:.45rem .9rem;border-bottom:3px solid transparent;cursor:pointer;color:var(--ink-2)}.engines .bar button[aria-selected=true]{color:var(--accent-2);border-bottom-color:var(--accent)}.engines .pane{padding:.6rem 1.1rem .7rem}.engines .pane>h4{margin:.2rem 0 .5rem;color:var(--accent-2)}.js .engines .pane{display:none}.js .engines .pane.on{display:block}.js .engines .pane>h4{display:none}@media print{.js .engines .pane{display:block}.js .engines .pane>h4{display:block}.engines .bar{display:none}}@media(max-width:520px){.barrow{grid-template-columns:84px 1fr 62px}}main pre{overflow-x:auto;background:var(--code-bg);padding:.8rem 1rem;border-radius:8px;max-width:100%}main{max-width:860px}main ol.st{list-style:none;padding:0}main ol.st>li{display:flex;gap:.8rem;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.65rem .9rem;margin:.45rem 0}main ol.st>li>input{flex:none;width:1.25rem;height:1.25rem;margin:.2rem 0 0;accent-color:var(--green);cursor:pointer}main ol.st>li.done{background:var(--green-soft);border-color:#cfe8d6}.step{min-width:0;flex:1}.purpose{background:#f3f0fb;border:1px solid #dcd3f2;border-radius:10px;padding:1rem 1.2rem;margin:1rem 0 1.4rem}.purpose>:last-child{margin-bottom:0}blockquote{margin:1rem 0;padding:.8rem 1.1rem;background:var(--accent-soft);border-radius:10px}blockquote>:last-child{margin:0}.prog{display:flex;align-items:center;gap:.8rem;padding:.5rem 0 .7rem;font-size:.85rem;color:var(--ink-2)}.prog div{flex:1;height:8px;background:var(--line);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}pre{overflow-x:auto;background:var(--code-bg);padding:.7rem .9rem;border-radius:8px}.code pre{padding:.9rem 1rem}</style></head><body>
+<header class="site-header"><div class="inner"><div class="crumbs"><a href="../index.html">Game Engine Architecture</a><span>›</span><a href="../topic-6.html">Topic 6</a></div><div class="title-row"><h1>Activity 6.3: Speed and Money</h1></div><div class="crumbs">Week 13 · Wednesday · about 60 minutes</div><div class="prog"><div><i id="bar"></i></div><span id="txt"></span></div></div></header>
+<main><div class="purpose"><p><strong>Why we do this.</strong> An engine is a technical choice, and also a business choice. Today you look at both sides.</p><p><strong>It helps with:</strong> <em>Game Engine Survey</em>, Part 2: performance, cost summary and business analysis.</p></div><p><strong>You will make:</strong> a list of three performance techniques in your game, and a simple calculation.</p><h2>Part A. How does it stay fast? (20 min)</h2>
+<ol class="st">
+<li><span class="step">Look at videos, screenshots and developer talks. Find signs of these techniques.</span></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>What you can see</th>
+<th>In our game?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Level of detail</td>
+<td>Trees or houses change when you come closer</td>
+<td></td>
+</tr>
+<tr>
+<td>Culling</td>
+<td>Narrow doors, walls and corners that hide the next area</td>
+<td></td>
+</tr>
+<tr>
+<td>Pooling</td>
+<td>Many bullets, coins or enemies, and no slow moments</td>
+<td></td>
+</tr>
+<tr>
+<td>Hidden loading</td>
+<td>Elevators, long corridors, slow doors</td>
+<td></td>
+</tr>
+<tr>
+<td>Dynamic resolution</td>
+<td>The picture gets softer in big fights</td>
+<td></td>
+</tr>
+<tr>
+<td>Fixed frame rate</td>
+<td>A choice between "Quality" and "Performance"</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<ol class="st">
+<li><span class="step">Choose three. For each one, write: <em>What it does. Where we see it. Why this game needs it.</em></span></li>
+</ol>
+<h2>Part B. What did it cost? (15 min)</h2>
+<ol class="st">
+<li><span class="step">Make a rough estimate: people × years × cost of one person per year. Use a round number, for example 100,000 dollars, and write down that it is <strong>your assumption</strong>.</span></li>
+<li><span class="step">Search for an official number. Is your estimate near it?</span></li>
+</ol>
+<h2>Part C. What does the engine cost? (15 min)</h2>
+<ol class="st">
+<li><span class="step">Open the calculator in the <a href="../topic-6.html#s3">lecture notes</a>. Type the estimated income of your game.</span></li>
+<li><span class="step">Compare the three engines. Which one is cheapest for this game? Is the cheapest engine also the best one for it?</span></li>
+<li><span class="step">Check the current rules on the official page of your engine. Prices change, so write down the date.</span></li>
+</ol>
+<h2>Part D. One idea to grow (10 min)</h2>
+<ol class="st">
+<li><span class="step">What could the studio do next: a new platform, extra content, a second part, a merchandise shop? Choose one, and give a reason.</span></li>
+<li><span class="step">Is it fair to the players? Would you be happy if your little brother or sister played it?</span></li>
+</ol>
+<h2>You are done when</h2>
+<ul>
+<li>You have three techniques with evidence, and one calculation with clear assumptions.</li>
+<li>Your <strong>POST</strong> has the three techniques, the calculation and the date of your price check.</li>
+</ul>
+<h2>If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Try this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>We cannot find how many copies were sold</td>
+<td>Look for news from the publisher. If there is nothing, estimate, and explain how.</td>
+</tr>
+<tr>
+<td>The studio has its own engine</td>
+<td>Then the cost is people. How many engine programmers do they need for five years?</td>
+</tr>
+</tbody>
+</table></div><div class="box next"><h4>More help</h4><p><a href="../tools/fix-it.html">Fix It: frequent errors</a> · <a href="../tools/dictionary.html">Engine Dictionary</a> · <a href="https://github.com/isac-artzi/Resources-for-Game-Development-Courses/tree/main/Game%20Engine%20Architecture/Activities/Topic-6-Game-Engine-Survey/Activity-6.3-speed-and-money">Files of this activity on GitHub</a></p></div></main><footer class="site-footer"><div class="inner"><span>Created by Isac Artzi</span><span>Game Engine Architecture</span></div></footer><script>!function(){document.documentElement.classList.add("js");var e="gea-engine",t="unity";try{t=localStorage.getItem(e)||t}catch(e){}var n=[].slice.call(document.querySelectorAll(".engines"));function c(c,o){if(t=c,n.forEach(function(e){[].forEach.call(e.querySelectorAll(".pane"),function(e){e.classList.toggle("on",e.dataset.e===c)}),[].forEach.call(e.querySelectorAll(".bar button"),function(e){var t=e.dataset.e===c;e.setAttribute("aria-selected",t),e.tabIndex=t?0:-1})}),o)try{localStorage.setItem(e,c)}catch(e){}document.dispatchEvent(new Event("gea:engine"))}n.forEach(function(e){var t=[].slice.call(e.querySelectorAll(".bar button"));t.forEach(function(e,n){e.onclick=function(){var t=e.getBoundingClientRect().top;c(e.dataset.e,!0),window.scrollBy(0,e.getBoundingClientRect().top-t)},e.onkeydown=function(e){var c="ArrowRight"===e.key?1:"ArrowLeft"===e.key?-1:0;if(c){var o=t[(n+c+t.length)%t.length];o.click(),o.focus()}}})}),c(t,!1)}();</script><script>!function(){var e="gea-"+location.pathname.split("/").pop(),t={};try{t=JSON.parse(localStorage.getItem(e)||"{}")}catch(e){}var n=[].slice.call(document.querySelectorAll("main ol.st > li")),o=document.getElementById("bar"),c=document.getElementById("txt");function a(e){var t=e.closest(".pane");return!t||t.classList.contains("on")}function l(){var l=n.filter(a),r=l.filter(function(e){return e.classList.contains("done")}).length;o.style.width=100*r/(l.length||1)+"%",c.textContent=r+" of "+l.length+" steps";try{localStorage.setItem(e,JSON.stringify(t))}catch(e){}}n.forEach(function(e,n){var o=document.createElement("input");o.type="checkbox",o.setAttribute("aria-label","Step done"),o.checked=!!t[n],e.classList.toggle("done",o.checked),e.insertBefore(o,e.firstChild),o.onchange=function(){t[n]=o.checked,e.classList.toggle("done",o.checked),l()}}),document.addEventListener("gea:engine",l),l(),[].forEach.call(document.querySelectorAll("button.copy"),function(e){e.onclick=function(){var t=e.closest(".code").querySelector("code").textContent;if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){e.textContent="Copied",setTimeout(function(){e.textContent="Copy"},1500)});else{var n=document.createRange();n.selectNodeContents(e.closest(".code").querySelector("code"));var o=getSelection();o.removeAllRanges(),o.addRange(n)}}})}();</script></body></html>
