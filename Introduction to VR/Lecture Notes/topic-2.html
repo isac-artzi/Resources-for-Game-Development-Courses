@@ -1,11 +1,6 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Topic 2 · VR Game Design Principles on a Variety of Platforms — Introduction to VR Lecture Notes</title>
-<style>
-/* Introduction to VR lecture notes — shared stylesheet (light mode, self-contained) */
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 2 · VR Game Design Principles on a Variety of Platforms — Introduction to VR</title><style>/* Lecture notes — shared stylesheet (light mode, self-contained) */
 :root {
   --bg: #fbfbfd;
   --paper: #ffffff;
@@ -286,771 +281,192 @@ figcaption { font-size: .86rem; color: var(--ink-3); margin-top: .4rem; text-ali
   .session { display: block !important; page-break-before: always; }
   .widget { break-inside: avoid; }
 }
-
-</style>
-</head>
-<body>
-<header class="site-header"><div class="inner">
-  <div class="crumbs"><a href="index.html">Introduction to VR · Virtual Reality &amp; Game Development</a><span>›</span><span>Topic 2</span></div>
-  <div class="title-row"><h1>VR Game Design Principles on a Variety of Platforms</h1><span class="topic-tag">Weeks 3–4 · 4 class sessions</span></div>
-  <nav class="tabs" role="tablist" aria-label="Class sessions"></nav>
-</div></header>
-
-<main>
-
-<!-- ===================================================== SESSION 1 -->
-<section class="session" data-tab="Week 3 · Tuesday" data-sub="Platforms, design principles, spatial storytelling">
-<div class="session-head">
-  <div class="kicker">Session 1 of 4 · Week 3, Tuesday</div>
-  <h2>The platform landscape, and what makes VR design different</h2>
-  <p class="lede">A VR game is designed twice: once for a human body and once for a specific machine. Today we map the machines — standalone, tethered, console, browser, phone, mixed reality — and then the principles that hold on every one of them: presence over graphics, comfort first, the player is the camera, and stories told through space rather than cutscenes.</p>
-</div>
-
-<div class="topic-intro">
-  <div class="box objectives">
-    <h4>Topic 2 learning objectives</h4>
-    <p>By the end of Week 4 you will be able to:</p>
-    <ol>
-      <li>Configure project settings to target and optimize the game for different platforms.</li>
-      <li>Implement basic player movement and environment interaction mechanics suitable for the VR environment.</li>
-      <li>Create a prototype build of the game and deploy it to the headset for initial testing.</li>
-    </ol>
-    <p><strong>Today's slice:</strong> the <em>why</em> behind objective 1. You cannot choose project settings for a platform until you know what the platform can do and what your design needs from it.</p>
-  </div>
-  <div class="box agenda">
-    <h4>Today's 105 minutes</h4>
-    <table>
-      <tr><td>0–10</td><td>Recap of Topic 1; Milestone 1 debrief; where Milestone 2 is going</td></tr>
-      <tr><td>10–35</td><td>The platform landscape: six kinds of VR machine (interactive comparison)</td></tr>
-      <tr><td>35–60</td><td>Core VR design principles: presence, comfort, camera, scale, affordance, feedback, core loop</td></tr>
-      <tr><td>60–80</td><td>Spatial storytelling: environmental storytelling, sightlines, guiding attention, pacing</td></tr>
-      <tr><td>80–100</td><td>In-class activity: platform sheet + attention pass on your blockout</td></tr>
-      <tr><td>100–105</td><td>Wrap-up, reading for Thursday</td></tr>
-    </table>
-  </div>
-</div>
-
-<div class="callout note"><span class="label">Where this topic goes</span>
-<p>Milestone 2 is called <strong>Platform Compatibility Design</strong>. By the end of Week 4 your team will have a prototype running on a Quest 3 with basic movement, one environment interaction, and navigable UI, plus a GDD section that states the technical specifications of your target platform and what would change for other platforms. Tuesday of each week is about ideas; Thursday is about Unity. Today: platforms and principles. Thursday: configuring Unity for Quest 3 and the frame budget. Next Tuesday: movement and interaction with the XR Interaction Toolkit. Next Thursday: build, deploy, measure, document.</p></div>
-
-<h2>1. What a platform is, and why it shapes design</h2>
-<p>A <dfn title="The combination of hardware, operating system, XR runtime, input devices, and distribution channel on which a game runs. Changing any one of them changes what the game can do.">platform</dfn> is the whole stack your game runs on: the processor that renders it, the operating system and XR runtime that talk to the headset, the input devices the player holds (or doesn't), and the store it ships through. Designers sometimes treat the platform as a detail for the build engineer. In VR that is a mistake, because the platform decides the three things players feel most directly: how much can be on screen, how the player moves and touches, and whether they are tethered to a wall.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Standalone headset</h4><p>Processor, battery, storage, displays, and tracking cameras all in the headset. Quest 3 uses a Snapdragon XR2 Gen 2 — a mobile chip in the same family as a flagship phone's. No cable, no PC, set-up in a minute; a rendering budget roughly one-tenth of a gaming PC.</p><div class="why"><b>Why it matters:</b> this is your target. Every number in this topic (triangles, draw calls, milliseconds) is a standalone number.</div></div>
-  <div class="concept"><h4>Tethered (PC VR)</h4><p>The headset is a display-plus-sensors package; a desktop GPU renders. Valve Index, and Quest 3 running <span class="ui">Quest Link</span> over USB or Air Link over Wi-Fi, are PC VR. Ten to twenty times the GPU budget, at the cost of a cable (or compression artifacts) and a gaming PC.</p><div class="why"><b>Why it matters:</b> the same Unity project builds for both. Your GDD's "modifications for other platforms" section starts here.</div></div>
-  <div class="concept"><h4>Console VR</h4><p>A headset tethered to a game console: PlayStation VR2 on PS5. Fixed hardware (every player has the same machine), 2000×2040 OLED per eye at 90/120 Hz, eye tracking with foveated rendering, controllers with adaptive triggers and headset rumble.</p><div class="why"><b>Why it matters:</b> fixed hardware means you optimize once; certification means you cannot ship a build that drops frames.</div></div>
-  <div class="concept"><h4>WebXR</h4><p>The <dfn title="A browser API (JavaScript) that gives web pages access to the headset's displays, tracking, and controllers, so a VR experience can run from a URL with no install.">WebXR</dfn> Device API lets a web page run in the headset's browser with no install. Rendering goes through WebGL or WebGPU, so budgets are lower again than a native app; distribution is a link. Unity does not officially target WebXR; community packages and web frameworks fill the gap.</p><div class="why"><b>Why it matters:</b> the frictionless way to demo a small scene — and a hard ceiling for anything ambitious.</div></div>
-  <div class="concept"><h4>Mobile / cardboard VR</h4><p>A phone in a lens holder. Three degrees of freedom (rotation only), a single button or gaze-and-dwell input, about 60 Hz. Almost extinct as a product, still the cheapest way to show a 360° environment to a classroom.</p><div class="why"><b>Why it matters:</b> it is the floor of the design space: no positional tracking means no leaning, no reaching, no walking.</div></div>
-  <div class="concept"><h4>Mixed-reality headset</h4><p>A VR headset that can show the real room through color passthrough and understands its geometry (a scanned room mesh). Quest 3 is one; Apple Vision Pro is another, with eye-and-hand input and no controllers. The same game can be VR (opaque) or MR (passthrough on) at runtime.</p><div class="why"><b>Why it matters:</b> Realm of Legends is a VR game, but a passthrough "lobby" that shows the player's own room is a cheap, comfortable menu space.</div></div>
-</div>
-
-<div class="table-wrap"><table>
-  <tr><th>Platform</th><th>Example</th><th>Compute</th><th>Tracking &amp; input</th><th>Display (about)</th><th>Cost (about)</th></tr>
-  <tr><td><strong>Standalone</strong></td><td>Meta Quest 3</td><td>Snapdragon XR2 Gen 2, 8 GB RAM</td><td>6DoF inside-out; two tracked controllers + bare-hand tracking</td><td>2064×2208 per eye, 72/90/120 Hz, ~110° horizontal FOV, IPD 58–71 mm</td><td>$500 (Quest 3S: $300)</td></tr>
-  <tr><td><strong>PC VR</strong></td><td>Valve Index; Quest 3 via Link</td><td>Desktop GPU (RTX-class)</td><td>6DoF (base stations or inside-out); controllers with finger sensing</td><td>1440×1600 per eye, up to 144 Hz, ~130° FOV (Index)</td><td>$1,000 headset + gaming PC</td></tr>
-  <tr><td><strong>Console VR</strong></td><td>PlayStation VR2</td><td>PS5 GPU</td><td>6DoF inside-out + eye tracking; Sense controllers</td><td>2000×2040 per eye OLED, 90/120 Hz, ~110° FOV</td><td>$550 + PS5</td></tr>
-  <tr><td><strong>WebXR</strong></td><td>Browser on any headset</td><td>Whatever the device has, through WebGL/WebGPU</td><td>Whatever the device exposes to the browser</td><td>Device native, usually at reduced render scale</td><td>Free to distribute</td></tr>
-  <tr><td><strong>Mobile / cardboard</strong></td><td>Phone in a viewer</td><td>Phone SoC</td><td>3DoF (rotation only); one button or gaze</td><td>Phone panel split in two, ~60 Hz, ~90° FOV</td><td>$15 + phone</td></tr>
-  <tr><td><strong>Mixed reality</strong></td><td>Quest 3 (passthrough); Apple Vision Pro</td><td>XR2 Gen 2; Apple M2 + R1</td><td>6DoF + room mesh; hands (+ eyes on Vision Pro)</td><td>Quest 3 as above; Vision Pro ~3660×3200 per eye</td><td>$500 – $3,500</td></tr>
-</table></div>
-
-<p>Numbers in a table are hard to feel. Pick a platform below and look at the <em>shape</em> of its capability profile; then compare it with a second one. The bar that matters most for a designer is the first: GPU budget decides whether your enchanted forest has two hundred trees or two thousand.</p>
+</style></head><body>
+<header class="site-header"><div class="inner"><div class="crumbs"><a href="index.html">Introduction to VR</a><span>›</span><span>Topic 2</span></div>
+<div class="title-row"><h1>VR Game Design Principles on a Variety of Platforms</h1><span class="topic-tag">Weeks 3–4 · 4 class sessions</span></div><nav class="tabs" role="tablist" aria-label="Class sessions"></nav></div></header>
+<main><section class="session" data-tab="Week 3 · Tuesday" data-sub="Platforms and design"><div class="session-head"><div class="kicker">Session 1 of 4 · Week 3, Tuesday</div><h2>One game, many devices</h2><p class="lede">Your game must run on a real device, and every device has limits. Today you learn what the Quest 3 can do, and how to guide a player who can look anywhere.</p></div><div class="topic-intro"><div class="box objectives"><h4>Topic 2 learning objectives</h4><ol><li>Set up your project for the platform you build for, and explain why the settings matter.</li><li>Build simple movement and simple ways to touch the world in VR.</li><li>Make a prototype, put it on the headset, and test it.</li></ol></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>Welcome back, questions from Topic 1</td></tr><tr><td>10–25</td><td>What a platform is</td></tr><tr><td>25–40</td><td>Three rules for good VR</td></tr><tr><td>40–100</td><td>Activity: Meet Your Game Scene</td></tr><tr><td>100–105</td><td>What to do before Thursday</td></tr></table></div></div><h2>1. What is a platform?</h2>
+<p>A <strong>platform</strong> is the device your game runs on, together with its software. We build for the <strong>Meta Quest 3</strong>. It is a small computer that you wear on your face. It has no cable and no big graphics card.</p>
 
 <div class="widget" id="w-platforms">
-  <div class="widget-head"><strong>Platform capability comparison</strong><span>Choose a platform and a comparison. Bars are relative to the best value in each row; GPU budget is on a logarithmic scale because the spread is 100×.</span></div>
+  <div class="widget-head"><strong>Compare devices</strong><span>Choose a device and compare it with the others. Look first at the bar for the GPU, the part that draws the pictures.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
+<p>The Quest 3 is weaker than a gaming PC, but it is free to move and easy to start. So our game uses simple shapes, strong colors and good light.</p>
 
-<div class="callout project"><span class="label">Course project connection</span>
-<p>Realm of Legends targets <strong>standalone Quest 3</strong>. Your Milestone 2 GDD section must state that platform's technical specifications (the standalone row above, plus the settings you will choose on Thursday) and then describe what you would change for at least one other platform — typically PC VR (raise the budgets, keep the input) and WebXR or mobile (cut the budgets, simplify the input). Start a two-column "Quest 3 / other" list today and keep adding to it all topic.</p></div>
+<div class="callout tip"><span class="label">Good news for beginners</span><p>Simple models run faster <strong>and</strong> often look better in VR than very detailed ones.</p></div>
+<h2>2. Three rules for good VR design</h2>
 
-<h2>2. Design principles that hold on every platform</h2>
-<p>Hardware varies enormously; the human wearing it does not. The principles below are the ones that survive porting. Each is a sentence you should be able to quote in a design review, and each will be tested in your prototype.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Presence over graphics</h4><p><dfn title="The subjective sense of being in the virtual place. Built from consistent scale, stable frame rate, responsive interaction, and believable sound — not from texture resolution.">Presence</dfn> comes from consistency, not fidelity: a stable 72 fps, objects at the right size, hands that grab what they touch, sound that comes from where it should. A simple scene that never breaks these beats a photoreal one that stutters.</p><div class="why"><b>Why it matters:</b> on a mobile GPU you cannot have both. Choose presence every time.</div></div>
-  <div class="concept"><h4>Comfort first</h4><p><dfn title="The absence of simulator sickness, eye strain, and physical fatigue. In VR design, comfort is a hard constraint, not a trade-off.">Comfort</dfn> is a veto. Any mechanic that makes 20% of players nauseous is not a mechanic; it is a bug. Frame rate, latency, artificial motion, and forced camera movement are the four levers. Offer teleport by default and treat smooth locomotion as an opt-in.</p><div class="why"><b>Why it matters:</b> Milestone 2 asks for preliminary user feedback. The first question you will ask testers is a comfort question.</div></div>
-  <div class="concept"><h4>The player is the camera</h4><p>The headset's camera belongs to the player's head. You may move the <em>rig</em> in response to a deliberate input; you may never rotate the view, shake it, zoom it, or cut to another angle. Cutscenes become things that happen in the room while the player watches.</p><div class="why"><b>Why it matters:</b> half of the film-and-flat-screen grammar you know is unavailable. Spatial storytelling (section 3) replaces it.</div></div>
-  <div class="concept"><h4>Scale and embodiment</h4><p>One Unity unit is one meter and the player's body is the ruler. A hero who is 1.7 m tall, a door at 2.1 m, a table at 0.75 m: get these right and the world is believable; get them 10% wrong and it is a dollhouse or a giant's hall. Tracked hands at the right size are the strongest embodiment cue you control.</p><div class="why"><b>Why it matters:</b> in Topic 1 you measured this; in Topic 2 you build the player's hands and body into the rig.</div></div>
-  <div class="concept"><h4>Affordance</h4><p>An <dfn title="A perceivable property of an object that suggests how it can be used: a handle affords pulling, a button affords pressing, a glowing gem affords picking up.">affordance</dfn> is a visual promise about interaction. In VR the promise is tested by hands within seconds: if it looks grabbable it must be grabbable, and if it is grabbable it should look it. Uniform, learnable affordances (one glow color for "you can take this") are worth more than variety.</p><div class="why"><b>Why it matters:</b> every failed grab is a small presence break. Design the affordance language before you design the objects.</div></div>
-  <div class="concept"><h4>Feedback</h4><p><dfn title="The system's immediate, perceivable response to a player action: highlight on hover, click or haptic pulse on grab, sound and light on success.">Feedback</dfn> closes the loop between action and consequence. VR feedback is multisensory: a hover highlight, a haptic tick when the hand enters the grab zone, a sound on pick-up, a particle burst when the artifact is absorbed. Silence after an action reads as failure.</p><div class="why"><b>Why it matters:</b> the XR Interaction Toolkit gives you hover, select, and activate events for free; wiring feedback to them is next Tuesday's work.</div></div>
-  <div class="concept"><h4>Feedback loop</h4><p>A <dfn title="A cycle in which the player's action produces a visible change in the world, which informs the next action. Tight loops (seconds) sustain attention; loose loops (minutes) give purpose.">feedback loop</dfn> is feedback repeated: action → world changes → player reads the change → new action. Tight loops (a lever that visibly turns a gear) hold attention moment to moment; loose loops (collect five shards to open the ruins) give the session a direction.</p><div class="why"><b>Why it matters:</b> your puzzles are loops. Draw them as cycles before you build them.</div></div>
-  <div class="concept"><h4>User engagement</h4><p><dfn title="The degree to which a player is absorbed in and motivated to continue an experience: attention, effort, emotion, and the intention to return.">User engagement</dfn> is the sustained willingness to keep playing. In VR it is fragile in both directions: presence makes engagement intense, and discomfort or confusion ends it instantly, because the player can simply take the headset off. Engagement is measured, not assumed: session length, task completion, and what testers say afterwards.</p><div class="why"><b>Why it matters:</b> "engaging" is a claim your Milestone 2 video will make; the preliminary user feedback is your evidence.</div></div>
-  <div class="concept"><h4>Core loop</h4><p>The <dfn title="The short, repeated cycle of actions that makes up most of the play time: explore → find → interact → be rewarded → explore. Everything else in the game supports it.">core loop</dfn> is the 30-second to 3-minute cycle the player repeats. For Realm of Legends: <em>explore a space → notice a clue → manipulate something with your hands → receive an artifact or open a path → the guide reacts → explore</em>. If the loop is not fun on its own, no story rescues it.</p><div class="why"><b>Why it matters:</b> the prototype you ship in Week 4 should contain one full turn of the loop and nothing else.</div></div>
-</div>
-
-<h3>Engagement as a curve: challenge, skill, rest, reward</h3>
-<p>A useful model of engagement over a session comes from flow theory: players stay engaged when the challenge in front of them is close to their skill. Too far above and they feel anxious; too far below and they are bored. Skill rises with practice, so challenge must rise too — but not monotonically. Rest beats (a quiet vista, a safe room) let tension drop, and rewards (an artifact, the guide's praise) give short spikes of engagement. Shape a 30-minute session below and watch how much of it stays inside the flow channel.</p>
-
-<div class="widget" id="w-coreloop">
-  <div class="widget-head"><strong>Core loop and engagement curve editor</strong><span>Challenge (amber) should track skill (teal). The band around skill is the flow channel; the strip along the bottom shows which state the player is in.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<div class="callout tip"><span class="label">Reading the curve</span>
-<p>Three failure shapes appear again and again in student games. <em>Flat</em>: challenge never rises, and the second puzzle feels like the first (boredom after ten minutes). <em>Cliff</em>: a difficulty spike with no rest before it (anxiety, then the headset comes off). <em>Reward drought</em>: a long stretch with nothing collected or acknowledged, even when the challenge is right. The fix for all three is the same: plan the session as a sequence of loop turns, each with a small rise, a reward, and a breath.</p></div>
-
-<div class="quiz">
-  <p class="q">A teammate proposes a dramatic opening: the camera swoops down from the sky over Elaria and lands behind the hero. Which principle does this break, and what should replace it?</p>
-  <label data-why="Presence over graphics is about fidelity budgets; the problem here is who controls the camera."><input type="radio"> Presence over graphics — the swoop will cost too many triangles.</label>
-  <label data-correct data-why="Correct. Forced camera motion is the single most reliable way to make players sick, and it violates 'the player is the camera'. Put the player on a ledge (or in the guide's boat) and let the world reveal itself as they look around; the mysterious guide can direct their gaze with light and voice."><input type="radio"> The player is the camera (and comfort first) — replace it with a vista the player looks at from a stable position, with attention guided by light and sound.</label>
-  <label data-why="Scale is not the issue; a fly-over can be at correct scale and still be forced motion."><input type="radio"> Scale and embodiment — the sky view will make the world look small.</label>
-</div>
-
-<h2>3. Spatial storytelling</h2>
-<p>Because you cannot cut, pan, or zoom, VR tells stories the way architecture and theme parks do: with space. <dfn title="Conveying narrative, mood, and direction through the arrangement of a three-dimensional space that the player moves through — sightlines, landmarks, light, sound, and the traces of past events — instead of through cutscenes or text.">Spatial storytelling</dfn> is the craft of arranging a place so that moving through it <em>is</em> the story. It has four tools you will use in every scene of Realm of Legends.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Environmental storytelling</h4><p><dfn title="Telling what happened in a place through the objects and traces left in it: a broken bridge, an abandoned camp, claw marks on a door.">Environmental storytelling</dfn> lets the player infer events from evidence. A cold campfire and a single boot by the mountain pass says more, and costs less, than a narrated flashback — and the player who deduces it feels clever, which is a reward in itself.</p></div>
-  <div class="concept"><h4>Sightlines and landmarks</h4><p>A <dfn title="An unobstructed line of view from where the player stands to something you want them to see. Level designers compose sightlines the way photographers compose frames.">sightline</dfn> is a composed view. Theme-park designers call the tall, distinctive thing at the end of it a <dfn title="Walt Disney's term for a tall, visually distinctive landmark (the castle) that draws visitors across a space toward it.">weenie</dfn>: the ruined tower visible from the forest edge is why players walk that way without being told.</p></div>
-  <div class="concept"><h4>Guiding attention</h4><p>The eye goes to light, contrast, motion, and sound, roughly in that order of reliability, and to things that are large or central in the field of view. A lantern glowing in a dark corridor, a banner that flutters, a bird that flies from here to there, a voice from behind the door: these are your camera moves.</p></div>
-  <div class="concept"><h4>Emotional pacing</h4><p><dfn title="The deliberate sequencing of tension and release across a space or session: compression (narrow, dark) followed by release (open, bright), quiet followed by event.">Emotional pacing</dfn> in space: a narrow, dark passage makes the open valley that follows feel enormous; a silent ruin makes a single distant chime frightening. Alternate compression and release, and never put two peaks back to back.</p></div>
-</div>
-
-<h3>Predicting where the player looks first</h3>
-<p>You can estimate attention before you build. The simulation below uses a simple saliency model: each object's score is a weighted sum of its light, contrast against the background, motion, and sound, reduced if it is outside the player's field of view; the probability that the player looks at it first follows from the relative scores. Tune the target pedestal until it wins against the two distractors — then notice that <em>lowering</em> the distractors is often cheaper than raising the target.</p>
+<div class="concepts"><div class="concept"><h4>Keep the body comfortable</h4><p>The picture must be smooth. The view moves only when the player wants it.</p></div><div class="concept"><h4>Make things easy to touch</h4><p>Put important things between the waist and the eyes, not on the floor.</p></div><div class="concept"><h4>Always give an answer</h4><p>When the player does something, the world reacts with light, sound or movement.</p></div></div>
+<h2>3. Where will the player look?</h2>
+<p>In a film the camera decides what you see. In VR the player decides. You cannot force people to look, but you can <strong>invite</strong> them with light, sound, movement and strong colors.</p>
 
 <div class="widget" id="w-attention">
-  <div class="widget-head"><strong>Attention-guidance simulation</strong><span>Top-down view of a ruin. The pedestal is where you want the player to look; the brazier and the waterfall compete. Glow size shows predicted saliency; the arrow is the predicted first glance.</span></div>
+  <div class="widget-head"><strong>Where will the player look?</strong><span>The pedestal is the thing that the player should see first. Change its light, movement and sound. Can you make it win?</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
-
-<div class="eq"><span class="lbl">saliency model used above (a teaching model, not a perceptual law)</span><i>s</i> = 0.35·light + 0.25·contrast + 0.30·motion + 0.20·sound + 0.15·size, halved outside the field of view; <i>P</i>(first look) = softmax(4<i>s</i>) → target: <span class="live" data-live="pfirst">—</span></div>
-
-<h2>4. The character as a story: evolutionary design</h2>
-<p>The Milestone 2 prompt asks: <em>what storytelling, worldbuilding, and mechanics can be communicated to the player through evolutionary design of the character?</em> <dfn title="Designing a character whose appearance, animation, or abilities change visibly over the game in response to what the player has done — so the character's body becomes a record of the story.">Evolutionary character design</dfn> means the hero's body is a progress bar you can read without UI. In Realm of Legends, each collected artifact fragment could add a visible element: a glow in the gauntlet after the forest shard, a mantle of frost after the mountain pass, runes on the sleeve after the ruins. In VR this is unusually powerful because the player sees their own hands and arms constantly, at arm's length, in stereo.</p>
-<p>Three design rules keep it honest. First, every change must be <em>earned</em> by a player action, so the body tells the truth about the play. Second, the change should be visible in first person (hands, forearms, held items, the guide's reaction) — a new hat is invisible to the wearer. Third, the world should respond: NPCs who greet the frost mantle, doors that open to the runes. That response turns costume into worldbuilding and gives the collectible loop its long-term reward.</p>
-
-<div class="callout project"><span class="label">Course project connection</span>
-<p>Add a short "Character evolution" table to your GDD: one row per artifact, with columns <em>where it is found</em>, <em>what changes on the hero</em>, <em>what the guide or an NPC says</em>, and <em>what it unlocks</em>. Two or three rows are enough for Milestone 2; the table becomes the spec for Topics 3 and 4.</p></div>
-
-<div class="quiz">
-  <p class="q">Players in your forest scene keep walking away from the path to the ruins. Which change most directly applies spatial storytelling rather than adding UI?</p>
-  <label data-why="A minimap works, but it is exactly the flat-screen solution spatial storytelling exists to replace, and reading it at close focus is tiring in VR."><input type="radio"> Add a minimap to the wrist.</label>
-  <label data-correct data-why="Correct. A tall landmark (weenie) on a clear sightline, a lit path edge, and a sound cue from the ruins guide attention without any UI. Lowering the saliency of the wrong direction (dimmer, still, silent) helps as much as raising the right one."><input type="radio"> Give the ruins a tall, lit tower visible from the forest edge, dim and quiet the wrong turnings, and let a bird fly toward the path.</label>
-  <label data-why="Invisible walls break presence and agency at once; the player's hands hit nothing and their trust drops."><input type="radio"> Put invisible walls on the wrong turnings.</label>
-</div>
-
-<div class="callout unity"><span class="label">In-class activity slot (≈20 min)</span>
-<p>From the GitHub starter project <span class="ui">Week3-Platforms</span>: open the Realm of Legends blockout scene you began in Week 2 and do an <em>attention pass</em> on it. Add one weenie visible from the start position, one guided sightline toward your first collectible using a light, and one distractor you deliberately dim. Then fill in the one-page <span class="ui">Platform Sheet</span> in the project (target platform, budgets, input, locomotion default) from today's table. Test the scene on desktop with the XR Device Simulator, put one teammate in the headset to check where their eyes go first, and post a 30-second screencast plus three bullets (did / works / doesn't) to this week's Padlet.</p></div>
-
-<div class="box next"><h4>Before Thursday</h4>
-<ul>
-  <li>Review <em>XR Development with Unity</em>, Chapter 2 (project setup for XR) — Thursday walks through every setting in it for Quest 3 specifically. Begin Chapter 5.</li>
-  <li>Read "Game On: Kyle Morrand's studio uses AR/VR to solve real-world problems" (Dahlberg, 2024). Note which platforms the studio ships on and why they chose them; bring one sentence.</li>
-  <li>Make sure Unity 6.5 with Android Build Support and your Quest 3 in Developer Mode are ready — Thursday ends with a build.</li>
-</ul></div>
-</section>
-
-<!-- ===================================================== SESSION 2 -->
-<section class="session" data-tab="Week 3 · Thursday" data-sub="Configuring Unity for Quest 3 and the frame budget">
-<div class="session-head">
-  <div class="kicker">Session 2 of 4 · Week 3, Thursday</div>
-  <h2>Configuring Unity for Quest 3 — and living inside the frame budget</h2>
-  <p class="lede">Every setting in <span class="ui">Project Settings</span> is a design decision in disguise. Today we go through the ones that decide whether your game runs on a Quest 3 at all, then the ones that decide whether it runs <em>well</em>: color space, stereo rendering mode, anti-aliasing, foveated rendering, and the arithmetic of the 13.9-millisecond frame.</p>
-</div>
-
-<div class="box agenda">
-  <h4>Today's 105 minutes</h4>
-  <table>
-    <tr><td>0–10</td><td>Recap: platforms and principles; questions from the Dahlberg reading</td></tr>
-    <tr><td>10–35</td><td>Targeting: XR Plug-in Management, OpenXR, interaction profiles, Android build settings</td></tr>
-    <tr><td>35–60</td><td>Optimizing: Player and Quality settings, stereo rendering modes, MSAA, fixed foveated rendering</td></tr>
-    <tr><td>60–80</td><td>The frame budget: milliseconds, draw calls, batching, SpaceWarp (interactive)</td></tr>
-    <tr><td>80–100</td><td>In-class activity: configure the starter project and make the first Quest build</td></tr>
-    <tr><td>100–105</td><td>Wrap-up, reading for Tuesday</td></tr>
-  </table>
-</div>
-
-<h2>1. Targeting a platform: from project settings to a build target</h2>
-<p><dfn title="The collection of per-project configuration Unity stores under ProjectSettings/: player, quality, physics, input, XR, graphics, and build settings. Committed to version control; shared by the whole team.">Project settings</dfn> live in <span class="ui">Edit ▸ Project Settings</span> and in the <code>ProjectSettings/</code> folder of your repository. They are shared by the team, which is why one person should make today's changes and everyone else should pull them. The <dfn title="The platform a build is produced for: Android (Quest), Windows (PC VR), WebGL, etc. Set in Build Profiles; switching it re-imports assets for that platform.">build target</dfn> is the platform a build is produced for — Android for Quest 3 — and switching it makes Unity re-import every texture and mesh for that platform, which is why the first switch takes minutes and why you set it on day one.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>XR Plug-in Management</h4><p>The settings page that decides which XR loader starts with your app on each build target. You tick <span class="ui">OpenXR</span> under both the Android tab (the headset) and the Windows tab (Editor play mode through Quest Link). No loader ticked means the app launches as a flat Android app on the headset — a common first-build surprise.</p></div>
-  <div class="concept"><h4>OpenXR runtime</h4><p>The <dfn title="The vendor's implementation of the OpenXR standard that runs on the device (Meta's on Quest, SteamVR or the Oculus PC runtime on Windows). Your app talks to the runtime; the runtime talks to the hardware.">OpenXR runtime</dfn> is the system service your build talks to: on Quest it is Meta's, on a PC it is whichever runtime is set active (SteamVR, Meta). Your code never sees the difference — that is the point of a standard — but features beyond the core (passthrough, hand tracking, foveation) are runtime extensions you must enable.</p></div>
-  <div class="concept"><h4>Meta Quest feature group</h4><p>Under <span class="ui">OpenXR ▸ Android</span>, the <span class="ui">Meta Quest Support</span> feature tells the build to include the manifest entries and extensions Quest needs (target devices, foveation, SpaceWarp, symmetric projection). Without it the APK installs but the runtime refuses to start an XR session.</p></div>
-  <div class="concept"><h4>Interaction profile</h4><p>An <dfn title="An OpenXR description of one kind of input device — its buttons, sticks, triggers, and poses — that your app declares it supports. The runtime binds your actions to the closest supported profile.">interaction profile</dfn> declares a controller layout your app understands: <span class="ui">Oculus Touch Controller Profile</span> for Quest controllers, <span class="ui">Hand Interaction Profile</span> for bare hands, <span class="ui">Valve Index Controller Profile</span> for PC VR. Declaring several is how one build supports several platforms' input.</p></div>
-  <div class="concept"><h4>Universal Render Pipeline asset</h4><p>The URP asset referenced in <span class="ui">Graphics</span> and per quality level holds the rendering knobs that matter most on Quest: render scale, MSAA, shadow distance and resolution, HDR off, and the SRP Batcher toggle. You will keep a <em>Quest</em> URP asset and a <em>PC</em> URP asset in the project and switch by quality level.</p></div>
-  <div class="concept"><h4>Project Validation</h4><p>The <span class="ui">XR Plug-in Management ▸ Project Validation</span> page lists every setting that conflicts with the enabled features and offers <span class="ui">Fix All</span>. Run it after every package update; it catches most of today's list automatically, but you should know what each fix does.</p></div>
-</div>
-
-<h3>Android build settings for Quest 3</h3>
-<p>Quest 3 is an Android device, so the Android tab of <span class="ui">Player Settings</span> is where most of the compatibility decisions live. Each setting below has a right answer for Quest and a reason.</p>
-
+<div class="callout project"><span class="label">Use it in your game</span><p>Each of your three artifact pieces needs one thing that says <em>look here</em>. In your new scene the pieces already turn and glow.</p></div>
+<div class="quiz"><p class="q">Your players walk past the artifact piece and do not see it. What do you try first?</p><label data-correct data-why="Correct. Light and sound pull attention without words."><input type="radio"> Give it light and a soft sound</label><label data-why="Most players do not read long texts, and they forget them."><input type="radio"> Write a long text on a sign at the start</label><label data-why="Never move the player&#x27;s view. It makes people feel sick."><input type="radio"> Turn the player's head to the piece</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-2-1.html">Activity 2.1: Meet Your Game Scene</a>. You get the empty world for your team's game, walk through it, and change numbers in scripts.</p></div>
+<div class="box next"><h4>Before Thursday</h4><ul>
+<li>Read <em>XR Development with Unity</em>, Chapter 2, one more time. Now you know the words.</li>
+<li>Read the first half of Chapter 5.</li>
+<li>Every team member can open the game scene on their own laptop.</li>
+</ul>
+</div></section><section class="session" data-tab="Week 3 · Thursday" data-sub="Touch the world, first code"><div class="session-head"><div class="kicker">Session 2 of 4 · Week 3, Thursday</div><h2>Grab it, press it, and four words of C#</h2><p class="lede">Today your objects react to the player. You also learn four small ideas that almost every script uses.</p></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>Show one sentence you changed on the sign</td></tr><tr><td>10–25</td><td>The player and the things to touch</td></tr><tr><td>25–40</td><td>Four ideas in C#</td></tr><tr><td>40–100</td><td>Activity: Grab, Count, Press</td></tr><tr><td>100–105</td><td>What to do before Tuesday</td></tr></table></div><h2>1. The player in VR</h2>
+<p>In Unity the player is called the <strong>XR Origin</strong>. It holds a camera for the head and two controllers for the hands. You got it for free with the VR template.</p>
 <div class="table-wrap"><table>
-  <tr><th>Setting</th><th>Quest 3 value</th><th>Why</th></tr>
-  <tr><td>Scripting backend</td><td><dfn title="Intermediate Language To C++: Unity's ahead-of-time compiler that converts your C# (IL) to C++ and then native code. Faster and required for 64-bit Android; slower to build than Mono.">IL2CPP</dfn></td><td>Required for ARM64; ahead-of-time compiled code runs faster on a mobile CPU. Builds take longer — the first one several minutes.</td></tr>
-  <tr><td>Target architectures</td><td><dfn title="The 64-bit ARM instruction set (AArch64) used by the Snapdragon XR2 Gen 2 and every modern phone. Meta's store accepts only 64-bit builds.">ARM64</dfn> only</td><td>The XR2 Gen 2 is a 64-bit ARM chip; untick ARMv7 to halve APK size and build time.</td></tr>
-  <tr><td>Graphics API</td><td><dfn title="A low-overhead graphics API (Khronos) that lets the engine submit work to the GPU with far less driver cost per draw call than OpenGL ES.">Vulkan</dfn> (OpenGL ES 3 as fallback)</td><td>Lower CPU cost per draw call and required for some Quest features (SpaceWarp, some foveation modes). Untick Auto Graphics API and put Vulkan first.</td></tr>
-  <tr><td>Texture compression</td><td><dfn title="Adaptive Scalable Texture Compression: the standard GPU texture format on modern mobile GPUs. Textures stay compressed in memory and are decoded by the GPU on read; block sizes from 4×4 (high quality) to 12×12 (tiny).">ASTC</dfn></td><td>Textures stay compressed on the GPU, saving memory bandwidth — the scarcest resource on a mobile chip. Set it in Build Profiles and per-texture.</td></tr>
-  <tr><td>Minimum API level</td><td>Android 10 (API 29) or higher; target the latest Meta requires (about API 32)</td><td>The Quest system software is Android-based; too low a minimum fails the store validator, too high a target may reject older headsets.</td></tr>
-  <tr><td>Install location / package name</td><td>Automatic; <code>com.yourteam.realmoflegends</code></td><td>The default <code>com.DefaultCompany.ProjectName</code> is rejected by the store and collides between teams' builds on a shared headset.</td></tr>
-  <tr><td>Color space</td><td><dfn title="Rendering and lighting computed in physically linear light, with gamma (sRGB) conversion applied only when writing to the display. Required by URP lighting and by OpenXR on Quest.">Linear</dfn></td><td>Correct lighting math; required by OpenXR on Android. Gamma is not supported.</td></tr>
-  <tr><td>Multithreaded rendering</td><td>On</td><td>Moves render-command submission to a worker thread so the main thread has more of the budget for scripts and physics.</td></tr>
+<thead>
+<tr class="header">
+<th>On the controller</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Left stick</td>
+<td>Walk</td>
+</tr>
+<tr class="even">
+<td>Right stick forward</td>
+<td>Teleport</td>
+</tr>
+<tr class="odd">
+<td>Right stick left or right</td>
+<td>Turn in steps</td>
+</tr>
+<tr class="even">
+<td>Grip (under the middle finger)</td>
+<td>Grab things and press our buttons</td>
+</tr>
+</tbody>
 </table></div>
+<h2>2. A hand and a thing</h2>
+<p>Touching always needs two sides.</p>
 
-<ol class="steps">
-  <li><strong>Switch target.</strong> <span class="ui">File ▸ Build Profiles</span>: select <span class="ui">Android</span>, click <span class="ui">Switch Platform</span>. Wait for the re-import. Set texture compression to ASTC here as well.</li>
-  <li><strong>Enable OpenXR.</strong> <span class="ui">Project Settings ▸ XR Plug-in Management</span>, Android tab: tick <span class="ui">OpenXR</span>. Then in <span class="ui">OpenXR</span>: add the <span class="ui">Oculus Touch Controller Profile</span> and <span class="ui">Hand Interaction Profile</span>; under <em>OpenXR Feature Groups</em> tick <span class="ui">Meta Quest Support</span> and set target devices to Quest 3 (and Quest 2/3S if you have them).</li>
-  <li><strong>Player settings.</strong> <span class="ui">Player ▸ Android ▸ Other Settings</span>: Color Space Linear; Auto Graphics API off, Vulkan first; Multithreaded Rendering on; Scripting Backend IL2CPP; Target Architectures ARM64 only; Minimum API Level 29+; set Package Name. Under <em>Resolution and Presentation</em> leave Default Orientation Landscape Left.</li>
-  <li><strong>Quality.</strong> <span class="ui">Project Settings ▸ Quality</span>: make one level the Android default and point it at a URP asset with Render Scale 1.0, Anti Aliasing 4×, HDR off, shadows off or Hard Shadows at 15–20 m distance, and SRP Batcher on.</li>
-  <li><strong>Validate.</strong> Open <span class="ui">Project Validation</span> and click <span class="ui">Fix All</span> until the list is green. Read each item as it disappears.</li>
-  <li><strong>Commit.</strong> Commit <code>ProjectSettings/</code> and <code>Packages/manifest.json</code> so your teammates inherit every choice above.</li>
-</ol>
-
-<div class="quiz">
-  <p class="q">A teammate's Quest build installs and launches, but it appears as a flat 2D window floating in the headset instead of taking over the view. Which setting is the most likely culprit?</p>
-  <label data-why="ARMv7 builds would fail to install or be rejected, not run as a flat window."><input type="radio"> Target architecture is ARMv7 instead of ARM64.</label>
-  <label data-correct data-why="Correct. If no XR loader is enabled on the Android tab (or the Meta Quest feature is missing), the app has no XR session and Android runs it as an ordinary 2D activity. Tick OpenXR under XR Plug-in Management ▸ Android, enable Meta Quest Support, and rebuild."><input type="radio"> OpenXR is not enabled for Android in XR Plug-in Management, so no XR session starts.</label>
-  <label data-why="Gamma color space is rejected by validation and would produce wrong lighting, not a flat window."><input type="radio"> Color space is set to Gamma.</label>
-</div>
-
-<h2>2. Optimizing for the platform: how each eye gets drawn</h2>
-<p>A VR frame is two images. How the engine produces them is the <dfn title="How Unity renders the left- and right-eye images: as two separate passes over the scene (multi-pass) or as one pass that writes both eyes at once (single-pass instanced on PC, multiview on Android).">stereo rendering mode</dfn>, set under <span class="ui">OpenXR ▸ Render Mode</span>. The choice is invisible to the player and enormous for the CPU.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Multi-pass</h4><p>The scene is culled and drawn twice, once per eye. Every draw call, every shadow pass, every script hook on rendering runs twice. Simple, compatible with any shader — and roughly double the CPU rendering cost.</p></div>
-  <div class="concept"><h4>Single-pass instanced / multiview</h4><p>The scene is culled once and each draw call is issued once with two <em>instances</em>, one per eye, written into a two-layer texture array. On Android/Vulkan the same idea is the <em>multiview</em> extension. Requires shaders that support instancing (all URP shaders do). CPU cost close to a single view.</p></div>
-  <div class="concept"><h4>Draw call</h4><p>A <dfn title="One command from the CPU telling the GPU to draw a mesh with a material. Each has fixed CPU overhead (state changes, validation), so the count matters more than the size.">draw call</dfn> is one "draw this mesh with this material" command. The GPU does not mind many small ones much; the CPU does — each costs tens of microseconds of driver and engine work, and on a mobile CPU two hundred of them is a serious fraction of the budget.</p></div>
-  <div class="concept"><h4>Batching</h4><p><dfn title="Combining several objects into fewer draw calls: static batching (merge meshes that never move), dynamic batching (merge tiny meshes at runtime), GPU instancing (one call, many copies), and the SRP Batcher (keep per-material data on the GPU so consecutive calls are cheap).">Batching</dfn> reduces draw calls. Static batching merges non-moving meshes that share a material; GPU instancing draws many copies of one mesh (your two thousand trees) in one call; the SRP Batcher makes consecutive calls with the same shader almost free. Rule of thumb: few materials, atlas your textures, mark scenery static.</p></div>
-  <div class="concept"><h4>MSAA</h4><p><dfn title="Multisample anti-aliasing: the GPU shades each pixel once but tests coverage at several sub-samples (2, 4, or 8), smoothing edges. Cheap on tile-based mobile GPUs because the samples never leave on-chip memory.">MSAA</dfn> smooths jagged edges, which VR magnifies because the image is so close to the eye and pixels per degree are low. On Quest's tile-based GPU 4× MSAA is nearly free as long as you never read the frame back (no post-processing that needs the full-resolution buffer). Set it in the URP asset, not in Quality.</p></div>
-  <div class="concept"><h4>Fixed foveated rendering</h4><p><dfn title="Rendering the center of each eye image at full resolution and the periphery at reduced resolution (fewer shaded pixels per tile), exploiting the eye's low acuity away from the fovea. 'Fixed' because Quest 3 has no eye tracking: the high-resolution region is always the lens center.">Fixed foveated rendering (FFR)</dfn> shades the edges of each eye image at a lower rate than the center. Since the lens is sharpest in the middle and the player rarely looks at the extreme edge without turning their head, medium FFR is almost invisible and saves a large slice of GPU fill cost. Enabled through the Meta Quest feature (Foveated Rendering) and adjustable at runtime.</p></div>
-</div>
-
-<div class="eq"><span class="lbl">draw calls submitted per frame</span>multi-pass: 2 × <i>N</i> &nbsp;·&nbsp; single-pass instanced: <i>N</i> (+ a little per-frame setup) &nbsp;→&nbsp; at <i>N</i> visible objects the CPU saving is <span class="live" data-live="dcsave">—</span></div>
-
-<div class="widget" id="w-stereomodes">
-  <div class="widget-head"><strong>Stereo rendering modes: what the CPU submits</strong><span>Each square is one draw call landing in an eye buffer. Switch the mode and count.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<h3>Foveated rendering: shading fewer pixels where the eye cannot tell</h3>
-<p>Quest 3 renders about 2064 × 2208 pixels per eye — over 9 million pixels per frame before any anti-aliasing. Fill cost (running the fragment shader for every pixel) is usually the largest single item in a Quest GPU frame. FFR reduces the number of shaded pixels by drawing outer tiles at ½, ¼, or ⅛ resolution in each axis. The picture below is a simplified model of the Quest foveation levels; real tile layouts are finer, but the fraction of shaded pixels is in the right neighborhood.</p>
-
-<div class="widget" id="w-ffr">
-  <div class="widget-head"><strong>Fixed foveated rendering: shaded-pixel visualizer</strong><span>One eye buffer, 2064 × 2208. Darker rings are shaded at lower resolution. Choose a level and read the fraction of pixels the GPU actually shades.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<div class="callout warn"><span class="label">Where FFR shows</span>
-<p>Foveation is visible on thin, high-contrast content at the edge of the view: text, thin bright lines, sharp shadows. Keep UI and readable text within the central 60–70° and prefer <em>Medium</em> as your default; switch to <em>High</em> only in scenes that need the headroom, and never in a menu scene. Because it is a runtime setting, you can change it per scene.</p></div>
-
-<h2>3. The frame budget</h2>
-<p>The <dfn title="The time available to produce one frame: 1 ÷ refresh rate. 13.9 ms at 72 Hz, 11.1 ms at 90 Hz, 8.3 ms at 120 Hz. Both the CPU work and the GPU work for a frame must each fit inside it.">frame budget</dfn> is the one number that governs every other decision in this topic. The display refreshes at a fixed rate; your CPU thread and the GPU each have to finish a frame's work before the next refresh or the compositor shows the previous frame again. The player sees that repeat as judder, and if it happens during a head turn, as a lurch.</p>
-
-<div class="eq"><span class="lbl">frame budget</span><i>t</i><sub>budget</sub> = <span class="frac"><span class="num">1000 ms</span><span class="den">refresh rate (Hz)</span></span> = <span class="live" data-live="budget">—</span> ms &nbsp;·&nbsp; delivered frame rate = <span class="live" data-live="delivered">—</span></div>
-
-<div class="concepts">
-  <div class="concept"><h4>Target frame rate (72 / 90 / 120 Hz)</h4><p>Quest 3 offers three refresh rates. 72 Hz is the default and the most forgiving budget; 90 Hz feels noticeably smoother and is what most polished titles ship at; 120 Hz is for very light scenes. Choose one at the start, design to it, and test at it — you cannot add 30% of headroom in the last week.</p></div>
-  <div class="concept"><h4>CPU-bound vs GPU-bound</h4><p>The CPU prepares the frame (scripts, physics, culling, draw-call submission); the GPU draws it. Whichever takes longer sets the frame time. A frame is CPU-bound when the GPU idles waiting for commands (too many draw calls, heavy scripts) and GPU-bound when the CPU idles waiting for the previous frame to finish (too many pixels, triangles, or expensive shaders). The fix is different in each case, so measure before you optimize.</p></div>
-  <div class="concept"><h4>Compositor and headroom</h4><p>The runtime's compositor takes the finished eye textures, reprojects them for the very latest head pose (timewarp), and scans them out. It needs about a millisecond of GPU time itself, so plan for roughly 1 ms of headroom below the nominal budget.</p></div>
-  <div class="concept"><h4>Application SpaceWarp</h4><p>A Quest feature that lets an app render at half rate (36 or 45 fps) while the runtime synthesizes the in-between frames from motion vectors and depth your app provides. It doubles the effective budget but produces artifacts on transparent and fast-moving objects, and it needs Vulkan. Know it exists; do not lean on it for a student project.</p></div>
-</div>
-
-<p>Use the simulator to feel the budget. Each bar is one frame's work; the ticks are display refreshes. A frame that finishes before its tick is shown on time; one that misses is shown one tick late and the previous frame is repeated (red). Notice how a few milliseconds of <em>variance</em> can hurt as much as a higher average — a scene that averages 12 ms at 72 Hz with 3 ms of jitter drops frames regularly.</p>
-
-<div class="widget" id="w-budget">
-  <div class="widget-head"><strong>Frame budget simulator</strong><span>Set the refresh rate and typical CPU/GPU times, add some variance, and count the misses. The frame time is the longer of CPU and GPU (they overlap in a pipeline).</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<div class="callout comfort"><span class="label">The budget is a comfort rule</span>
-<p>A dropped frame is not a cosmetic problem. During a head turn, a repeated frame shows the world in the wrong place for 14 ms, then jumps. Repeated a few times a second, that is the fastest route to simulator sickness. This is why performance appears in a <em>design</em> topic: it is the first comfort constraint, and it is the one your testers will feel before they can name it.</p></div>
-
-<h3>Reading the budget from inside the app</h3>
-<p>You will measure properly with the Profiler next Thursday, but a ten-line script that logs when the app is over budget is worth adding today: it runs on the headset with no cables and tells you the moment a scene gets heavy. It asks the XR display subsystem for the real refresh rate rather than assuming 72.</p>
-
-<div class="code" data-title="FrameBudgetMonitor.cs"><pre><code class="lang-csharp">using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.XR;
-
-/// Logs a warning whenever the smoothed frame time stays above the display's budget.
-/// Attach to any object in the scene; read the output in the Console (Quest Link) or adb logcat.
-public class FrameBudgetMonitor : MonoBehaviour
-{
-    [Tooltip("How long we must be over budget before warning (avoids one-off spikes).")]
-    [SerializeField] private float warnAfterSeconds = 1f;
-
-    private float budgetMs = 1000f / 72f;   // fallback if the runtime does not report a rate
-    private float smoothedMs, overBudgetFor;
-
-    void Start()
-    {
-        // The XR display subsystem is the OpenXR runtime's view of the headset.
-        var displays = new List&lt;XRDisplaySubsystem&gt;();
-        SubsystemManager.GetSubsystems(displays);
-        if (displays.Count &gt; 0 &amp;&amp; displays[0].TryGetDisplayRefreshRate(out float hz) &amp;&amp; hz &gt; 0f)
-            budgetMs = 1000f / hz;
-        Debug.Log($"Display refresh {1000f / budgetMs:F0} Hz → frame budget {budgetMs:F1} ms");
-    }
-
-    void Update()
-    {
-        // unscaledDeltaTime ignores Time.timeScale, so pausing the game does not hide problems.
-        float ms = Time.unscaledDeltaTime * 1000f;
-        smoothedMs = Mathf.Lerp(smoothedMs, ms, 0.1f);            // cheap low-pass filter
-
-        if (smoothedMs &gt; budgetMs * 1.05f)                          // 5% tolerance
-        {
-            overBudgetFor += Time.unscaledDeltaTime;
-            if (overBudgetFor &gt; warnAfterSeconds)
-            {
-                Debug.LogWarning($"Over budget: {smoothedMs:F1} ms vs {budgetMs:F1} ms");
-                overBudgetFor = 0f;                                 // warn once per second at most
-            }
-        }
-        else overBudgetFor = 0f;
-    }
-}</code></pre></div>
-
-<div class="quiz">
-  <p class="q">Your forest scene runs at 90 Hz with the Profiler showing CPU 6 ms and GPU 14 ms per frame. Which change is most likely to help?</p>
-  <label data-why="The scene is GPU-bound (14 ms > 11.1 ms budget); draw-call batching mostly helps the CPU, which already has 5 ms to spare."><input type="radio"> Enable static batching to reduce draw calls.</label>
-  <label data-correct data-why="Correct. GPU time exceeds the 11.1 ms budget while the CPU is comfortable, so reduce GPU work: fewer shaded pixels (FFR Medium→High, render scale 0.9), cheaper shaders, fewer overlapping transparent leaves, fewer triangles in view. Batching would not move the 14 ms."><input type="radio"> Reduce fill cost: raise the FFR level, lower the render scale slightly, and simplify the foliage shader.</label>
-  <label data-why="Dropping to 72 Hz raises the budget to 13.9 ms, still below 14 ms — and hides the problem rather than fixing it. Try it last."><input type="radio"> Lower the target frame rate to 72 Hz and ship.</label>
-</div>
-
-<div class="callout project"><span class="label">Course project connection</span>
-<p>Your GDD's technical specification for Milestone 2 should list, for Quest 3: refresh rate chosen (and the budget in ms), stereo rendering mode, MSAA level, FFR level, color space, graphics API, scripting backend and architecture, texture compression, and minimum API level. Add the same list for PC VR with the values that would change (multi-pass acceptable, MSAA 8×, no FFR, higher render scale). Optional performance metrics — frame rate, draw calls, triangle count — go in the same section once you measure them next Thursday.</p></div>
-
-<div class="callout unity"><span class="label">In-class activity slot (≈25 min)</span>
-<p>From the GitHub starter project <span class="ui">Week3-QuestConfig</span>: the project is deliberately misconfigured. Work through steps 1–6 above until <span class="ui">Project Validation</span> is green, set the URP asset to 4× MSAA with shadows off, enable Foveated Rendering in the Meta Quest feature, and add <code>FrameBudgetMonitor.cs</code> to the scene. Then <span class="ui">Build and Run</span> to a Quest 3 and read the budget line in the log. Record a 30-second screencast (the validation page going green and the headset view) and post it with three bullets to this week's Padlet.</p></div>
-
-<div class="box next"><h4>Before Tuesday</h4>
-<ul>
-  <li>Read <em>XR Development with Unity</em>, Chapter 5 (interaction with the XR Interaction Toolkit). Tuesday is hands-on with the XR Origin, locomotion providers, interactors and interactables.</li>
-  <li>Read "Exploring the Different Kinds of Locomotion in VR" (XpertVR). Write down which locomotion type you would make the <em>default</em> in Realm of Legends and why; Tuesday you will implement it.</li>
-  <li>Pull the configured project settings your teammate committed today and confirm your own machine builds to the headset.</li>
-</ul></div>
-</section>
-
-<!-- ===================================================== SESSION 3 -->
-<section class="session" data-tab="Week 4 · Tuesday" data-sub="Movement and interaction with the XR Interaction Toolkit">
-<div class="session-head">
-  <div class="kicker">Session 3 of 4 · Week 4, Tuesday</div>
-  <h2>Movement and interaction with the XR Interaction Toolkit</h2>
-  <p class="lede">The XR Interaction Toolkit gives you a body: a rig that stands where the player stands, providers that move it, interactors that reach out from the hands, and interactables that respond. Today we wire up teleportation, snap turning, grabbing, and a lever — the starter set that Milestone 2 requires and that Topic 5 will refine.</p>
-</div>
-
-<div class="box agenda">
-  <h4>Today's 105 minutes</h4>
-  <table>
-    <tr><td>0–10</td><td>Recap: budget, settings; the locomotion reading — which default did you choose?</td></tr>
-    <tr><td>10–30</td><td>XR Origin anatomy; the Input System and the XRI Default Input Actions</td></tr>
-    <tr><td>30–55</td><td>Locomotion providers: teleportation, snap turn, continuous move/turn (interactive)</td></tr>
-    <tr><td>55–80</td><td>Interactors and interactables: ray, direct/near-far, poke; grab, attach transforms, layers (interactive)</td></tr>
-    <tr><td>80–100</td><td>In-class activity: teleport + grab + lever in the starter scene, desktop then headset</td></tr>
-    <tr><td>100–105</td><td>Wrap-up, reading for Thursday</td></tr>
-  </table>
-</div>
-
-<h2>1. The rig: XR Origin anatomy</h2>
-<p>The <dfn title="The XR Interaction Toolkit's player rig: a root GameObject that locomotion moves, a Camera Offset child that lifts the camera to floor-relative height, and inside it the Main Camera (head) and the controller/hand objects (tracked by the runtime).">XR Origin</dfn> is the one prefab every scene in your project will contain. Its shape encodes a rule from Topic 1: the headset drives the camera; your code drives the root. Locomotion providers move the root, tracking moves the children, and the two never fight.</p>
-
-<figure>
-<svg viewBox="0 0 760 250" role="img" aria-label="XR Origin hierarchy diagram">
-  <defs><style>.nb{fill:#fff;stroke:#cfd4e3;stroke-width:1.2;rx:8}.t{font:600 13px -apple-system,Segoe UI,Roboto,sans-serif;fill:#1d2233}.s{font:11.5px -apple-system,Segoe UI,Roboto,sans-serif;fill:#7b819a}.ln{stroke:#cfd4e3;stroke-width:1.5;fill:none}</style></defs>
-  <rect class="nb" x="20" y="20" width="270" height="52" style="stroke:#3b4fd8"/><text class="t" x="34" y="41" style="fill:#2a3aa6">XR Origin (XR Rig)</text><text class="s" x="34" y="59">root · locomotion providers move THIS · Tracking Origin Mode = Floor</text>
-  <path class="ln" d="M60 72 V 110"/>
-  <path class="ln" d="M60 110 H 90"/><rect class="nb" x="90" y="92" width="270" height="40"/><text class="t" x="104" y="110">Camera Offset</text><text class="s" x="104" y="125">lifts camera by tracked height; y = 0 with Floor mode</text>
-  <path class="ln" d="M130 132 V 204"/>
-  <path class="ln" d="M130 160 H 160"/><rect class="nb" x="160" y="144" width="270" height="36" style="stroke:#0f8b8d"/><text class="t" x="174" y="160" style="fill:#0f8b8d">Main Camera</text><text class="s" x="174" y="174">Tracked Pose Driver · the headset; do not move it</text>
-  <path class="ln" d="M130 200 H 160"/><rect class="nb" x="160" y="186" width="270" height="36" style="stroke:#b26a00"/><text class="t" x="174" y="202" style="fill:#b26a00">Left / Right Controller</text><text class="s" x="174" y="216">tracked pose · Near-Far / Ray / Poke interactors</text>
-  <rect class="nb" x="470" y="92" width="270" height="40" style="stroke:#5b3fa8"/><text class="t" x="484" y="110" style="fill:#5b3fa8">Locomotion (child of XR Origin)</text><text class="s" x="484" y="125">Mediator · Teleport / Turn / Move providers</text>
-  <rect class="nb" x="470" y="144" width="270" height="36"/><text class="t" x="484" y="160">XR Interaction Manager</text><text class="s" x="484" y="174">one per scene; pairs interactors with interactables</text>
-  <rect class="nb" x="470" y="186" width="270" height="36"/><text class="t" x="484" y="202">Input Action Manager</text><text class="s" x="484" y="216">enables the XRI Default Input Actions at start</text>
-  <path class="ln" d="M290 46 H 605 V 92" style="stroke-dasharray:4 4;stroke:#5b3fa8"/>
-</svg>
-<figcaption>The XR Origin (XR Rig) prefab from the XRI Starter Assets, as it appears in the Hierarchy. Blue: what you move. Teal and amber: what tracking moves. Purple: what moves the rig.</figcaption>
-</figure>
-
-<div class="concepts">
-  <div class="concept"><h4>Input System</h4><p>Unity's <dfn title="Unity's current input package: devices produce control values; actions (named, device-independent) bind to those controls; your code and XRI components listen to actions rather than to buttons.">Input System</dfn> package replaces the old <code>Input.GetKey</code> model with <em>actions</em>: named intents such as <em>Teleport Mode Activate</em> or <em>Select</em> that can be bound to any device. XRI is built entirely on it, which is how one rig works with Quest controllers, Index controllers, and bare hands.</p></div>
-  <div class="concept"><h4>Action map</h4><p>An <dfn title="A named group of input actions inside an Input Actions asset, e.g. 'XRI Left Locomotion' or 'XRI Right Interaction'. Maps can be enabled and disabled together.">action map</dfn> groups actions that belong together. The <span class="ui">XRI Default Input Actions</span> asset from the Starter Assets has maps per hand for <em>Interaction</em> (select, activate, UI press) and <em>Locomotion</em> (teleport, turn, move). You will add your own map for game actions (open inventory, pause) rather than editing XRI's.</p></div>
-  <div class="concept"><h4>Input Action Manager</h4><p>A component that enables the listed Input Actions assets when the scene starts. Forget it, and every controller is silent: the most common "nothing works" of Week 4. It lives on the XR Origin prefab, so use the prefab.</p></div>
-  <div class="concept"><h4>Tracking Origin Mode</h4><p><span class="ui">Floor</span> makes y = 0 the real floor, so the camera sits at the player's real eye height and a 0.75 m table is a table. <span class="ui">Device</span> puts the camera at the rig origin plus a fixed offset — use it only for seated experiences where you set the height yourself.</p></div>
-</div>
-
-<h2>2. Moving the rig: locomotion providers</h2>
-<p>A <dfn title="An XRI component that requests permission from the Locomotion Mediator to move or rotate the XR Origin and, when granted, applies the transformation. Teleportation, Snap Turn, Continuous Turn and Continuous Move are the built-in providers.">locomotion provider</dfn> is a component that moves the XR Origin in a specific way. In XRI 3 the providers ask a <em>Locomotion Mediator</em> for exclusive access so that a teleport and a smooth move cannot both apply in the same frame. Topic 5 covers locomotion in depth — comfort research, dash, vignettes, climbing — so today's goal is the starter set that ships with the rig, tuned sensibly.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Teleportation</h4><p><dfn title="Locomotion in which the player points at a destination and the rig is moved there instantly (often with a fade), so no continuous visual motion is shown.">Teleportation</dfn> is the comfort default: point, confirm, appear. The <span class="ui">Teleportation Provider</span> does the move; a <span class="ui">Teleportation Area</span> component marks any collider (the forest floor) as a valid destination; a <span class="ui">Teleportation Anchor</span> marks a single fixed spot and facing (the spot in front of the puzzle table).</p></div>
-  <div class="concept"><h4>Snap turn</h4><p>A <dfn title="Rotating the rig by a fixed angle (typically 30° or 45°) in one instant when the thumbstick is flicked, with a short debounce before the next turn.">snap turn</dfn> rotates the rig by a fixed angle instantly. No visual rotation is shown, so there is no vection and almost no sickness. 30–45° is standard; the <span class="ui">Snap Turn Provider</span> has a debounce time so a held stick does not spin the player.</p></div>
-  <div class="concept"><h4>Continuous move</h4><p><dfn title="Smooth, thumbstick-driven translation of the rig at a constant speed, usually relative to head or hand direction. The most immersive and the least comfortable option.">Continuous move</dfn> slides the rig at a set speed in the stick direction, relative to the head or the controller. Keep it optional, default to head-relative forward, and cap speed near 2–3 m/s. The <span class="ui">Continuous Move Provider</span> can also apply gravity and use a Character Controller for collisions.</p></div>
-  <div class="concept"><h4>Continuous turn</h4><p>Smooth rotation at a fixed angular speed while the stick is held. It shows the player a rotating world — pure vection — and is the least comfortable common input. Offer it only as a setting, with snap turn as the default.</p></div>
-</div>
-
-<h3>Snap versus smooth turning: what the player sees for how long</h3>
-<p>The difference between the two turn modes is not the destination, it is the <em>time spent watching the world rotate</em>. A snap turn shows zero seconds of rotation; a smooth turn at 60°/s shows three full seconds for a 180° turn. Compare below, then decide your defaults.</p>
-
-<div class="eq"><span class="lbl">time to complete a turn of <i>θ</i> degrees</span>snap: (⌈<i>θ</i> / <i>a</i>⌉ − 1) × debounce &nbsp;·&nbsp; smooth: <i>θ</i> / <i>ω</i> &nbsp;→&nbsp; seconds of visible rotation: snap 0 s, smooth <span class="live" data-live="vection">—</span> s</div>
-
-<div class="widget" id="w-turn">
-  <div class="widget-head"><strong>Snap turn vs smooth turn</strong><span>Heading over time for both providers, and two top-down heads that play the turn. The rose shading is time during which the player sees the world rotate.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<div class="callout comfort"><span class="label">Defaults for the Milestone 2 prototype</span>
-<p>Teleport on the left stick (forward flick to aim, release to go), snap turn at 45° on the right stick, continuous move <em>available</em> in a settings menu but off. This is what the XRI Starter Assets rig does out of the box, and it is defensible in your GDD with the reasoning above. Topic 5 revisits every one of these numbers with data.</p></div>
-
-<h2>3. Touching the world: interactors and interactables</h2>
-<p>XRI splits every interaction into two halves. An <dfn title="A component on the player's side (usually on a controller or hand) that can hover over, select (grab), and activate interactables: Near-Far, Ray, Direct, Poke, and Gaze interactors.">interactor</dfn> lives on the hand and reaches out; an <dfn title="A component on a world object that can respond to interactors: XR Grab Interactable (pick up), XR Simple Interactable (events only), XR Socket Interactor (a slot that holds objects), UI canvases.">interactable</dfn> lives on the object and responds. The <span class="ui">XR Interaction Manager</span> in the scene pairs them each frame. Both halves fire the same three events — <em>hover</em>, <em>select</em>, <em>activate</em> — and almost all of your gameplay code will be listeners on those events.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Ray interactor</h4><p>Casts a ray (or a curved arc for teleport) from the controller and interacts with whatever it hits within its max distance. Used for teleport aiming, distant grabs, and UI. Its <span class="ui">Raycast Mask</span> is a <em>physics</em> layer mask (what the ray can hit); its <span class="ui">Interaction Layer Mask</span> is an XRI filter (what it may interact with).</p></div>
-  <div class="concept"><h4>Direct and Near-Far interactor</h4><p>The Direct interactor grabs what the hand's trigger collider overlaps. XRI 3's <span class="ui">Near-Far Interactor</span> is the new default: direct grab when close, ray grab when far, with the object pulled to the hand. One component, both behaviors — use it on both controllers.</p></div>
-  <div class="concept"><h4>Poke interactor</h4><p>A fingertip that presses: buttons, keypads, and UI toggles respond when the poke collider pushes into them along their axis. The natural interactor for a rune keypad on the ruins door.</p></div>
-  <div class="concept"><h4>XR Grab Interactable</h4><p>The component that makes an object pick-up-able. It needs a <code>Rigidbody</code> (it drives motion through physics) and at least one <code>Collider</code>. Movement type <em>Velocity Tracking</em> respects walls; <em>Instantaneous</em> follows the hand exactly; <em>Kinematic</em> is a middle ground. <span class="ui">Throw On Detach</span> gives the object the hand's velocity when released.</p></div>
-  <div class="concept"><h4>Attach transform</h4><p>The <dfn title="A child Transform on a grab interactable that defines where and how the object sits in the hand: the object's attach point is snapped to the interactor's attach point.">attach transform</dfn> is the point on the object that snaps to the hand. Leave it empty and the object's pivot lands in the palm — usually the middle of a torch instead of its handle. Add an empty child named <em>Attach</em>, place it at the grip, rotate it so the object's forward matches the hand's, and assign it.</p></div>
-  <div class="concept"><h4>Interaction layer</h4><p>An <dfn title="XRI's own 32-layer mask, separate from Unity physics layers, that decides which interactors may interact with which interactables. Both must share at least one layer.">interaction layer</dfn> filters pairings: a teleport ray on layer <em>Teleport</em> ignores grabbable objects; a hand on <em>Default</em> ignores teleport anchors. Separate from physics layers, which decide what the ray or the hand collider can <em>hit</em>.</p></div>
-  <div class="concept"><h4>Simple Interactable and events</h4><p><span class="ui">XR Simple Interactable</span> fires hover/select/activate events without moving anything — the right component for levers, buttons, and NPCs you touch to talk to. Listen with <code>selectEntered</code> / <code>selectExited</code> in code or in the Inspector's event lists.</p></div>
-  <div class="concept"><h4>Hover feedback</h4><p>The <span class="ui">XR Interactable Affordance</span> components (or your own hover listener) change color, scale, or play a haptic tick when an interactor hovers. This is the affordance/feedback principle from Tuesday made concrete: every grabbable in Realm of Legends should glow on hover.</p></div>
-</div>
-
-<h3>What a ray actually hits</h3>
-<p>The most confusing bug in Week 4 is a ray that visibly touches an object and does nothing. It is almost always a mask problem — and there are two masks. Explore below: the ray stops at the first collider whose <em>physics</em> layer is in the raycast mask; whether the thing it stopped on responds depends on the <em>interaction</em> layers matching.</p>
-
+<div class="concepts"><div class="concept"><h4>Interactor</h4><p>The side that acts: your hand, or the line that comes out of it.</p></div><div class="concept"><h4>Interactable</h4><p>The side that reacts. An object becomes one when you add a component such as <strong>XR Grab Interactable</strong>.</p></div><div class="concept"><h4>Collider</h4><p>The invisible shape around an object. Without it the hand goes through.</p></div></div>
 <div class="widget" id="w-ray">
-  <div class="widget-head"><strong>Ray interactor: masks and max distance</strong><span>Side view. Aim the controller, set the max distance, and toggle layers. The readout says what the ray hits and whether XRI would do anything about it.</span></div>
+  <div class="widget-head"><strong>Point at things</strong><span>Aim the controller at different things. An object reacts only when the line reaches it and the object is an interactable.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
+<div class="callout tip"><span class="label">Easy way to remember</span><p>Intera<strong>ctor</strong> = the actor. Interact<strong>able</strong> = able to be touched.</p></div>
+<h2>3. Four ideas in C</h2>
+<p>C# (say <em>see sharp</em>) is the language of Unity scripts. This small script is part of your game. It counts the artifact pieces.</p>
+<div class="code" data-lang="csharp" data-title="C#"><pre><code>public int piecesNeeded = 3;        // 1. a variable
+int found = 0;
 
-<h3>Where the object lands in the hand</h3>
-<p>Grab a torch by its pivot and you hold it by the middle with the flame pointing sideways. The attach transform fixes this: XRI aligns the object's <em>Attach</em> child with the hand's attach point, so moving and rotating that child moves the whole object relative to the hand. <span class="ui">Use Dynamic Attach</span> is the alternative: the object stays exactly where the hand grabbed it, which feels natural for large props and wrong for tools.</p>
-
-<div class="widget" id="w-attach">
-  <div class="widget-head"><strong>Grab attach-transform explorer</strong><span>Side view of a hand holding a torch. Move the object's Attach child along the torch and rotate it; the torch re-seats so that point sits in the grip.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<div class="quiz">
-  <p class="q">Your teleport ray lands on the forest floor and shows a reticle, but pulling the trigger does nothing. The floor has a Teleportation Area component. What is the most likely cause?</p>
-  <label data-why="If the physics layer were excluded, the ray would pass through the floor and no reticle would appear at all."><input type="radio"> The floor's physics layer is not in the ray's Raycast Mask.</label>
-  <label data-correct data-why="Correct. The reticle proves the physics ray hit; the missing response means the interactor's and the area's interaction layer masks share no layer (the Starter Assets put teleport on a 'Teleport' interaction layer). Match them, and check that the Teleportation Provider is assigned on the area."><input type="radio"> The Teleportation Area's Interaction Layer Mask does not include the layer the teleport ray interactor uses.</label>
-  <label data-why="A missing Rigidbody matters for Grab Interactables; teleport areas work on plain colliders."><input type="radio"> The floor has no Rigidbody.</label>
-</div>
-
-<h2>4. Two scripts you will reuse all term</h2>
-<p>Both scripts below are event listeners: they do nothing until XRI tells them a select happened. That is the shape of most VR gameplay code, and it is why you should never poll controller buttons yourself. The first turns any grabbable into a collectible artifact for the core loop; the second turns a Simple Interactable into a lever that swings a door.</p>
-
-<div class="code" data-title="ArtifactCollectible.cs"><pre><code class="lang-csharp">using System.Collections;
-using UnityEngine;
-using UnityEngine.Events;
-using UnityEngine.XR.Interaction.Toolkit;
-using UnityEngine.XR.Interaction.Toolkit.Interactables;
-
-/// Grab it once and it is collected: shrinks into the hand, fires an event, disappears.
-[RequireComponent(typeof(XRGrabInteractable))]
-public class ArtifactCollectible : MonoBehaviour
+public void PieceFound()            // 2. a method
 {
-    [SerializeField] private string artifactId = "forest-shard";
-    [Tooltip("Wire the inventory, the hero's gauntlet glow, and the guide's line here.")]
-    public UnityEvent&lt;string&gt; onCollected;
-
-    private XRGrabInteractable grab;
-    private bool collected;
-
-    void Awake() =&gt; grab = GetComponent&lt;XRGrabInteractable&gt;();
-    void OnEnable() =&gt; grab.selectEntered.AddListener(OnGrabbed);   // XRI event, not a button poll
-    void OnDisable() =&gt; grab.selectEntered.RemoveListener(OnGrabbed);
-
-    private void OnGrabbed(SelectEnterEventArgs args)
+    found = found + 1;
+    if (found == piecesNeeded)      // 3. an if
     {
-        if (collected) return;
-        collected = true;
-        // args.interactorObject is the hand that did it — useful for per-hand haptics later.
-        onCollected?.Invoke(artifactId);
-        StartCoroutine(Absorb());
-    }
-
-    private IEnumerator Absorb()
-    {
-        Vector3 start = transform.localScale;
-        for (float t = 0f; t &lt; 1f; t += Time.deltaTime / 0.4f)     // 0.4 s of feedback, not 0
-        {
-            transform.localScale = start * (1f - t);
-            yield return null;
-        }
-        gameObject.SetActive(false);   // disabling the interactable cleanly ends the selection
+        OpenTheAltar();
     }
 }</code></pre></div>
 
-<div class="code" data-title="LeverDoor.cs"><pre><code class="lang-csharp">using System.Collections;
-using UnityEngine;
-using UnityEngine.XR.Interaction.Toolkit;
-using UnityEngine.XR.Interaction.Toolkit.Interactables;
-
-/// A lever you select (grab-press) to swing a door open or closed around its hinge.
-[RequireComponent(typeof(XRSimpleInteractable))]
-public class LeverDoor : MonoBehaviour
+<div class="concepts"><div class="concept"><h4>Variable</h4><p>A box with a name and a value. <code>piecesNeeded</code> holds the number 3. With <code>public</code> in front, you can change it in the Inspector.</p></div><div class="concept"><h4>Method</h4><p>A group of steps with a name. When someone calls <code>PieceFound()</code>, all its steps run.</p></div><div class="concept"><h4>If</h4><p>A question. The steps in the braces run only when the answer is yes. Two equal signs <code>==</code> mean <em>is it the same?</em></p></div><div class="concept"><h4>Loop</h4><p>The same steps again and again. You need it when there are many things, for example three stones.</p></div></div>
+<p>A loop looks like this. It paints every stone, no matter how many there are:</p>
+<div class="code" data-lang="csharp" data-title="C#"><pre><code>for (int i = 0; i &lt; stones.Length; i++)
 {
-    [SerializeField] private Transform doorHinge;      // empty parent placed on the hinge edge
-    [SerializeField] private Transform leverHandle;    // rotates to show state (feedback)
-    [SerializeField] private float openAngle = 95f;
-    [SerializeField] private float swingSeconds = 1.2f;
-
-    private bool isOpen;
-    private Coroutine swing;
-
-    void OnEnable()  =&gt; GetComponent&lt;XRSimpleInteractable&gt;().selectEntered.AddListener(Toggle);
-    void OnDisable() =&gt; GetComponent&lt;XRSimpleInteractable&gt;().selectEntered.RemoveListener(Toggle);
-
-    private void Toggle(SelectEnterEventArgs _)
-    {
-        isOpen = !isOpen;
-        leverHandle.localRotation = Quaternion.Euler(isOpen ? -40f : 40f, 0f, 0f); // instant feedback
-        if (swing != null) StopCoroutine(swing);
-        swing = StartCoroutine(Swing(isOpen ? openAngle : 0f));
-    }
-
-    private IEnumerator Swing(float targetYaw)
-    {
-        Quaternion from = doorHinge.localRotation, to = Quaternion.Euler(0f, targetYaw, 0f);
-        for (float t = 0f; t &lt; 1f; t += Time.deltaTime / swingSeconds)
-        {
-            // SmoothStep eases in and out: heavy doors do not start or stop instantly.
-            doorHinge.localRotation = Quaternion.Slerp(from, to, Mathf.SmoothStep(0f, 1f, t));
-            yield return null;
-        }
-        doorHinge.localRotation = to;
-    }
+    stones[i].material.color = Color.gray;
 }</code></pre></div>
 
-<p>Notice what is <em>not</em> in these scripts: no references to controllers, buttons, or hands. Both work with a ray grab from three meters away, a direct grab, a poke, or a bare hand pinch — and, through the XR Device Simulator, with a mouse. That is what building on interactors and interactables buys you, and it is the concrete meaning of "suitable for the VR environment" in objective 2.</p>
+<div class="callout note"><span class="label">You do not have to memorize this</span><p>You will read scripts much more often than you write them. Find the names, find the <em>if</em>, and change one thing at a time. An AI helper can explain a line. Test every line it gives you.</p></div>
+<div class="quiz"><p class="q">What happens when <code>found</code> is 2 and <code>piecesNeeded</code> is 3?</p><label data-why="Not yet. 2 is not the same as 3."><input type="radio"> The altar opens</label><label data-correct data-why="Correct. The question `found == piecesNeeded` gets the answer no."><input type="radio"> Nothing, the <em>if</em> waits for the third piece</label><label data-why="No. *No* is a normal answer for an if."><input type="radio"> The script stops with an error</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-2-2.html">Activity 2.2: Grab, Count, Press</a>. You make an object that players can grab, and a button that makes something happen.</p></div>
+<div class="box next"><h4>Before Tuesday</h4><ul>
+<li>Finish Chapter 5 of <em>XR Development with Unity</em>.</li>
+<li>Read <em>Exploring the Different Kinds of Locomotion in VR</em> (XpertVR). It is short.</li>
+<li>Charge your headset and bring the USB-C cable.</li>
+</ul>
+</div></section><section class="session" data-tab="Week 4 · Tuesday" data-sub="Run it on the Quest"><div class="session-head"><div class="kicker">Session 3 of 4 · Week 4, Tuesday</div><h2>From your laptop to the headset</h2><p class="lede">A <strong>build</strong> is your game packed into one file that the headset can run. Today you make one and test it like a professional.</p></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>Questions</td></tr><tr><td>10–25</td><td>The way to the headset</td></tr><tr><td>25–35</td><td>Other platforms</td></tr><tr><td>35–100</td><td>Activity: Your Prototype on the Quest</td></tr><tr><td>100–105</td><td>What to do before Thursday</td></tr></table></div><h2>1. The way to the headset</h2>
+<p>Unity takes your scene, your scripts and your models and packs them into an <strong>APK</strong> file. That is an Android app. The Quest is an Android device, so it can open it.</p>
 
-<div class="callout project"><span class="label">Course project connection</span>
-<p>The Milestone 2 prototype needs <em>basic movement</em> (teleport + snap turn from the rig), <em>environment interaction</em> (one collectible with <code>ArtifactCollectible</code> and one mechanism with <code>LeverDoor</code> or a variant), and <em>UI navigation</em> (a world-space canvas the ray can press — the Starter Assets include one). Hook <code>onCollected</code> to something visible on the hero's hand or wrist so the evolutionary-character idea from Tuesday is in the build, not just in the GDD.</p></div>
-
-<div class="callout unity"><span class="label">In-class activity slot (≈25 min)</span>
-<p>From the GitHub starter project <span class="ui">Week4-Interaction</span>: the scene has an XR Origin with Near-Far interactors on both hands but no locomotion and no interactables. Add a Teleportation Area to the ground, confirm snap turn works, make the glowing shard a Grab Interactable with an attach transform at its base and attach <code>ArtifactCollectible.cs</code>, then make the lever a Simple Interactable driving <code>LeverDoor.cs</code> on the gate. Test on desktop with the XR Device Simulator first, then <span class="ui">Build and Run</span>. Post a 45-second headset screencast plus three bullets to this week's Padlet.</p></div>
-
-<div class="box next"><h4>Before Thursday</h4>
-<ul>
-  <li>Finish <em>XR Development with Unity</em>, Chapter 5, and review the deployment section of Chapter 2 (Android build, Developer Mode, USB debugging).</li>
-  <li>Bring a USB-C cable and a charged Quest 3 per team; Thursday is a build-measure-iterate session and every team makes at least two builds.</li>
-  <li>Draft the "Platform Compatibility Design" heading in your GDD with the Quest 3 specification list from last Thursday so that on Thursday you only add measurements.</li>
-</ul></div>
-</section>
-
-<!-- ===================================================== SESSION 4 -->
-<section class="session" data-tab="Week 4 · Thursday" data-sub="Build, deploy, measure, iterate">
-<div class="session-head">
-  <div class="kicker">Session 4 of 4 · Week 4, Thursday</div>
-  <h2>Build, deploy, measure, iterate</h2>
-  <p class="lede">A prototype that only runs in the Editor is a drawing. Today we make the loop from Unity to the headset fast and boring: developer mode, ADB, Build Profiles, the first-build failures everyone hits, then the tools that tell you what the build is actually doing — Profiler, Frame Debugger, and the headset's own metrics — and finally how to turn what you measured and what testers said into the Milestone 2 GDD section.</p>
-</div>
-
-<div class="box agenda">
-  <h4>Today's 105 minutes</h4>
-  <table>
-    <tr><td>0–10</td><td>Recap: interactors, providers; what your prototype has and lacks</td></tr>
-    <tr><td>10–30</td><td>Deploying: developer mode, ADB, Build Profiles, APK vs Link, first-build failures (interactive)</td></tr>
-    <tr><td>30–55</td><td>Measuring: Profiler, Frame Debugger, headset metrics; frame rate, latency, triangles, draw calls (interactive)</td></tr>
-    <tr><td>55–70</td><td>Compatibility and porting: what changes for PC VR and others (interactive matrix)</td></tr>
-    <tr><td>70–85</td><td>Preliminary user feedback: the five-minute test script</td></tr>
-    <tr><td>85–100</td><td>In-class activity: build, measure, test with a neighbor, record</td></tr>
-    <tr><td>100–105</td><td>Wrap-up; Milestone 2 checklist; Topic 3 preview</td></tr>
-  </table>
-</div>
-
-<h2>1. From Editor to headset</h2>
-<p>A <dfn title="An early, incomplete version of the game built to test a specific question — does the core loop work, is teleport comfortable, does the build run on the target — rather than to be finished.">prototype</dfn> exists to answer a question, and this week's question is "does the core loop run on the target platform?" You answer it with a <dfn title="The packaged, executable form of the project for one build target: an .apk for Android/Quest, an .exe for Windows.">build</dfn> — on Quest, an Android application package (<em>APK</em>) — which you <dfn title="To install and launch a build on the target device. On Quest this happens over USB or Wi-Fi through ADB, either from Unity (Build and Run) or by hand.">deploy</dfn> to the headset over USB. The vocabulary below is the vocabulary of every error message you will see today.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Developer mode</h4><p>A per-headset switch in the Meta Horizon phone app (after joining or creating a developer organization) that allows unsigned apps to be installed and enables USB debugging. Without it the headset is a locked consumer device and Unity cannot see it.</p></div>
-  <div class="concept"><h4>ADB</h4><p>The <dfn title="Android Debug Bridge: the command-line tool (installed with Unity's Android module) that installs, launches, and reads logs from an Android device over USB or Wi-Fi. Unity's Build and Run uses it under the hood.">Android Debug Bridge</dfn> is how your PC talks to the headset: <code>adb devices</code> lists connected headsets, <code>adb install -r build.apk</code> installs, <code>adb logcat -s Unity</code> streams your <code>Debug.Log</code> output. The first time you connect, the headset asks <em>Allow USB debugging?</em> — put it on and tick <em>Always allow</em>.</p></div>
-  <div class="concept"><h4>Build Profiles</h4><p>Unity 6's replacement for the old Build Settings window: named profiles (e.g. <em>Quest Dev</em>, <em>Quest Release</em>, <em>PC VR</em>) that each fix a platform, scene list, scripting defines, and overrides. <span class="ui">Build and Run</span> from the active profile builds the APK and deploys through ADB in one step.</p></div>
-  <div class="concept"><h4>APK vs Quest Link testing</h4><p>An APK test runs the real thing: the mobile GPU, the real thermal limits, the real input. Pressing Play with Quest Link runs the Editor on your PC and streams frames to the headset — instant iteration, but PC performance and compressed video. Iterate with Link and the Device Simulator; <em>judge</em> with an APK.</p></div>
-  <div class="concept"><h4>Development build</h4><p>A checkbox in the Build Profile that includes the Profiler connection, script debugging, and the on-device stats overlay, at some performance cost. Measure with a development build for detail, then confirm the frame rate with a non-development build before recording a video.</p></div>
-  <div class="concept"><h4>Signing and package name</h4><p>Every APK is signed with a keystore; Unity creates a debug keystore automatically, which is fine all semester. The <em>package name</em> (<code>com.yourteam.realmoflegends</code>) is the app's identity: two builds with the same name replace each other, and the default one collides with every other student project on a shared headset.</p></div>
-</div>
-
-<ol class="steps">
-  <li><strong>Headset.</strong> Developer mode on; headset charged; Guardian set up. Connect USB-C, put the headset on, accept <em>Allow USB debugging</em> (Always allow).</li>
-  <li><strong>Profile.</strong> <span class="ui">File ▸ Build Profiles</span>: Android profile active; scene list contains your test scene first; <span class="ui">Development Build</span> ticked for today.</li>
-  <li><strong>Rig hygiene.</strong> Disable or remove the XR Device Simulator object — it hijacks input on device.</li>
-  <li><strong>Build and Run.</strong> Name the APK with a version (<code>rol-0.2.apk</code>). Watch the Console: the first IL2CPP build is several minutes; later ones are faster.</li>
-  <li><strong>Verify.</strong> The app appears in the headset library under <em>Unknown Sources</em>. In a terminal, <code>adb logcat -s Unity</code> shows your logs — and the <code>FrameBudgetMonitor</code> line from last week.</li>
-  <li><strong>Iterate.</strong> Fix one thing, rebuild. Budget ten minutes per cycle and you will make five builds today.</li>
-</ol>
-
-<h3>Where first builds fail</h3>
-<p>Nearly every first-build failure is one of nine causes, and each one fails at a recognizable stage. Untick a check below to see where the pipeline breaks, what the symptom looks like, and what fixes it. Keep this open while you build.</p>
-
+<div class="concepts"><div class="concept"><h4>Build Profile</h4><p>Tells Unity which device you build for. For the Quest it must say <em>Android</em>.</p></div><div class="concept"><h4>Scene list</h4><p>Only scenes in this list go into the build. The first one opens first.</p></div><div class="concept"><h4>Developer mode</h4><p>Allows your headset to run apps that do not come from the store.</p></div></div>
 <div class="widget" id="w-pipeline">
-  <div class="widget-head"><strong>Build pipeline diagnostic</strong><span>Every check starts green. Untick one (or pick a preset failure) and the stage where it breaks turns red; the readout tells you the symptom and the fix.</span></div>
+  <div class="widget-head"><strong>From laptop to headset</strong><span>Every check is green. Switch one off and see where the build stops. The text below tells you how to fix it.</span></div>
   <div class="widget-body stacked">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
+<div class="callout tip"><span class="label">When a build fails</span><p>Do not panic, and do not read everything. Look for the <strong>first red line</strong> in the Console. The other lines are often only results of the first one.</p></div>
+<h2>2. Compatibility testing</h2>
+<p><strong>Compatible</strong> means that the game works well on a device. You find out in only one way: you test it there. For each test write three things: what you tried, what happened, and what you changed.</p>
 
-<h2>2. Measuring what the build does</h2>
-<p><dfn title="Quantitative measurements of how a build runs on a device: frame rate (fps) and frame time (ms), motion-to-photon latency, triangle count per frame, draw calls per frame, CPU and GPU time, memory, and battery/thermal state.">Performance metrics</dfn> are how you turn "it feels a bit stuttery" into a fix. Four numbers matter this week: <em>frame rate</em> (are we hitting 72 or 90?), <em>latency</em> (is the world where the head is?), <em>triangle count</em> (how much geometry per frame), and <em>draw calls</em> (how many commands per frame). Two tools inside Unity and one on the headset give you all four.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Profiler</h4><p>The <dfn title="Unity's timeline tool (Window ▸ Analysis ▸ Profiler) that records per-frame CPU and GPU time by category — scripts, physics, rendering, animation — either in the Editor or from a connected development build on the device.">Profiler</dfn> shows where each frame's milliseconds go. Connect it to the development build on the headset (<span class="ui">Profiler ▸ target ▸ your Quest</span> over USB) — Editor numbers are meaningless for Quest. Read the CPU <em>Rendering</em> and <em>Scripts</em> rows first, then the GPU module.</p></div>
-  <div class="concept"><h4>Frame Debugger</h4><p>The <dfn title="Unity's tool (Window ▸ Analysis ▸ Frame Debugger) that steps through a single frame draw call by draw call, showing what each one drew and why it could not be batched with the previous one.">Frame Debugger</dfn> replays one frame one draw call at a time. Its greatest value is the note under each call: <em>not batched because: different material / different shader / non-static</em>. That note is your batching to-do list.</p></div>
-  <div class="concept"><h4>Headset metrics overlay</h4><p>Meta's OVR Metrics Tool (installed on the headset from the developer hub) draws a live overlay of app frame rate, GPU and CPU utilization, and stale frame count over any app. It is the number your testers actually experience and needs no cable.</p></div>
-  <div class="concept"><h4>Frame rate and frame time</h4><p>Report both: "72 fps" hides a frame that took 25 ms. The Profiler's frame-time graph and the metrics overlay's <em>stale frames</em> count catch the spikes an average conceals. Budget: 13.9 ms at 72 Hz, 11.1 ms at 90 Hz.</p></div>
-  <div class="concept"><h4>Latency</h4><p>Motion-to-photon latency on Quest is handled by the runtime and is about 20 ms when the app makes its frame. When the app misses frames, latency effectively doubles for that frame. So the practical measurement of latency is the count of missed frames — the same number again.</p></div>
-  <div class="concept"><h4>Triangle count and draw calls</h4><p>Both appear in the Editor's <span class="ui">Stats</span> overlay (Game view) and precisely in the Profiler's Rendering module. Quest 3 guidance: on the order of 750 k – 1 M triangles per frame and 150 – 300 draw calls with the SRP Batcher on. Above that, expect to be GPU-bound on triangles or CPU-bound on submission.</p></div>
-</div>
-
-<h3>A simple model of a Quest frame</h3>
-<p>You cannot profile a scene you have not built yet, but a rough model helps you plan one. The dashboard below uses an explicit, simplified cost model — good enough to show which lever moves which side of the budget, not good enough to replace the Profiler:</p>
-<div class="eq"><span class="lbl">toy cost model used by the dashboard (Quest 3, per frame)</span>CPU ≈ 2.5 + draw calls × (0.02 with SRP Batcher | 0.06 without) ms &nbsp;·&nbsp; GPU ≈ 1.5 + 3.0 × Mtris + 0.45 × Mpixels shaded × MSAA factor ms &nbsp;→&nbsp; <span class="live" data-live="perf">—</span></div>
-
-<div class="widget" id="w-perf">
-  <div class="widget-head"><strong>Performance dashboard simulator</strong><span>Move the levers a level designer controls and watch which side of the budget they hit. Pixels shaded = 2 eyes × 2064 × 2208 × render scale² × FFR fraction.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<h3>Logging the platform from inside the build</h3>
-<p>Your GDD needs a technical specification of the target platform. Rather than copying it from a website, let the build report it: the script below logs the device, GPU, graphics API, eye-texture resolution, and refresh rate the first time the scene starts. Paste the output into the GDD; it is evidence rather than a claim.</p>
-
-<div class="code" data-title="DeviceReport.cs"><pre><code class="lang-csharp">using System.Collections.Generic;
-using System.Text;
-using UnityEngine;
-using UnityEngine.XR;
-
-/// Logs the platform facts the GDD "technical specifications" section needs.
-/// Read with: adb logcat -s Unity   (or the Console over Quest Link)
-public class DeviceReport : MonoBehaviour
-{
-    void Start()
-    {
-        var sb = new StringBuilder("=== Platform report ===\n");
-        sb.AppendLine($"Device:   {SystemInfo.deviceModel} · {SystemInfo.operatingSystem}");
-        sb.AppendLine($"GPU:      {SystemInfo.graphicsDeviceName} · {SystemInfo.graphicsDeviceType}");
-        sb.AppendLine($"Memory:   {SystemInfo.systemMemorySize} MB · {SystemInfo.processorCount} CPU cores");
-        // Eye texture = what you render per eye, after render scale; not the panel resolution.
-        sb.AppendLine($"Eye tex:  {XRSettings.eyeTextureWidth}×{XRSettings.eyeTextureHeight} @ scale {XRSettings.eyeTextureResolutionScale:F2}");
-
-        var displays = new List&lt;XRDisplaySubsystem&gt;();
-        SubsystemManager.GetSubsystems(displays);
-        if (displays.Count &gt; 0 &amp;&amp; displays[0].TryGetDisplayRefreshRate(out float hz))
-            sb.AppendLine($"Refresh:  {hz:F0} Hz → budget {1000f / hz:F1} ms");
-
-        sb.AppendLine($"Build:    v{Application.version} · Unity {Application.unityVersion} · {Application.platform}");
-        Debug.Log(sb.ToString());
-    }
-}</code></pre></div>
-
-<div class="quiz">
-  <p class="q">The Frame Debugger shows 420 draw calls in your ruins scene, most of them pillars using the same mesh and the same material, each with the note "not batched: object is not static". The Profiler shows CPU 15 ms, GPU 7 ms at 72 Hz. What should you do first?</p>
-  <label data-correct data-why="Correct. CPU-bound with hundreds of identical, non-moving objects is the textbook case: mark the pillars Static (static batching) or enable GPU Instancing on the material. Draw calls should drop by an order of magnitude and CPU time with them."><input type="radio"> Mark the pillars Static (or enable GPU Instancing on their material) so they batch, and re-measure the CPU time.</label>
-  <label data-why="The GPU has 7 ms of headroom; reducing pixels helps the side that is not the problem."><input type="radio"> Lower the render scale to 0.8.</label>
-  <label data-why="Fewer triangles reduces GPU time, but the frame is CPU-bound on draw-call submission; the pillar count, not the pillar detail, is the issue."><input type="radio"> Reduce the pillar mesh from 2,000 to 500 triangles.</label>
-</div>
-
-<h2>3. Compatibility: what changes when you port</h2>
-<p><dfn title="The degree to which a build runs correctly on a platform other than the one it was designed for — same code, but different budgets, input devices, tracking, runtime features, and store requirements.">Compatibility</dfn> is not binary. The Unity project that builds for Quest 3 will build for PC VR in an afternoon and run <em>better</em>; the same project ported to WebXR or a phone viewer would need most of its interaction rethought. The matrix below organizes the question for the GDD: for each aspect of the game, does the port leave it unchanged, need modification, or need rework? Choose a target, then click cells to mark what your team has handled.</p>
+<div class="callout project"><span class="label">This is part of your grade</span><p>The assignment <em>Platform Compatibility Design</em> asks for notes from your tests. In the activity you fill in a table that you can copy into your document.</p></div>
+<h2>3. What if we want another device?</h2>
+<p>Moving a game to another device is called <strong>porting</strong>. Some parts stay the same, others need work.</p>
 
 <div class="widget" id="w-port">
-  <div class="widget-head"><strong>Platform port checklist matrix</strong><span>Rows are aspects of Realm of Legends; columns are platforms. Color is the expected effort relative to the Quest 3 build. Click a cell to mark it handled.</span></div>
+  <div class="widget-head"><strong>Move the game to another device</strong><span>Rows are parts of your game, columns are devices. Green stays the same, yellow needs small changes, red must be built again. Move the mouse over a box to read why.</span></div>
   <div class="widget-body stacked">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
+<div class="quiz"><p class="q">Your game works on the laptop, but on the headset all the signs are too small to read. What does this show?</p><label data-why="The build works. The design needs a change."><input type="radio"> The build is broken</label><label data-correct data-why="Correct. A laptop screen and a headset show sizes in a very different way."><input type="radio"> You must always test on the real device</label><label data-why="It can. The text needs to be bigger or closer."><input type="radio"> The Quest cannot show text</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-2-3.html">Activity 2.3: Your Prototype on the Quest</a>. You build the game, test nine things in the headset, and write down the results.</p></div>
+<div class="box next"><h4>Before Thursday</h4><ul>
+<li>Finish the test table with your team.</li>
+<li>Look at the build part of Chapter 2 again.</li>
+<li>Bring the headset, charged.</li>
+</ul>
+</div></section><section class="session" data-tab="Week 4 · Thursday" data-sub="How fast is it?"><div class="session-head"><div class="kicker">Session 4 of 4 · Week 4, Thursday</div><h2>Seventy-two pictures every second</h2><p class="lede">A slow game on a laptop is boring. A slow game in VR makes people sick. Today you learn to measure speed.</p></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>Questions</td></tr><tr><td>10–30</td><td>What FPS means</td></tr><tr><td>30–40</td><td>What makes a game slow</td></tr><tr><td>40–95</td><td>Activity: How Fast Is Your Game?</td></tr><tr><td>95–105</td><td>Your first assignment as a team</td></tr></table></div><h2>1. FPS: pictures per second</h2>
+<p>A video is a row of still pictures. A game is the same, but the headset must <strong>draw</strong> each picture new. <strong>FPS</strong> means <em>frames per second</em>, and a frame is one picture.</p>
+<p>The Quest 3 needs at least <strong>72 FPS</strong>. So your game has only about 14 thousandths of a second (14 ms) for each picture. That time is called the <strong>frame budget</strong>.</p>
 
-<div class="concepts">
-  <div class="concept"><h4>Porting up: PC VR</h4><p>Raise the budgets (render scale 1.3+, MSAA 8×, real-time shadows, no FFR), add the Index and other controller interaction profiles, keep locomotion defaults. The Windows build target with OpenXR is a second Build Profile — a few hours of work, most of it in the Quality settings.</p></div>
-  <div class="concept"><h4>Porting sideways: PSVR2 / MR</h4><p>Console needs a platform SDK and certification; add eye-tracked foveation and adaptive triggers as feedback channels. Mixed-reality mode on Quest 3 needs passthrough enabled, a room-mesh-aware placement of the lobby, and lighting that reads over the real room.</p></div>
-  <div class="concept"><h4>Porting down: WebXR / mobile</h4><p>Cut geometry by 5–10×, replace real-time lighting with baked, and — decisively — redesign input: 3DoF has no hands, so grabs become gaze-and-dwell or button presses, and teleport becomes node-to-node. This is why the GDD asks you to document modifications rather than promise support.</p></div>
-  <div class="concept"><h4>Documenting compatibility issues</h4><p>A compatibility issue is written as <em>aspect → platform → symptom → decision</em>: "Rune keypad → mobile → no poke interactor → replaced by gaze-dwell (accepted) / not supported (dropped)". A table of these, even with only three rows, is what the milestone means by "document compatibility issues".</p></div>
+<div class="widget" id="w-budget">
+  <div class="widget-head"><strong>Can the Quest keep up?</strong><span>Move the times for CPU and GPU. When the longer one needs more time than the budget, the headset shows an old picture again. Players see that as shaking.</span></div>
+  <div class="widget-body">
+    <div class="controls" data-controls></div>
+    <div class="stage" data-stage></div>
+    <div class="readout" data-readout></div>
+  </div>
 </div>
-
-<h2>4. Preliminary user feedback</h2>
-<p><dfn title="Structured observations and answers collected from people other than the developers while and after they play a build, used to find comfort, usability, and engagement problems the team can no longer see.">User testing feedback</dfn> is the third leg of Milestone 2 alongside the build and the specification. It does not need to be a study; it needs to be <em>structured</em>, so that two testers' comments can be compared. Use the five-minute script below with at least three people outside your team. The comfort question is asked first and last because that is when honest answers appear.</p>
-
-<div class="table-wrap"><table>
-  <tr><th>Minute</th><th>Do</th><th>Record</th></tr>
-  <tr><td>0</td><td>Fit the headset, set the IPD, explain: "Say stop if you feel unwell; that is useful data." Ask: <em>How do you feel right now, 1–5?</em></td><td>Baseline comfort (1 = queasy, 5 = fine); VR experience (none / some / regular)</td></tr>
-  <tr><td>1</td><td>Say nothing. Watch what they try first.</td><td>First action; first thing they look at; anything they try that does not work</td></tr>
-  <tr><td>2–3</td><td>Task: "Reach the pedestal and pick up the shard." No hints unless stuck for 30 s.</td><td>Time to complete; number of teleports; failed grabs; hint needed?</td></tr>
-  <tr><td>4</td><td>Task: "Open the gate." Then: "Open the menu and change one setting."</td><td>Did they find the lever? Did the ray hit the UI? Any confusion words ("how do I…")</td></tr>
-  <tr><td>5</td><td>Headset off. Ask: <em>How do you feel now, 1–5? What did you want to do that you couldn't? One word for the world.</em></td><td>Post comfort; the delta; the two quotes verbatim</td></tr>
-</table></div>
-
-<div class="callout tip"><span class="label">Turning feedback into iteration</span>
-<p>Three testers give you nine comfort scores, three first-glance observations, and six quotes. Sort every observation into <em>comfort</em>, <em>usability</em>, or <em>engagement</em>, fix the comfort items before anything else, and write one sentence per fix in the GDD: what was observed, what changed, what you expect next time. That paragraph — not the video — is what shows an assessor you iterate.</p></div>
-
-<div class="callout project"><span class="label">Milestone 2 checklist (due at the end of Week 4)</span>
+<div class="concepts"><div class="concept"><h4>CPU</h4><p>The part of the computer that thinks: scripts, physics, and the list of things to draw.</p></div><div class="concept"><h4>GPU</h4><p>The part that paints: it colors every point of the picture, once for each eye.</p></div></div>
+<div class="callout comfort"><span class="label">Why this matters so much in VR</span><p>When you turn your head and the picture comes late, your eyes and your balance disagree. That is a quick way to feel sick.</p></div>
+<h2>2. What makes a game slow?</h2>
 <ul>
-  <li><strong>Prototype on the headset</strong>: teleport + snap turn, one collectible with a visible change on the hero, one lever or door, a world-space menu the ray can operate. Non-development build, package name set, version in the APK name.</li>
-  <li><strong>GDD "Platform Compatibility Design"</strong>: Quest 3 technical specification (paste the <code>DeviceReport</code> output plus the settings list from last Thursday); modifications for at least one other platform (use the matrix); a compatibility-issues table; optional performance metrics (frame rate, frame time, triangles, draw calls, CPU vs GPU ms from the Profiler); preliminary user feedback with the five-minute script results.</li>
-  <li><strong>Individual video, 4–5 min</strong>: pitch the game, show it running in Unity and in the headset, and answer the prompt on evolutionary character design — what the hero's changing body tells the player about story, world, and mechanics.</li>
-</ul></div>
+<li><strong>Too many objects.</strong> Each one must be drawn, twice, once for each eye.</li>
+<li><strong>Too much detail.</strong> A stone with a million corners looks almost the same as one with a thousand.</li>
+<li><strong>Too much light and shadow</strong> that must be calculated new in every picture.</li>
+</ul>
 
-<div class="quiz">
-  <p class="q">Two of your three testers rated comfort 5 before and 3 after five minutes, and both were seen turning their heads sharply while teleporting. One tester loved the world; the other two "didn't notice" the artifact glow. What is the right order of work?</p>
-  <label data-why="Engagement problems matter, but comfort is a veto and comes first; also, a drop of 2 points in five minutes is a serious signal."><input type="radio"> Make the artifact glow brighter and add a sound, then check comfort next week.</label>
-  <label data-correct data-why="Correct. Comfort first: a 2-point drop after five minutes suggests frame drops during head turns or an unfaded teleport — check the metrics overlay for stale frames and add the teleport fade. Then the affordance/feedback fix for the glow. Then re-test with new testers and record the deltas in the GDD."><input type="radio"> Investigate the comfort drop first (missed frames during head turns, teleport fade), then fix the artifact affordance, then re-test and document both.</label>
-  <label data-why="Three testers is small, but it is enough to act on a consistent comfort signal; waiting wastes the week."><input type="radio"> Ignore it — three testers is too few to conclude anything.</label>
+<div class="widget" id="w-perf">
+  <div class="widget-head"><strong>How much can your scene hold?</strong><span>You are the level designer. Add objects and detail, and watch when the game drops below 72.</span></div>
+  <div class="widget-body">
+    <div class="controls" data-controls></div>
+    <div class="stage" data-stage></div>
+    <div class="readout" data-readout></div>
+  </div>
 </div>
+<h2>3. Measure, change one thing, measure again</h2>
+<p>A good test has three rules. Stand in the <strong>same place</strong>. Change only <strong>one thing</strong>. Write down <strong>both numbers</strong>.</p>
 
-<div class="callout unity"><span class="label">In-class activity slot (≈25 min)</span>
-<p>From the GitHub starter project <span class="ui">Week4-BuildMeasure</span> (or your own team project if it is ready): make a development build with <code>DeviceReport.cs</code> and <code>FrameBudgetMonitor.cs</code> in the scene, connect the Profiler to the headset, and record frame time, triangles, and draw calls while standing at the scene's heaviest viewpoint. Open the Frame Debugger and find one "not batched" reason you can fix; fix it, rebuild, re-measure. Then swap headsets with a neighboring team and run the five-minute test script on each other. Post a 45-second screencast (the Profiler numbers before and after, and one tester quote) with three bullets to this week's Padlet.</p></div>
-
-<div class="box next"><h4>Before Topic 3 (next Tuesday)</h4>
-<ul>
-  <li>Submit Milestone 2 — <strong>Platform Compatibility Design</strong>: the headset prototype, the GDD section, and the individual 4–5 minute video — by the deadline on the assignment page.</li>
-  <li>Read the environment-creation chapters assigned for Topic 3 in <em>XR Development with Unity</em>; Topic 3 builds the enchanted forest, mountain pass, and ancient ruins on the budget you measured today, and Exam 1 at the end of Week 6 covers Topics 1–3.</li>
-  <li>Keep the metrics overlay installed on your team's headset: from now on every scene review starts with its numbers.</li>
-</ul></div>
-</section>
-
-</main>
-
-<footer class="site-footer"><div class="inner"><span>Created by Isac Artzi</span><span>Introduction to VR · Topic 2 · Interactive lecture notes</span></div></footer>
-<script>
-/* Introduction to VR lecture notes — shared runtime (tabs, code, quizzes, widget helpers). No dependencies. */
+<div class="quiz"><p class="q">You take away the shadows <strong>and</strong> half of the trees. The game is faster. What did you learn?</p><label data-why="Maybe, but you cannot know."><input type="radio"> Shadows were the problem</label><label data-why="Maybe, but you cannot know."><input type="radio"> Trees were the problem</label><label data-correct data-why="Correct. Change one thing at a time. Then the number tells you something."><input type="radio"> Not much, because you changed two things</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-2-4.html">Activity 2.4: How Fast Is Your Game?</a>. You make your game slow on purpose, find its limit, and write the numbers in a table.</p></div>
+<div class="box next"><h4>Before Topic 3</h4><ul>
+<li>Hand in the assignment for Topic 2, <em>Platform Compatibility Design</em>: the prototype, the section in your document, and your own video.</li>
+<li>Start Chapter 8 of <em>XR Development with Unity</em>.</li>
+<li>Collect five pictures of forests, mountains or ruins that you like.</li>
+</ul>
+</div></section></main>
+<footer class="site-footer"><div class="inner"><span>Created by Isac Artzi</span><span>Introduction to VR · Topic 2</span></div></footer>
+<script>/* Lecture notes — shared runtime (tabs, code, quizzes, widget helpers). No dependencies. */
 (function () {
   'use strict';
   const Notes = {};
@@ -1400,9 +816,9 @@ public class DeviceReport : MonoBehaviour
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.Notes = Notes;
 })();
+</script><script>var TRL=[[" \\(Index / Quest Link\\)", ""], [" — Unity default is.*", ""], [" — the player is looking away.*", ""], ["— a good place for a menu", "· a good place for a menu"], ["comfortable for sustained use", "comfortable"], ["participants fit.*", "players fit. Use more headsets."], ["ready — turn and step.*", "turn, listen, and take a step"], ["glow radius = predicted saliency.*", "bigger glow = stronger pull. The dashed line shows the first look"], [" \\(110° FOV\\)", ""], ["brazier", "fire"], ["pedestal \\(target\\)", "pedestal"], ["as designed", "as they are"], ["muted & stilled", "quiet and still"], ["both toned down", "both weaker"], ["GPU budget \\(relative, log scale\\)", "Power of the GPU"], ["Resolution \\(Mpx per eye\\)", "Sharpness (million points)"], ["Max refresh rate", "Pictures per second"], ["Horizontal field of view", "How wide you can see"], ["Tracking \\(0 none.*\\)", "Follows your movement"], ["Input richness \\(.*\\)", "Ways to touch things"], ["Freedom \\(no cable, no set-up\\)", "Freedom (no cable)"], ["Affordability \\(longer = cheaper\\)", "Price (longer = cheaper)"], ["fully untethered", "no cable"], ["ctrl \\+ fingers \\+ haptics", "fingers, vibration"], [" \\(standalone\\)", ""], ["6DoF \\+ room", "head, hands and room"], ["shard \\(Grab Interactable\\)", "stone (you can grab it)"], ["UI panel \\(world-space canvas\\)", "panel with buttons"], ["stone wall \\(no interactable\\)", "wall (does not react)"], ["floor \\(Teleportation Area\\)", "floor (you can land here)"], ["valid teleport destination.*", "You can jump there. Let go of the stick."], ["Every stage passes: the APK is running in XR on the headset", "Everything works. The game runs on the headset."], ["checks are tested in pipeline order.*", "Fix the first red box. Then build again."], ["^nothing — go measure$", "nowhere. All good!"], ["All checks pass", "Everything is fine"], ["^unchanged$", "same"], ["^modify$", "small changes"], ["^rework$", "build again"], ["^Rendering budget$", "Speed"], ["^Input & interaction$", "Touching things"], ["^Locomotion$", "Moving"], ["^UI$", "Menus and signs"], ["^Tracking & space$", "Room"], ["^Audio$", "Sound"], ["^Build & distribution$", "Build and share"], ["^Mobile / cardboard$", "Phone"], ["^WebXR$", "Web browser"], ["^Quest 3 MR mode$", "Quest 3 in MR"], ["relative to the Quest 3 build.*", "compared with your Quest 3 build"], ["^hover a cell$", "move the mouse over a box"], ["frames \\(24 refresh intervals shown\\)", "24 pictures in a row"], ["vsync every", "one picture every"], ["work bars start at.*", "blue = new picture · red = the old picture again"], ["frame time per frame \\(max of CPU, GPU\\)", "time for each picture"], ["(\\d+) of (\\d+) frames late.*", "$1 of $2"], ["^[\\d.]+ \\+ .*(ms|MPx).*$", ""], ["^pixels shaded.*", ""], ["→ every vsync", "→ in time"], ["^frame ([\\d.]+ ms)", "time for one picture: $1"], ["flat normals: every facet shows", ""], ["smooth normals: .*", ""], ["drag to orbit", "drag to turn"], ["Albedo only — flat normal.*", "Color only"], ["Same 2 triangles \\+ normal map", "Color + normal map"], ["The normal map itself.*", "The normal map"], ["Normal map OFF.*", "Normal map is off"], ["light from azimuth.*", "The light moves, the wall stays flat. All three have 2 triangles."], ["sun is behind you.*", ""], ["sun is outside the view", ""], ["Directional Light: Rotation X.*", ""], ["sun elevation (\\S+) · .*", "sun at $1"], ["^Exponential fog · ", ""], ["^f = 0\\.5 at (.*)", "half visible at $1"], ["^f < 0\\.05 beyond (.*)", "gone after $1"], ["^visibility f$", "visibility"], ["^Exponential.*", ""], ["^Linear$", ""], ["top-down · grid.*", "seen from above"], ["red outline = off-grid.*", "red line = does not fit · red area = a gap"], [" — each is a potential seam", ""], [" — invisible in the Scene view, obvious in the headset", " (you see them in the headset)"], ["^camera view · .*", ""], ["LOD Group bar.*", "full detail → simple → gone"], ["^LOD0 · ([\\d,]+) tris", "near: $1"], ["^LOD1 · ([\\d,]+)", "middle: $1"], ["^LOD2 · ([\\d,]+)", "far: $1"], ["^culled$", "gone"], ["of screen height", "of the picture"], ["triangles drawn vs distance", "triangles"], ["^([\\d,]+) of ([\\d,]+) — .*", "$1 of $2"], ["drag the camera · .*", "drag the player · dark blocks are walls"], ["outside frustum.*", "not in view: not drawn"], ["inside frustum but occluded.*", "behind a wall: left out"], ["occluded but still drawn.*", "behind a wall, but drawn: wasted"], ["top-down · azimuth", "seen from above"], ["side · elevation", "seen from the side"], ["±30° comfortable.*", ""], ["\\+15°/−20° comfortable.*", ""], ["resting gaze.*", "eyes at rest"], ["simulated headset pixels.*", "what the headset shows"], ["what the display can spend.*", ""], ["arcminutes", "size for the eye"], ["minimum for short labels", "only for single words"], ["comfortable body text", "easy to read"], ["headings, glanceable", "titles"], ["^illegible", "too small"], ["^readable$", "can be read"], ["Wrist panel grid", "Panel on the wrist"], ["small canvas on the wrist.*", "press it with the other hand"], ["Belt / holster slots", "Belt"], ["physical sockets.*", "reach down and grab"], ["Over-the-shoulder backpack", "Backpack"], ["reach behind the shoulder.*", "reach behind your shoulder"], ["Floating grid menu \\(lazy follow\\)", "Floating menu"], ["a panel at 1\\.5 m.*", "a panel in the air"], ["Physical shelf / pedestals in the world", "Shelf in the world"], ["items live as objects.*", "things stay in one place"], ["^Discoverability", "Easy to find"], ["^Capacity", "Space for many things"], ["^Immersion$", "Feels real"], ["^Seated-friendly", "Good when you sit"], ["^One-handed$", "Good with one hand"], ["^Speed to reach", "Quick"], ["^precision$", "exact"], ["^Fine$", "small"], ["^Medium$", "middle"], ["^Coarse$", "big"], ["Ray to a UI panel — or bring it closer", "Point at a panel"], ["Move the player closer first", "Walk closer first"], ["Ray: point and select", "Point"], ["Point, select, pull to hand", "Point and pull"], ["Direct grab", "Grab with the hand"], ["Poke the button", "Press with a finger"], ["commanded \\(SendHapticImpulse\\)", "what you ask for"], ["what the motor actually does", "what the hand feels"], ["^amplitude", "strength"], [" — right for .*", ""], ["BLOCKER — FIX NOW AT ANY FREQUENCY", "FIX NOW, ALWAYS"], ["LOG AND MOVE ON", "WRITE DOWN"], ["BATCH INTO NEXT ITERATION", "FIX LATER"], ["^severity.*", "how bad?"], ["^blocker$|^Blocker$", "very bad"], ["^major$|^Major$", "bad"], ["^minor$|^Minor$", "small"], ["^cosmetic$|^Cosmetic$", "only looks"], ["frequency — share of.*", "how many testers had the problem"], ["^frequency →.*", "how often?"], ["drag dots to re-rate", "drag the dots"], ["^θ = .*", ""], ["reticle: valid", "you can land here"], ["reticle: .*", "you cannot land here"], ["chasm \\(no teleport area\\)", "hole: no landing"], [" — valid teleport", ": good"], ["standing at A — aiming", "standing at A"], ["teleport applied", "jump"], ["screen darkness over time.*", "how dark the picture is"], ["constant velocity — .*", "even speed: easier for the body"], ["^accelerating.*|^decelerating.*", "the speed changes: hard for the body"], ["grey wedge = .*", "blue = what the player sees · green dots = still in view"], ["heading (\\S+)\\s+·\\s+(\\d+) snaps?", "$2 steps"], ["^(\\d+) × (\\d+°) = (\\d+°).*", "$1 steps of $2"], ["aperture", "opening"], ["Room-scale walking", "Walk for real"], ["Teleport \\(\\+ blink\\)", "Teleport"], ["Grab-and-pull", "Pull yourself along"], ["^Dash$", "Quick slide"], ["Smooth \\(joystick\\)", "Walk with the stick"], ["Vehicle / cockpit", "Drive a vehicle"], ["^Arm-swing$", "Swing your arms"], ["^Presence$", "Being there"], ["^Precision$", "Exact"], ["^Accessibility$", "For everybody"], ["click a cell to set.*", "5 = I feel great · 3 = I notice something · 2 = stop"], ["stop zone.*", "stop"], ["\\(n=\\d+\\)", ""], ["^Locomotion$", "Moving"], ["^Assets & VFX$", "World and effects"], ["MUSIC · .*", "MUSIC: from everywhere"], ["ambience bed: (.*) — .*", "ambience: $1"], ["level budget.*", "how loud"], ["^Music bed", "Music"], ["^Ambience bed", "Ambience"], ["^Spot emitters", "Sounds with a place"], ["^SFX: footsteps", "Footsteps"], ["^UI sounds", "Buttons"], ["^Voice: the guide", "Voice"], ["^voices ≈.*", ""], ["^footsteps: .*", "footsteps"], ["four repeats of the loop.*", "the sound plays four times · red line = where it starts again"], ["zoom: ±.*", "close view of one join"], ["^outgoing tail", "end"], ["^incoming head", "start"], ["^what plays.*", "what you hear"], ["^audible click at every repeat", "you hear a click every time"], ["^top-down view", "seen from above"], ["^ILD \\(dB\\)", "how much louder"], ["^level difference at.*", "louder in the nearer ear"], ["^frequency$", "low tone → high tone"], ["^ITD \\(max.*", "time between the ears"], ["^source .*", "sound"], ["^head shadow", "quieter side"], ["logarithmic — selected", "what you hear"], ["^(custom|linear) \\(for comparison\\)", ""], ["^volume \\(linear\\)", "volume"], ["^listener$", "you"], ["^distance from listener.*", "distance (meters)"], ["^([\\d.]+ Hz)\\s+·\\s+c =.*", "$1"], ["^λ = (.*)", "one wave = $1"], ["^one wavelength.*", ""], ["^zoom: three cycles", "three waves, close view"], ["^SFX$", "Effects"], ["^Master$", "All together"], ["^snapshot A", "exploring"], ["^snapshot B", "guide speaks"], ["^bars = blended.*", ""], ["^dark mode — .*", "it is dark"], ["^what each ear receives", "what each ear hears"], ["^beacon pulse every.*", "faster beeps = you are closer"], ["^ears cannot tell.*", ""], ["^press “Play trial”", "press “Play a sound”"], ["^what the ears receive", "what the ears hear"], ["^running statistics.*", "your results"], ["^MAE (.*)", "you miss by $1"], ["^front/back confusions.*", ""], ["^error history.*", ""], ["Press \"Boot finished\" to begin\\.", "Press the first button."], ["^Boot$", "App starts"], ["^Title$", "Start board"], ["^MountainPass$", "Pass"], ["^Paused$", "Break"], ["^boot finished$", "ready"], ["^portal \\[.*", "found a piece"], ["^final puzzle.*", "puzzle solved"], ["^back to title$", "again"], ["^Rare$", "rarely"], ["^Occasional$", "sometimes"], ["^Frequent$", "often"], ["^Always$", "always"], ["^Priority queue$", "fix in this order"], ["^click a cell to move.*", "click a box to move the bug"], ["realm", "zone"], ["HUD text", "Text"], ["Rune palette", "Colors"], ["[Rr]une", "stone"], ["unsorted tray — .*", "drag each note into a group"], ["^UI / controls", "Buttons"], ["^Wayfinding & teleport", "Finding the way"], ["^Puzzle feedback", "Puzzle"], ["^Audio & guidance", "Sound and guide"], ["P(\\d) · st(\\d)", "Player $1"], ["^setup/consent", "get ready"], ["^practice room", "practice"], ["^tasks \\(in headset\\)", "play"], ["^questionnaires \\+ interview", "questions"], ["^reset$", "clean up"], ["^confusable: .*", "look the same"], ["Deuteranopia \\(.*\\)|Deuteranopia", "Hardly sees green"], ["Protanopia \\(.*\\)|Protanopia", "Hardly sees red"], ["Tritanopia \\(.*\\)|Tritanopia", "Hardly sees blue"], [" — as this player sees it", ": what this player sees"], ["steps: 1 headset on.*", "1 headset on · 2 meet the guide · 3 first jump · 4 first grab · 5 first use · 6 first puzzle"], ["Text panel \\+ controller diagram", "Starts with text"], ["residual probability.*", "how likely is each problem?"], ["^Fallback plan for.*", "Your plan B:"], ["^smooth demo", "all goes well"], ["[Dd]river", "player"], ["narrator", "speaker"], ["green-grey", "green-gray"]].map(function(p){return[new RegExp(p[0],"g"),p[1]]});function TRX(t){if(typeof t!=='string')return t;TRL.forEach(function(p){t=t.replace(p[0],p[1])});return t}
+(function(){var d=Notes.draw.text;Notes.draw.text=function(c,t,x,y,o){t=TRX(String(t));if(t==='')return;return d.call(Notes.draw,c,t,x,y,o)};var r=Notes.readout;Notes.readout=function(p,i){var a=r(p,i),s=a.set;a.set=function(k,v){s(k,TRX(String(v)))};return a}})();
 
-</script>
-<script>
 /* Code highlighting: re-run a single-pass highlighter after the shared runtime has initialised, so that
    type-name spans are never re-scanned for keywords (the word "class" inside a <span class="..."> tag).
    Source is captured now, before the runtime touches it; the pass runs after its DOMContentLoaded handler. */
@@ -1476,51 +892,7 @@ Notes.widget('w-platforms', w => {
   c.onResize = draw; draw();
 });
 
-Notes.widget('w-coreloop', w => {
-  const ramp = Notes.slider(w.controls, { label: 'Difficulty ramp (challenge rise per 10 min)', min: 0, max: 3, step: 0.1, value: 1.2, onInput: draw });
-  const learn = Notes.slider(w.controls, { label: 'Player learning rate', min: 0, max: 3, step: 0.1, value: 1.0, help: 'how fast skill rises with practice', onInput: draw });
-  const period = Notes.slider(w.controls, { label: 'Rest beat every', min: 2, max: 15, step: 0.5, value: 6, unit: 'min', onInput: draw });
-  const depth = Notes.slider(w.controls, { label: 'Rest depth (how far challenge drops)', min: 0, max: 1.5, step: 0.05, value: 0.6, onInput: draw });
-  const reward = Notes.slider(w.controls, { label: 'Reward every', min: 1, max: 12, step: 0.5, value: 3, unit: 'min', onInput: draw });
-  const c = Notes.canvas(w.stage, { aspect: 0.64 });
-  const ro = Notes.readout(w.readout, { 'Time in flow': '', 'Bored / anxious': '', 'Verdict': '' });
-  const T = 30, BAND = 0.7;
-  const C = t => 1 + ramp.value * t / 10 - depth.value * Math.max(0, Math.sin(Math.PI * 2 * t / period.value));
-  const S = t => 1 + learn.value * 3 * (1 - Math.exp(-t / 12));
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx;
-    const box = { x: 40, y: 26, w: c.w - 54, h: c.h - 104 };
-    let flow = 0, bored = 0, anx = 0; const N = 300; const states = [];
-    for (let i = 0; i <= N; i++) { const t = T * i / N, d = C(t) - S(t); const s = d > BAND ? 2 : d < -BAND ? 0 : 1; states.push(s); if (s === 1) flow++; else if (s === 0) bored++; else anx++; }
-    let ymax = 6; for (let i = 0; i <= N; i++) { const t = T * i / N; ymax = Math.max(ymax, C(t) + 0.5, S(t) + BAND + 0.3); }
-    const plot = Notes.draw.plot(ctx, box, { x0: 0, x1: T, y0: 0, y1: ymax, ticks: 6, xlabel: 'minutes into the session', xfmt: v => v.toFixed(0), yfmt: v => v.toFixed(0), series: [
-      { f: t => S(t) + BAND, color: '#bfe3e3', width: 1, dash: [3, 3] }, { f: t => S(t) - BAND, color: '#bfe3e3', width: 1, dash: [3, 3] },
-      { f: S, color: '#0f8b8d', label: 'skill (grows with practice)' }, { f: C, color: '#b26a00', label: 'challenge (your level design)' }
-    ] });
-    // flow channel fill
-    ctx.save(); ctx.beginPath(); ctx.rect(box.x, box.y, box.w, box.h); ctx.clip(); ctx.fillStyle = 'rgba(15,139,141,.08)'; ctx.beginPath();
-    for (let i = 0; i <= N; i++) { const t = T * i / N; const x = plot.sx(t), y = plot.sy(S(t) + BAND); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-    for (let i = N; i >= 0; i--) { const t = T * i / N; ctx.lineTo(plot.sx(t), plot.sy(S(t) - BAND)); } ctx.closePath(); ctx.fill(); ctx.restore();
-    // rewards
-    const ry = box.y + box.h - 12; for (let t = reward.value; t <= T; t += reward.value) { const x = plot.sx(t); ctx.fillStyle = '#5b3fa8'; ctx.beginPath(); ctx.moveTo(x, ry - 6); ctx.lineTo(x + 5, ry); ctx.lineTo(x, ry + 6); ctx.lineTo(x - 5, ry); ctx.closePath(); ctx.fill(); }
-    Notes.draw.text(ctx, '◆ reward (artifact, praise, unlock)', box.x + box.w - 8, box.y + box.h - 22, { size: 10.5, align: 'right', color: '#5b3fa8', bg: 'rgba(255,255,255,.85)' });
-    Notes.draw.text(ctx, 'level', box.x + 4, box.y - 8, { size: 10.5, color: '#4a5169' });
-    // state strip
-    const sy = c.h - 34, cols = ['#d5d9e6', '#2f8f4e', '#c2334d'];
-    for (let i = 0; i < N; i++) { ctx.fillStyle = cols[states[i]]; ctx.fillRect(plot.sx(T * i / N), sy, box.w / N + 1, 10); }
-    Notes.draw.text(ctx, 'state:', box.x - 4, sy + 9, { size: 10.5, align: 'right', color: '#4a5169' });
-    Notes.draw.text(ctx, 'grey = bored   green = flow   rose = anxious', box.x + box.w, sy + 24, { size: 10.5, align: 'right', color: '#7b819a' });
-    const pf = flow / (N + 1) * 100, pb = bored / (N + 1) * 100, pa = anx / (N + 1) * 100;
-    ro.set('Time in flow', pf.toFixed(0) + '% of 30 min');
-    ro.set('Bored / anxious', pb.toFixed(0) + '% / ' + pa.toFixed(0) + '%');
-    let v; if (reward.value > 6) v = 'reward drought: ' + reward.value + ' min between rewards is long for a first session — put a collectible or a line from the guide every 2–4 min';
-    else if (pf > 75) v = 'well paced — challenge tracks skill; keep the rest beats';
-    else if (pa > pb) v = 'the cliff: challenge outruns skill' + (depth.value < 0.3 ? ' and there is no breathing room — deepen the rest beats' : ' — flatten the ramp or teach faster');
-    else v = 'flat: skill outruns challenge — raise the ramp or add a twist to later puzzles';
-    ro.set('Verdict', v);
-  }
-  c.onResize = draw; draw();
-});
+
 
 Notes.widget('w-attention', w => {
   const light = Notes.slider(w.controls, { label: 'Pedestal · light', min: 0, max: 1, step: 0.05, value: 0.3, onInput: draw });
@@ -1581,76 +953,9 @@ Notes.widget('w-attention', w => {
 });
 
 /* ============================ Session 2 widgets ============================ */
-Notes.widget('w-stereomodes', w => {
-  const mode = Notes.radios(w.controls, { label: 'Render mode', options: ['Multi-pass', 'Single-pass instanced / multiview'], value: 'Multi-pass', onChange: draw });
-  const n = Notes.slider(w.controls, { label: 'Visible objects (draw calls per eye)', min: 20, max: 400, step: 10, value: 120, onInput: draw });
-  const cost = Notes.slider(w.controls, { label: 'CPU cost per draw call', min: 15, max: 80, step: 5, value: 40, unit: 'µs', help: 'mobile CPU, SRP Batcher on ≈ 20 µs; off ≈ 60 µs', onInput: draw });
-  const c = Notes.canvas(w.stage, { aspect: 0.5 });
-  const ro = Notes.readout(w.readout, { 'Draw calls submitted per frame': '', 'CPU render-thread time (about)': '', 'Share of a 72 Hz budget (13.9 ms)': '' });
-  function rnd(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx; const single = mode.value !== 'Multi-pass'; const N = n.value;
-    const bw = (c.w - 120) / 2, bh = c.h - 96, y0 = 54; const L = { x: 40, y: y0 }, R = { x: 80 + bw, y: y0 };
-    [['Left eye buffer', L], ['Right eye buffer', R]].forEach(([t, b]) => { ctx.fillStyle = '#f7f8fc'; ctx.fillRect(b.x, b.y, bw, bh); ctx.strokeStyle = '#cfd4e3'; ctx.strokeRect(b.x + .5, b.y + .5, bw - 1, bh - 1); Notes.draw.text(ctx, t, b.x + bw / 2, b.y + bh + 16, { size: 11.5, align: 'center', weight: '600', color: '#4a5169' }); });
-    const r = rnd(7); const pts = []; for (let i = 0; i < N; i++) pts.push([r(), r()]);
-    const sq = Math.max(3, Math.min(9, Math.sqrt(bw * bh / N) * 0.5));
-    pts.forEach(([u, v], i) => { const col = single ? '#3b4fd8' : (i % 2 ? '#b26a00' : '#b26a00'); ctx.fillStyle = col; ctx.globalAlpha = 0.75; ctx.fillRect(L.x + 6 + u * (bw - 12 - sq), L.y + 6 + v * (bh - 12 - sq), sq, sq); ctx.fillStyle = single ? '#3b4fd8' : '#c2334d'; ctx.fillRect(R.x + 6 + (u + (single ? 0 : 0.012)) * (bw - 12 - sq), R.y + 6 + v * (bh - 12 - sq), sq, sq); ctx.globalAlpha = 1; });
-    if (single) {
-      ctx.strokeStyle = '#3b4fd8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(L.x, y0 - 14); ctx.lineTo(L.x, y0 - 22); ctx.lineTo(R.x + bw, y0 - 22); ctx.lineTo(R.x + bw, y0 - 14); ctx.stroke();
-      Notes.draw.text(ctx, 'ONE pass · ' + N + ' draw calls, each with 2 instances (one per eye) → texture array', c.w / 2, y0 - 28, { size: 12, align: 'center', weight: '700', color: '#3b4fd8' });
-    } else {
-      Notes.draw.text(ctx, 'pass 1 · ' + N + ' draw calls', L.x + bw / 2, y0 - 20, { size: 12, align: 'center', weight: '700', color: '#b26a00' });
-      Notes.draw.text(ctx, 'pass 2 · ' + N + ' draw calls (culling and submission repeated)', R.x + bw / 2, y0 - 20, { size: 12, align: 'center', weight: '700', color: '#c2334d' });
-      ctx.strokeStyle = '#9aa0b8'; ctx.fillStyle = '#9aa0b8'; ctx.lineWidth = 1.5; Notes.draw.arrow(ctx, L.x + bw + 6, y0 + bh / 2, R.x - 6, y0 + bh / 2, 7);
-    }
-    const calls = single ? N : 2 * N, ms = calls * cost.value / 1000 + (single ? 0.15 : 0);
-    ro.set('Draw calls submitted per frame', calls + (single ? '  (each drawn twice by the GPU, submitted once by the CPU)' : '  (' + N + ' per eye, submitted twice)'));
-    ro.set('CPU render-thread time (about)', ms.toFixed(2) + ' ms');
-    ro.set('Share of a 72 Hz budget (13.9 ms)', (ms / 13.9 * 100).toFixed(0) + '%' + (ms > 6 ? ' — the render thread alone is eating half the frame; batch, or switch mode' : ''));
-    const saveMs = N * cost.value / 1000 - 0.15; Notes.live.set('dcsave', '~' + Math.max(0, saveMs).toFixed(1) + ' ms per frame');
-  }
-  c.onResize = draw; draw();
-});
 
-Notes.widget('w-ffr', w => {
-  const lvl = Notes.radios(w.controls, { label: 'Foveation level', options: ['Off', 'Low', 'Medium', 'High', 'High Top'], value: 'Medium', onChange: draw });
-  const grid = Notes.toggle(w.controls, { label: 'Show tile grid', value: true, onChange: draw });
-  const c = Notes.canvas(w.stage, { aspect: 0.72 });
-  const ro = Notes.readout(w.readout, { 'Pixels shaded per eye': '', 'Fraction of full resolution': '', 'Fill-cost saving (about)': '', 'Where you would see it': '' });
-  const W = 2064, H = 2208;
-  const rings = { 'Off': [], 'Low': [[0.8, 0.5], [1.0, 0.25]], 'Medium': [[0.65, 0.5], [0.85, 0.25], [1.0, 0.125]], 'High': [[0.5, 0.5], [0.7, 0.25], [0.9, 0.125], [1.05, 0.0625]], 'High Top': [[0.5, 0.5], [0.7, 0.25], [0.9, 0.125], [1.05, 0.0625]] };
-  const shade = { 1: '#ffffff', 0.5: '#e4e8fb', 0.25: '#c3caf5', 0.125: '#9aa5ee', 0.0625: '#6f7de6' };
-  function rate(u, v, level) { // clearer implementation: inside first ring = full
-    const rs = rings[level]; if (!rs.length) return 1;
-    const cy = level === 'High Top' ? 0.18 : 0; const r = Math.hypot(u, (v - cy) / (1 - Math.abs(cy)));
-    if (r < rs[0][0]) return 1;
-    for (let i = 1; i < rs.length; i++) if (r < rs[i][0]) return rs[i - 1][1];
-    return rs[rs.length - 1][1];
-  }
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx; const level = lvl.value;
-    const bh = c.h - 46, bw = bh * W / H, bx = (c.w - bw) / 2, by = 12;
-    const NX = 32, NY = 34; const tw = bw / NX, th = bh / NY; let sum = 0;
-    for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) {
-      const u = ((i + .5) / NX) * 2 - 1, v = ((j + .5) / NY) * 2 - 1; const rt = rate(u, v, level); sum += rt;
-      ctx.fillStyle = shade[rt]; ctx.fillRect(bx + i * tw, by + j * th, tw + 0.5, th + 0.5);
-      if (grid.value) { ctx.strokeStyle = 'rgba(29,34,51,.08)'; ctx.strokeRect(bx + i * tw + .5, by + j * th + .5, tw, th); }
-    }
-    ctx.strokeStyle = '#1d2233'; ctx.lineWidth = 1.5; ctx.strokeRect(bx, by, bw, bh);
-    // lens center marker
-    const cy = level === 'High Top' ? 0.18 : 0; Notes.draw.dot(ctx, bx + bw / 2, by + bh / 2 * (1 + cy), 4, '#c2334d');
-    Notes.draw.text(ctx, 'lens center', bx + bw / 2 + 8, by + bh / 2 * (1 + cy) + 4, { size: 10.5, color: '#c2334d' });
-    Notes.draw.text(ctx, W + ' × ' + H + ' per eye', bx + bw / 2, by + bh + 16, { size: 11, align: 'center', color: '#4a5169', mono: true });
-    // legend
-    let lx = 10, ly = c.h - 8; [[1, 'full'], [0.5, '½'], [0.25, '¼'], [0.125, '⅛'], [0.0625, '1/16']].forEach(([k, t]) => { ctx.fillStyle = shade[k]; ctx.fillRect(lx, ly - 10, 12, 10); ctx.strokeStyle = '#cfd4e3'; ctx.strokeRect(lx + .5, ly - 9.5, 12, 10); Notes.draw.text(ctx, t, lx + 16, ly - 1, { size: 10.5, color: '#4a5169' }); lx += 16 + ctx.measureText(t).width + 14; });
-    const frac = sum / (NX * NY), px = W * H * frac / 1e6;
-    ro.set('Pixels shaded per eye', px.toFixed(2) + ' Mpx of ' + (W * H / 1e6).toFixed(2));
-    ro.set('Fraction of full resolution', (frac * 100).toFixed(0) + '%');
-    ro.set('Fill-cost saving (about)', level === 'Off' ? 'none — every pixel shaded' : ((1 - frac) * 100).toFixed(0) + '% of fragment work; vertex and CPU cost unchanged');
-    ro.set('Where you would see it', { 'Off': 'nowhere', 'Low': 'only in the extreme corners — safe everywhere', 'Medium': 'faint softening of thin text or lines at the edge; invisible in most scenes — the default', 'High': 'visible blur on edge UI and thin bright edges; use for heavy scenes, never for menus', 'High Top': 'like High, but the top of the view is hit hardest — good when the ceiling is sky, bad for tall UI' }[level]);
-  }
-  c.onResize = draw; draw();
-});
+
+
 
 Notes.widget('w-budget', w => {
   const hz = Notes.radios(w.controls, { label: 'Refresh rate', options: ['72', '90', '120'], value: '72', onChange: draw });
@@ -1702,51 +1007,7 @@ Notes.widget('w-budget', w => {
 });
 
 /* ============================ Session 3 widgets ============================ */
-Notes.widget('w-turn', w => {
-  const angle = Notes.radios(w.controls, { label: 'Snap angle', options: ['15', '30', '45', '90'], value: '45', onChange: () => draw() });
-  const deb = Notes.slider(w.controls, { label: 'Snap debounce', min: 0.1, max: 0.6, step: 0.05, value: 0.3, unit: 's', onInput: () => draw() });
-  const spd = Notes.slider(w.controls, { label: 'Smooth turn speed', min: 30, max: 180, step: 5, value: 60, unit: '°/s', onInput: () => draw() });
-  const total = Notes.slider(w.controls, { label: 'Turn to make', min: 45, max: 360, step: 5, value: 180, unit: '°', onInput: () => draw() });
-  const c = Notes.canvas(w.stage, { aspect: 0.55 });
-  const ro = Notes.readout(w.readout, { 'Snap': '', 'Smooth': '', 'Seconds of visible rotation': '' });
-  let t = 0; const anim = c.animate((dt) => { t += dt; if (t > tEnd() + 0.8) t = 0; draw(); }, { autostart: false });
-  const playBtn = Notes.button(w.controls, { label: 'Play the turn', primary: true, onClick: b => { if (anim.running) { anim.stop(); b.textContent = 'Play the turn'; } else { t = 0; anim.start(); b.textContent = 'Pause'; } } });
-  function snapAt(tt) { const a = parseInt(angle.value, 10), steps = Math.ceil(total.value / a); const k = Math.min(steps, Math.floor(tt / deb.value) + 1); return k * a; }
-  function smoothAt(tt) { return Math.min(total.value, spd.value * tt); }
-  function tSnap() { const a = parseInt(angle.value, 10); return (Math.ceil(total.value / a) - 1) * deb.value; }
-  function tSmooth() { return total.value / spd.value; }
-  function tEnd() { return Math.max(tSnap(), tSmooth()); }
-  function head(ctx, cx, cy, deg, col, label) {
-    ctx.strokeStyle = '#e3e6ef'; ctx.beginPath(); ctx.arc(cx, cy, 42, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = '#cfd4e3'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - 42); ctx.stroke(); ctx.setLineDash([]); Notes.draw.text(ctx, 'start', cx, cy - 47, { size: 9.5, align: 'center', color: '#9aa0b8' });
-    const a = Notes.rad(deg) - Math.PI / 2; Notes.draw.dot(ctx, cx, cy, 14, '#1d2233'); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 3; Notes.draw.arrow(ctx, cx, cy, cx + Math.cos(a) * 40, cy + Math.sin(a) * 40, 9); ctx.lineWidth = 1;
-    Notes.draw.text(ctx, label, cx, cy + 62, { size: 11.5, align: 'center', weight: '700', color: col });
-  }
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx; const T = tEnd() + 0.5;
-    const box = { x: 44, y: 30, w: c.w * 0.62 - 44, h: c.h - 96 };
-    const ymaxRaw = Math.max(total.value, snapAt(99)); const y1 = Math.ceil(ymaxRaw * 1.05 / 90) * 90; const yt = y1 / 45 <= 8 ? y1 / 45 : y1 / 90;
-    const plot = Notes.draw.plot(ctx, box, { x0: 0, x1: T, y0: 0, y1: y1, ticks: yt, xlabel: 'seconds', xfmt: v => v.toFixed(1), yfmt: v => v.toFixed(0), series: [
-      { f: smoothAt, color: '#c2334d' }, { f: snapAt, color: '#2f8f4e' }
-    ], samples: 400, marks: [{ x: 0, y: total.value, hline: true, noDot: true, color: '#9aa0b8' }] });
-    Notes.draw.text(ctx, 'heading (°)', box.x, box.y - 10, { size: 10.5, color: '#4a5169' });
-    let lx = box.x + 2, ly = c.h - 8; [['#c2334d', 'smooth turn (' + spd.value + '°/s)'], ['#2f8f4e', 'snap turn (' + angle.value + '° every ' + deb.value.toFixed(2) + ' s)']].forEach(([col, t]) => { ctx.fillStyle = col; ctx.fillRect(lx, ly - 8, 14, 3); Notes.draw.text(ctx, t, lx + 18, ly - 3, { size: 11, color: '#4a5169' }); lx += 18 + ctx.measureText(t).width + 30; });
-    // vection shading (smooth turn rotating)
-    ctx.save(); ctx.beginPath(); ctx.rect(box.x, box.y, box.w, box.h); ctx.clip(); ctx.fillStyle = 'rgba(194,51,77,.08)'; ctx.fillRect(plot.sx(0), box.y, plot.sx(tSmooth()) - plot.sx(0), box.h); ctx.restore();
-    Notes.draw.text(ctx, 'target ' + total.value + '°', box.x + box.w - 6, plot.sy(total.value) - 5, { size: 10.5, align: 'right', color: '#7b819a' });
-    if (anim.running) { const x = plot.sx(Math.min(t, T)); ctx.strokeStyle = '#1d2233'; ctx.beginPath(); ctx.moveTo(x, box.y); ctx.lineTo(x, box.y + box.h); ctx.stroke(); }
-    const tt = anim.running ? t : tEnd(); const hx = c.w * 0.62 + (c.w * 0.38) / 2;
-    head(ctx, hx, c.h * 0.29, snapAt(tt), '#2f8f4e', 'snap: ' + Math.min(snapAt(tt), 9999).toFixed(0) + '°');
-    head(ctx, hx, c.h * 0.72, smoothAt(tt), '#c2334d', 'smooth: ' + smoothAt(tt).toFixed(0) + '°');
-    Notes.draw.text(ctx, anim.running ? 't = ' + tt.toFixed(2) + ' s' : 'end state', hx, 14, { size: 11, align: 'center', color: '#4a5169', mono: true });
-    const a = parseInt(angle.value, 10), steps = Math.ceil(total.value / a), over = steps * a - total.value;
-    ro.set('Snap', steps + ' step' + (steps > 1 ? 's' : '') + ' in ' + tSnap().toFixed(2) + ' s' + (over ? ', overshoots by ' + over + '°' : ', lands exactly'));
-    ro.set('Smooth', tSmooth().toFixed(2) + ' s of continuous rotation');
-    ro.set('Seconds of visible rotation', 'snap 0 s · smooth ' + tSmooth().toFixed(2) + ' s — the whole time the world is sliding past the eyes with no matching inner-ear signal');
-    Notes.live.set('vection', tSmooth().toFixed(2));
-  }
-  c.onResize = () => draw(); draw();
-});
+
 
 Notes.widget('w-ray', w => {
   const pitch = Notes.slider(w.controls, { label: 'Controller pitch (− is down)', min: -60, max: 30, step: 1, value: -20, unit: '°', onInput: draw });
@@ -1798,49 +1059,7 @@ Notes.widget('w-ray', w => {
   c.onResize = draw; draw();
 });
 
-Notes.widget('w-attach', w => {
-  const az = Notes.slider(w.controls, { label: 'Attach · local Z (along the torch)', min: -0.4, max: 0.4, step: 0.01, value: 0, unit: 'm', help: '0 = the object pivot (middle of the torch)', onInput: draw });
-  const ay = Notes.slider(w.controls, { label: 'Attach · local Y (across)', min: -0.1, max: 0.1, step: 0.005, value: 0, unit: 'm', onInput: draw });
-  const ar = Notes.slider(w.controls, { label: 'Attach · rotation X', min: -90, max: 90, step: 1, value: 0, unit: '°', help: 'Unity: +X pitches the attach child down, so the object tilts up', onInput: draw });
-  Notes.button(w.controls, { label: 'Preset: no attach transform', onClick: () => { az.value = 0; ay.value = 0; ar.value = 0; draw(); } });
-  Notes.button(w.controls, { label: 'Preset: held by the handle', onClick: () => { az.value = -0.28; ay.value = 0; ar.value = 0; draw(); } });
-  Notes.button(w.controls, { label: 'Preset: handle, tilted up 35°', onClick: () => { az.value = -0.28; ay.value = 0; ar.value = 35; draw(); } });
-  const c = Notes.canvas(w.stage, { aspect: 0.5 });
-  const ro = Notes.readout(w.readout, { 'Object pivot relative to the hand': '', 'Flame': '', 'Verdict': '' });
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx; const sc = Math.min(c.w / 1.6, c.h / 1.0); const hx = c.w * 0.46, hy = c.h * 0.5; // hand attach point in px
-    const X = (x, y) => [hx + x * sc, hy - y * sc]; // world (forward z → right, up y → up)
-    ctx.strokeStyle = '#eef0f6'; for (let i = -1; i <= 1.001; i += 0.1) { const [a] = X(i, 0); ctx.beginPath(); ctx.moveTo(a, 0); ctx.lineTo(a, c.h); ctx.stroke(); } for (let j = -0.6; j <= 0.6; j += 0.1) { const [, b] = X(0, j); ctx.beginPath(); ctx.moveTo(0, b); ctx.lineTo(c.w, b); ctx.stroke(); }
-    // hand (controller) drawn at the attach point, forward = +z (right)
-    ctx.fillStyle = '#e8ebf5'; ctx.strokeStyle = '#4a5169'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(hx - 0.06 * sc, hy - 0.05 * sc, 0.12 * sc, 0.16 * sc, 8); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#9aa0b8'; ctx.fillStyle = '#9aa0b8'; Notes.draw.arrow(ctx, hx - 0.06 * sc, hy + 0.17 * sc, hx + 0.14 * sc, hy + 0.17 * sc, 7); Notes.draw.text(ctx, 'hand forward (+Z)', hx + 0.16 * sc, hy + 0.17 * sc + 4, { size: 10.5, color: '#7b819a' });
-    Notes.draw.text(ctx, 'hand / controller', hx - 0.08 * sc, hy + 0.06 * sc, { size: 11, align: 'right', weight: '600', color: '#4a5169' });
-    // object placement: object rotation = -attachRot; object origin = hand - R(-r) * attachLocal
-    const r = Notes.rad(ar.value); const rot = (z, y) => [z * Math.cos(r) - y * Math.sin(r), z * Math.sin(r) + y * Math.cos(r)];
-    const [dz, dyy] = rot(az.value, ay.value); const oz = -dz, oy = -dyy; // object origin in hand space (z, y)
-    const P = (z, y) => { const [rz, ry] = rot(z, y); return X(oz + rz, oy + ry); }; // object-local → px
-    // torch geometry: pivot at center; shaft from z=-0.35 to +0.25 (radius 0.02); flame at +0.25..+0.38
-    ctx.fillStyle = '#8a5a2b'; ctx.strokeStyle = '#5a3a18'; ctx.beginPath(); [[-0.35, 0.02], [0.25, 0.02], [0.25, -0.02], [-0.35, -0.02]].forEach(([z, y], i) => { const [a, b] = P(z, y); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#3a2a1a'; ctx.beginPath(); [[-0.35, 0.03], [-0.12, 0.03], [-0.12, -0.03], [-0.35, -0.03]].forEach(([z, y], i) => { const [a, b] = P(z, y); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.closePath(); ctx.fill();
-    const g = ctx.createRadialGradient(...P(0.31, 0), 2, ...P(0.31, 0), 0.1 * sc); g.addColorStop(0, '#ffd166'); g.addColorStop(0.6, 'rgba(255,120,40,.8)'); g.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(...P(0.31, 0), 0.1 * sc, 0, Math.PI * 2); ctx.fill();
-    // markers
-    const [pz, py] = P(0, 0); Notes.draw.dot(ctx, pz, py, 5, '#3b4fd8'); Notes.draw.text(ctx, 'object pivot', pz, py - 0.05 * sc - 8, { size: 10.5, align: 'center', color: '#3b4fd8', weight: '600', bg: 'rgba(255,255,255,.85)' }); ctx.strokeStyle = '#3b4fd8'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(pz, py - 6); ctx.lineTo(pz, py - 0.05 * sc - 4); ctx.stroke(); ctx.setLineDash([]);
-    const [tz, ty] = P(az.value, ay.value); ctx.strokeStyle = '#c2334d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(tz, ty, 8, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1; Notes.draw.text(ctx, 'Attach child = hand attach point', hx, hy + 0.17 * sc + 24, { size: 10.5, align: 'center', color: '#c2334d', weight: '600', bg: 'rgba(255,255,255,.85)' });
-    const hl = P(-0.24, 0.05); Notes.draw.text(ctx, 'handle', hl[0], hl[1] - 4, { size: 10, align: 'center', color: '#5a3a18' });
-    Notes.draw.text(ctx, 'side view · grid 10 cm', c.w - 10, 14, { size: 10.5, align: 'right', color: '#7b819a' });
-    ro.set('Object pivot relative to the hand', (oz * 100).toFixed(0) + ' cm forward, ' + (oy * 100).toFixed(0) + ' cm up; torch pitched ' + (ar.value >= 0 ? 'up ' : 'down ') + Math.abs(ar.value) + '°');
-    const flameZ = oz + rot(0.31, 0)[0], flameY = oy + rot(0.31, 0)[1]; const ang = Notes.deg(Math.atan2(flameY, flameZ));
-    ro.set('Flame', (flameZ * 100).toFixed(0) + ' cm ahead of the hand, ' + (flameY * 100).toFixed(0) + ' cm ' + (flameY >= 0 ? 'above' : 'below') + ' it (' + ang.toFixed(0) + '° from forward)');
-    let v; if (Math.abs(az.value) < 0.06 && Math.abs(ar.value) < 10) v = 'no attach transform: the hand grips the middle of the torch — it reads as a baton, and the hand model clips the shaft';
-    else if (az.value < -0.15 && az.value > -0.36 && Math.abs(ar.value) < 10) v = 'held by the handle, flame straight ahead — correct for a tool; add Use Dynamic Attach = off so every grab seats it the same way';
-    else if (az.value < -0.15 && ar.value > 20 && ar.value < 60) v = 'held by the handle and tilted up like a real torch — good; check that the flame does not sit in the player\'s face when they look at it';
-    else if (az.value > 0.15) v = 'the hand is gripping the flame end — the attach point is at the wrong end of the object';
-    else if (Math.abs(ar.value) >= 60) v = 'rotated so far the torch points across or back at the player — the attach child\'s forward must roughly match the hand\'s forward';
-    else v = 'unusual grip — hold a real object the way you want it held, then copy that pose into the Attach child';
-    ro.set('Verdict', v);
-  }
-  c.onResize = draw; draw();
-});
+
 
 /* ============================ Session 4 widgets ============================ */
 Notes.widget('w-pipeline', w => {
@@ -1966,6 +1185,12 @@ Notes.widget('w-port', w => {
   c.pointer((t, p) => { const cell = cellAt(p); if (t === 'down' && cell) { handled[plats[cell[1]]][cell[0]] = !handled[plats[cell[1]]][cell[0]]; draw(); } else if (t === 'move' || t === 'drag') { const h = cell ? cell.join() : null; if (h !== (hover ? hover.join() : null)) { hover = cell; draw(); } } else if (t === 'leave') { hover = null; draw(); } });
   c.onResize = draw; draw();
 });
-</script>
-</body>
-</html>
+
+window.addEventListener('load',function(){setTimeout(function(){var S={"w-platforms": [{"Platform": "Device", "Compare with": "Compare with (gray)"}, {}], "w-attention": [{"Pedestal · light": "Pedestal: light", "Pedestal · contrast": "Pedestal: color contrast", "Pedestal · motion": "Pedestal: movement", "Pedestal · sound": "Pedestal: sound", "Player facing": "Player looks to", "Distractors": "Fire and waterfall"}, {"P(pedestal first)": "Players who see the pedestal first", "Predicted first look": "First look goes to"}], "w-ray": [{"Controller pitch": "Controller up or down", "Max raycast distance": "Length of the line", "Raycast mask": "", "Interaction layer · Teleport": "Floor can be used", "Interaction layer · Interactable": "Stone can be used", "Interaction layer · UI": "Panel can be used"}, {"XRI response": "What happens"}], "w-pipeline": [{"Preset failure": "Choose a problem"}, {"Breaks at": "Stops at", "Symptom": "What you see", "Fix": "How to fix it"}], "w-port": [{"Porting target": "New device", "Clear marks": ""}, {"Hovered cell": "What changes"}], "w-budget": [{"Refresh rate": "Pictures per second", "Typical CPU time": "Time the CPU needs", "Typical GPU time": "Time the GPU needs", "Variance": "Ups and downs", "Re-roll": "Try again"}, {"Missed": "Late pictures", "Delivered frame rate": "Speed"}], "w-perf": [{"Triangles in view": "Triangles", "Draw calls": "Objects to draw", "Render scale": "Sharpness", "MSAA": "", "Fixed foveated": "", "SRP": "", "Target": "Goal (FPS)"}, {}]};Object.keys(S).forEach(function(id){var w=document.getElementById(id);if(!w)return;var C=S[id][0],R=S[id][1];
+[].forEach.call(w.querySelector('.controls,[data-controls]').children,function(c){var t=c.textContent.trim(),k=Object.keys(C).filter(function(x){return t.indexOf(x)===0}).sort(function(a,b){return b.length-a.length})[0];if(k===undefined)return;if(!C[k]){c.style.display='none';return}
+var n=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),x;while(x=n.nextNode()){if(x.nodeValue.trim()){x.nodeValue=(c.querySelector('input[type=checkbox]')?' ':'')+C[k];break}}});
+[].forEach.call(w.querySelector('.readout,[data-readout]').children,function(c){var t=c.textContent.trim(),k=Object.keys(R).filter(function(x){return t.indexOf(x)===0})[0];if(k===undefined){c.style.display='none';return}
+var n=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),x;while(x=n.nextNode()){if(x.nodeValue.trim()){x.nodeValue=R[k]+': ';break}}});
+var r=w.querySelector('.readout,[data-readout]');if(!Object.keys(R).length)r.style.display='none';
+[].forEach.call(w.querySelectorAll('.controls .hint,.controls small'),function(h){h.style.display='none'});
+[].forEach.call(w.querySelectorAll('option'),function(o){if(!o.hasAttribute('value'))o.value=o.textContent;var v=o.value;o.textContent=TRX(o.textContent);o.value=v})})},0)});</script></body></html>

@@ -1,11 +1,6 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Topic 5 · VR Locomotion and Movement — Introduction to VR Lecture Notes</title>
-<style>
-/* Introduction to VR lecture notes — shared stylesheet (light mode, self-contained) */
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 5 · VR Locomotion and Movement — Introduction to VR</title><style>/* Lecture notes — shared stylesheet (light mode, self-contained) */
 :root {
   --bg: #fbfbfd;
   --paper: #ffffff;
@@ -286,793 +281,166 @@ figcaption { font-size: .86rem; color: var(--ink-3); margin-top: .4rem; text-ali
   .session { display: block !important; page-break-before: always; }
   .widget { break-inside: avoid; }
 }
-
-</style>
-</head>
-<body>
-<header class="site-header"><div class="inner">
-  <div class="crumbs"><a href="index.html">Introduction to VR · Virtual Reality &amp; Game Development</a><span>›</span><span>Topic 5</span></div>
-  <div class="title-row"><h1>VR Locomotion and Movement</h1><span class="topic-tag">Weeks 9–10 · 4 class sessions</span></div>
-  <nav class="tabs" role="tablist" aria-label="Class sessions"></nav>
-</div></header>
-
-<main>
-
-<!-- ===================================================== SESSION 1 -->
-<section class="session" data-tab="Week 9 · Tuesday" data-sub="Why moving in VR is hard">
-<div class="session-head">
-  <div class="kicker">Session 1 of 4 · Week 9, Tuesday</div>
-  <h2>Why moving in VR is hard</h2>
-  <p class="lede">Realm of Legends has a forest, a mountain pass, and a set of ruins — and a player standing in a 2 × 2 m living room. Getting that player across Elaria without making them ill is the whole of this topic. Today we start with the body: what the inner ear measures, why the eyes and the inner ear disagree in VR, how discomfort is measured, and which design levers actually move the numbers.</p>
-</div>
-
-<div class="topic-intro">
-  <div class="box objectives">
-    <h4>Topic 5 learning objectives</h4>
-    <p>By the end of Week 10 you will be able to:</p>
-    <ol>
-      <li>Implement teleportation, smooth movement, and hybrid methods for the VR game.</li>
-      <li>Test the locomotion methods for technical issues and user comfort.</li>
-      <li>Analyze how elements of a Christian worldview can be integrated into virtual reality game design.</li>
-    </ol>
-    <p><strong>Today's slice:</strong> the science behind objectives 1 and 2. You cannot choose a locomotion technique sensibly until you know what, physically, makes a player sick — and you cannot test comfort until you can measure it.</p>
-  </div>
-  <div class="box agenda">
-    <h4>Today's 105 minutes</h4>
-    <table>
-      <tr><td>0–10</td><td>Recap of Topic 4; the locomotion problem in one sentence</td></tr>
-      <tr><td>10–35</td><td>The vestibular system, vection, and optic flow (simulator)</td></tr>
-      <tr><td>35–55</td><td>Cybersickness: two theories, the symptoms, and the SSQ</td></tr>
-      <tr><td>55–75</td><td>The design levers: what reduces sickness and by how much</td></tr>
-      <tr><td>75–95</td><td>A taxonomy of locomotion techniques (comparison chart) + activity</td></tr>
-      <tr><td>95–105</td><td>Wrap-up, readings for Thursday</td></tr>
-    </table>
-  </div>
-</div>
-
-<div class="callout note"><span class="label">How to use these notes</span>
-<p>Each tab is one class session. Terms in <dfn title="Hover a dotted term anywhere in the notes for its one-line definition.">dotted blue</dfn> are defined where they first appear. Boxes marked ▶ are interactive: drag the sliders and watch the numbers and pictures update. Two of today's widgets animate optic flow — if you are personally sensitive to motion, keep the speed slider low and look away when you need to. That is a real comfort control, and it is exactly the kind you will build this fortnight.</p></div>
-
-<h2>1. The problem in one sentence</h2>
-<p><dfn title="Any technique by which a VR user changes their position or orientation in the virtual world — physically (walking), artificially (teleport, joystick), or by a hybrid of the two.">Locomotion</dfn> is how the player's <em>virtual</em> body moves through a world larger than their <em>real</em> room. Every technique has to solve the same equation: the eyes must see the world move, but the inner ear will feel nothing, because the real body is standing still. Real walking solves it perfectly (both agree), which is why room-scale VR is so comfortable and why the whole design problem is what to do when the room runs out.</p>
-<p>Poor locomotion is not a minor polish issue. It is the single most common reason players stop playing a VR game in the first ten minutes, and it is the reason store pages carry “comfort ratings.” A locomotion system that only the hardened 30% of players can tolerate cuts your audience by two-thirds before a single puzzle is seen. Mastery of this topic is what makes a VR game <em>widely</em> accessible rather than merely impressive.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Physical locomotion</h4><p>The player really moves and the tracking system carries the virtual body along: room-scale walking, leaning, crouching. Perfectly comfortable, limited by the size of the play space.</p><div class="why"><b>Why it matters:</b> everything you can let the player do physically, you should. Artificial locomotion is for the distance that remains.</div></div>
-  <div class="concept"><h4>Artificial locomotion</h4><p>The virtual body moves while the real body does not: teleportation, dash, joystick “smooth” movement, vehicles. All of them create a mismatch between eye and inner ear; they differ in how much and for how long.</p><div class="why"><b>Why it matters:</b> Realm of Legends needs artificial locomotion — the forest alone is hundreds of meters across — so the question is <em>which</em> and <em>how tuned</em>.</div></div>
-  <div class="concept"><h4>Hybrid locomotion</h4><p>Offering more than one technique and letting the player choose or combine them — typically teleport <em>plus</em> smooth movement, with a comfort menu that tunes both. The industry default since about 2019.</p><div class="why"><b>Why it matters:</b> your milestone asks for teleport, smooth, and a hybrid (dash or blink) with a settings menu. Hybrid is the deliverable, not an extra.</div></div>
-</div>
-
-<h2>2. The instrument you are arguing with: the vestibular system</h2>
-<p>Behind each ear sits the <dfn title="The inner-ear organ system that senses head rotation (three semicircular canals) and linear acceleration plus gravity (the otolith organs: utricle and saccule). It reports motion to the brain without any visual input.">vestibular system</dfn>: three fluid-filled <em>semicircular canals</em>, one per axis, that sense head <em>rotation</em>, and two <em>otolith</em> organs (utricle and saccule) whose tiny crystals lag behind the skull during <em>linear acceleration</em> and press on hair cells. Note what it does not measure: constant velocity. A train at a steady 100 km/h feels identical to a train at rest; only the change registers. That single fact will decide most of your locomotion design.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Semicircular canals</h4><p>Three roughly orthogonal rings of fluid. When the head turns, the fluid lags, bending a sensor. They report angular <em>acceleration</em> and, for a second or two, angular velocity — then the fluid catches up and the sensation fades.</p><div class="why"><b>Why it matters:</b> an artificial turn in VR is a rotation the canals never feel. This is why smooth turning is the most sickening common input.</div></div>
-  <div class="concept"><h4>Otoliths</h4><p>Gravity and linear-acceleration sensors. They cannot distinguish tilting the head from accelerating forward (the “somatogravic” confusion pilots train against).</p><div class="why"><b>Why it matters:</b> starting and stopping in VR is what the otoliths <em>should</em> feel and do not; steady cruising creates no new conflict.</div></div>
-  <div class="concept"><h4>Optic flow</h4><p>The pattern of motion across the retina as you move through a scene: points ahead barely move, points at the edge of vision stream past quickly. The brain uses it to estimate its own speed and heading.</p><div class="why"><b>Why it matters:</b> flow is strongest in the periphery — which is exactly where a vignette removes it.</div></div>
-  <div class="concept"><h4>Vection</h4><p>The illusion of self-motion produced by optic flow alone — the stopped train that seems to move when the neighboring one pulls away. In VR, vection is <em>wanted</em> (it is presence) and <em>dangerous</em> (it is the visual half of the conflict).</p><div class="why"><b>Why it matters:</b> you cannot eliminate vection without eliminating the sense of moving. You can shape it.</div></div>
-  <div class="concept"><h4>Stable reference frame</h4><p>Something in view that does not move relative to the head or body — a cockpit, a helmet rim, a virtual nose, a dashboard. It gives the visual system a “resting” object consistent with what the inner ear feels.</p><div class="why"><b>Why it matters:</b> a reference frame is the cheapest comfort tool that does not shrink the field of view.</div></div>
-  <div class="concept"><h4>World scale</h4><p>The size of the virtual world relative to the player. Shrinking the world (or enlarging the player) makes the same joystick speed produce <em>less</em> optic flow per meter and feels calmer; a giant's stride is gentle, a mouse's frantic.</p><div class="why"><b>Why it matters:</b> Elaria must stay life-size for presence — but a mountain-pass vista at 1:1 with a 3 m/s run is the worst case for vection.</div></div>
-</div>
-
-<h3>Feel the conflict (safely)</h3>
-<p>The corridor below scrolls past a fixed camera. Set a speed and the walls stream; the inner ear of course feels nothing. Now change speed <em>quickly</em> and notice that the moment of change is the uncomfortable one — even on a monitor, many people feel a small lurch. Then close the vignette and switch on the cockpit frame. The peripheral flow at a wall 2 m to your side, 1 m ahead, is:</p>
-<div class="eq"><span class="lbl">angular speed of a wall point at lateral distance <i>r</i>, depth <i>z</i>, at forward speed <i>v</i></span><i>ω</i> = <span class="frac"><span class="num"><i>v</i> · <i>r</i></span><span class="den"><i>r</i>² + <i>z</i>²</span></span> = <span class="live" data-live="flow">—</span> °/s</div>
-
-<div class="widget" id="w-vection">
-  <div class="widget-head"><strong>Optic flow and vection simulator</strong><span>A corridor seen from a moving camera. Speed changes are limited by the acceleration slider; the vignette and cockpit are the two comfort levers.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<h2>3. Cybersickness: what it is, why it happens, how it is measured</h2>
-<p>The names overlap and you will see all three in the readings. <dfn title="The general syndrome of nausea, sweating, pallor, and malaise produced by real motion (cars, boats) whose sensory signals conflict — for example reading in a moving car.">Motion sickness</dfn> is the umbrella: illness caused by conflicting motion cues from real movement. <dfn title="Motion sickness produced by a simulator or display in which the visual scene moves but the body largely does not; historically studied in flight simulators, hence the name.">Simulator sickness</dfn> is the variant caused by a display that shows motion the body does not make — historically flight simulators. <dfn title="Simulator sickness specific to VR and other immersive displays; the same symptom profile, typically with more disorientation and less nausea than vehicle motion sickness.">Cybersickness</dfn> is the modern term for the VR case, which tends to be heavier on disorientation and eyestrain than a rough ferry crossing. Two theories explain it; both are useful to a designer.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Sensory conflict theory</h4><p>Sickness arises when the pattern of signals from eyes, inner ear, and body does not match the pattern the brain expects from experience. Seeing acceleration while feeling none is such a conflict. The most widely taught account.</p><div class="why"><b>Why it matters:</b> it predicts the design rule directly — minimize the <em>size</em> and <em>duration</em> of visual-vestibular disagreement.</div></div>
-  <div class="concept"><h4>Postural instability theory</h4><p>Sickness follows periods in which the body cannot find a stable posture-control strategy; the sway comes first and the nausea second. Predicts that people sway measurably <em>before</em> they report symptoms.</p><div class="why"><b>Why it matters:</b> it tells you what to <em>observe</em> in testing (posture, foot shuffles, hand reaching for a wall) and why a stable reference frame and a chair help.</div></div>
-  <div class="concept"><h4>Symptom clusters</h4><p>Nausea (stomach awareness, salivation, sweating, burping), oculomotor (eyestrain, headache, difficulty focusing, blurred vision), and disorientation (dizziness, vertigo, fullness of head). VR typically ranks disorientation highest.</p><div class="why"><b>Why it matters:</b> if your testers report headaches and eyestrain rather than nausea, look at frame rate, focus distance, and text — not at locomotion.</div></div>
-  <div class="concept"><h4>Susceptibility factors</h4><p>Wide individual variation: prior VR experience (adaptation over days), migraine history, age, sex (mixed evidence, partly explained by headset fit and IPD), fatigue, hunger, and whether the person expects to feel ill. Adaptation is real, which is why <em>you</em> are the worst tester of your own game.</p><div class="why"><b>Why it matters:</b> comfort testing must use people who are not on the team, and must include newcomers to VR.</div></div>
-</div>
-
-<h3>The Simulator Sickness Questionnaire</h3>
-<p>The <dfn title="Simulator Sickness Questionnaire (Kennedy, Lane, Berbaum & Lilienthal, 1993): sixteen symptoms rated 0–3, combined with fixed weights into Nausea, Oculomotor, and Disorientation subscales and a Total Severity score.">SSQ</dfn> is the standard instrument. Sixteen symptoms are each rated 0 (none) to 3 (severe). Each symptom counts toward one or two of three subscales; the raw sums are multiplied by fixed weights so the subscales are comparable, and the Total Severity is 3.74 times the sum of the three raw sums:</p>
-<div class="eq"><span class="lbl">SSQ scoring (Kennedy et al., 1993)</span>N = 9.54 · Σ<sub>N</sub> = <span class="live" data-live="ssqN">—</span> &nbsp;&nbsp; O = 7.58 · Σ<sub>O</sub> = <span class="live" data-live="ssqO">—</span> &nbsp;&nbsp; D = 13.92 · Σ<sub>D</sub> = <span class="live" data-live="ssqD">—</span> &nbsp;&nbsp; TS = 3.74 · (Σ<sub>N</sub> + Σ<sub>O</sub> + Σ<sub>D</sub>) = <span class="live" data-live="ssqT">—</span></div>
-<p>In practice you administer it <em>before</em> exposure (baseline) and <em>after</em>, and report the change. Total Severity scores below about 5 are conventionally read as negligible, 10–15 as significant, and above 20 as a problem simulator — bands that come from flight-simulator work and are commonly applied, with caution, to VR. Score yourself right now to see what a baseline looks like, then imagine the same form after ten minutes of smooth turning.</p>
-
-<div class="widget" id="w-ssq">
-  <div class="widget-head"><strong>SSQ calculator</strong><span>Rate each symptom 0–3. The bars show the three weighted subscales and the total; use the example button to see a typical post-exposure profile.</span></div>
-  <div class="widget-body stacked">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<h2>4. The design levers</h2>
-<p>Because the conflict is between what the eye sees and what the inner ear expects, every effective comfort technique does one of three things: it removes the visual acceleration, it removes the peripheral flow, or it gives the eye something stable to rest on. Here are the levers, ordered roughly by how much they help.</p>
-<div class="table-wrap"><table>
-  <tr><th>Lever</th><th>What it does</th><th>Cost</th><th>Where you will use it</th></tr>
-  <tr><td><strong>No artificial acceleration</strong></td><td>Speed changes are instantaneous (a cut) rather than ramped; the otoliths are never shown a push they cannot feel.</td><td>Feels abrupt to some; needs a fade or blink to soften.</td><td>Teleport, dash, instant-start smooth movement (Thursday and Week 10 Tuesday)</td></tr>
-  <tr><td><strong>No forced rotation</strong></td><td>The player's view is never rotated by the game. Turns are physical or discrete snaps.</td><td>Snap turns break visual continuity; cinematic camera moves become impossible.</td><td>Snap turn provider; never animate the XR Origin's yaw</td></tr>
-  <tr><td><strong><dfn title="Reducing the visible field of view during artificial motion by darkening or blurring the periphery — also called a vignette or tunneling.">FOV restriction</dfn> (tunneling vignette)</strong></td><td>Darkens the periphery during motion, removing the region where optic flow and vection are strongest.</td><td>Reduces presence and situational awareness while active; some players find it distracting.</td><td>XRI Tunneling Vignette Controller (Week 10 Tuesday)</td></tr>
-  <tr><td><strong>Stable reference frame</strong></td><td>A cockpit, helmet, or virtual nose that stays fixed relative to the head.</td><td>Only fits some fictions; a nose is subtle, a cockpit is not.</td><td>The guide's lantern or a rim of the hero's hood in Realm of Legends</td></tr>
-  <tr><td><strong>Frame rate and latency</strong></td><td>Holding 72/90 Hz with no dropped frames and under ~20 ms motion-to-photon (Topic 1). Judder is a motion cue the inner ear contradicts.</td><td>Performance budget, all term.</td><td>Profile <em>during turns</em>, when the whole frame changes</td></tr>
-  <tr><td><strong>World scale</strong></td><td>Larger worlds and slower speeds produce less flow per second; keep speeds near walking pace (1–2 m/s).</td><td>Slower travel; larger levels take longer to cross.</td><td>Move speed setting, level layout</td></tr>
-  <tr><td><strong>Player control</strong></td><td>Motion the player initiates is far better tolerated than motion done to them; predictability lets the brain pre-compensate.</td><td>None — this is free.</td><td>No cutscenes that move the camera; no elevators without warning</td></tr>
-</table></div>
-
-<div class="callout comfort"><span class="label">Meta's guide, distilled</span>
-<p>The <em>VR Locomotion Design Guide</em> you are reading for Thursday returns again and again to the same handful of principles: keep the player in control of every movement; avoid accelerations and any rotation the player did not make; offer teleport and snap turn as defaults with smooth options behind a menu; use FOV reduction during motion; provide a stable frame where the fiction allows; support seated play; and test with people who are not developers. Everything in the next three sessions is an implementation of one of those sentences.</p></div>
-
-<h2>5. A taxonomy of locomotion techniques</h2>
-<p>Techniques are usually grouped by how the player expresses the intention to move. The list below is the vocabulary for the rest of the topic; most entries return in detail on Thursday (teleport, snap turn) and next week (smooth, dash, arm-swing, climbing).</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Room-scale walking</h4><p>Physical locomotion inside the tracked boundary (Quest's Guardian). Maximally comfortable and embodied; range limited to a few meters. Every other technique should <em>add</em> to it, never replace it.</p></div>
-  <div class="concept"><h4>Redirected walking</h4><p>Research technique that imperceptibly rotates or scales the virtual world while the player walks, steering them in circles inside a real room while they believe they walk straight. Needs large spaces (tens of meters) to stay below detection thresholds — mentioned here so you recognize it; not practical for a living room.</p></div>
-  <div class="concept"><h4><dfn title="Artificial locomotion in which the player selects a destination and is moved there instantly, often with a brief fade, so that no continuous motion is ever shown.">Teleportation</dfn></h4><p>Point, confirm, arrive. No optic flow at all, hence the comfort baseline. Costs: it breaks spatial continuity, it can be abused to skip obstacles, and it feels less like travel.</p></div>
-  <div class="concept"><h4>Dash and blink</h4><p><em>Dash</em>: a very fast, short (≈0.1–0.2 s) smooth move to the target — the eye reads it as a cut with a hint of direction. <em>Blink</em>: teleport with a fade to black. Both are hybrids between teleport and smooth movement.</p></div>
-  <div class="concept"><h4>Smooth (continuous) movement</h4><p>Joystick-driven constant-velocity motion, like a flat-screen game. Maximum presence and precision; maximum optic flow. Tolerated by experienced players, sickening for many newcomers; usually paired with a vignette.</p></div>
-  <div class="concept"><h4>Arm-swing</h4><p>Swinging the controllers as if walking drives forward motion. The body's own rhythm partly masks the missing vestibular signal, and it is tiring — which naturally limits exposure.</p></div>
-  <div class="concept"><h4>Grab-and-pull and climbing</h4><p>The player grabs the world (a ledge, a rope, the air) and pulls themselves along; motion is exactly the hand's motion, so it is self-initiated, predictable, and surprisingly comfortable. Climbing is the vertical special case.</p></div>
-  <div class="concept"><h4>Vehicle / cockpit</h4><p>The player sits in a moving thing with a stable frame around them: a cart, a boat, a mount. The frame absorbs much of the conflict, and seated play is implied. Elaria's mountain pass is a natural place for one.</p></div>
-</div>
-
-<p>No technique wins on every axis. The chart below rates each on four criteria; the sliders let you say how much your game cares about each. Move the “comfort” weight to 5 and the “precision” weight to 1 and teleport wins; reverse them and smooth movement climbs. This is the Moore &amp; Lages point in miniature: start from the game's needs, not from a favorite technique.</p>
-
-<div class="widget" id="w-locotax">
-  <div class="widget-head"><strong>Locomotion technique comparison</strong><span>Weighted comparison of eight techniques on comfort, presence, precision, and accessibility. Click a row for its notes.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<div class="quiz">
-  <p class="q">A tester says the world “feels fine while I cruise, but every time I start or stop I get a lurch in my stomach.” Which explanation fits best?</p>
-  <label data-why="Frame rate problems would show during cruising too — in fact more so, because that is when the whole image is changing."><input type="radio"> The frame rate is dropping during movement.</label>
-  <label data-correct data-why="Correct. The otoliths sense linear acceleration, not velocity. At constant speed there is no new vestibular expectation to violate; at every start and stop the eye sees an acceleration the inner ear does not feel. Design response: make speed changes instantaneous (a cut) or blink through them, and never use slow ramps."><input type="radio"> The vestibular system senses acceleration, not velocity, so the conflict is concentrated in the speed changes.</label>
-  <label data-why="IPD errors change perceived scale, not the timing of discomfort relative to acceleration."><input type="radio"> The IPD is set incorrectly, so distances are misjudged.</label>
-</div>
-
-<div class="callout project"><span class="label">Course project connection</span>
-<p>Milestone 5, <em>Movement Mechanics</em>, is due at the end of Week 10 and asks for teleportation (arc, indicator, haptic confirmation), smooth movement (head- or controller-relative, adjustable speed), a hybrid (dash or blink), a comfort settings menu (speed, vignette, snap angle), internal and comfort testing with a small group, user testing with surveys, and documentation of the design choices and feedback in the GDD's <em>Movement</em> section. Today's SSQ calculator is the survey; today's taxonomy is the vocabulary for the design rationale. Decide as a team this week which environment each technique will be tested in — the forest (dense, short sightlines) and the mountain pass (open, long sightlines) will produce very different comfort data.</p></div>
-
-<div class="callout unity"><span class="label">In-class activity slot (≈20 min)</span>
-<p>From the GitHub starter project <span class="ui">Week9-LocomotionLab</span>: open the <span class="ui">Corridor</span> test scene, which contains an XR Origin with the XRI 3 Locomotion setup already present but every provider disabled. Enable only the <span class="ui">Continuous Move Provider</span>, set <span class="ui">Move Speed</span> to 3 m/s, and take turns (60 seconds each, on the XR Device Simulator first, then one headset per team) noticing exactly <em>when</em> discomfort begins: at the start, during cruising, or when turning. Fill in the SSQ calculator above before and after. Post a 30-second screencast and three bullets (what you did, what works, what doesn't) to this week's Padlet.</p></div>
-
-<div class="box next"><h4>Before Thursday</h4>
+</style></head><body>
+<header class="site-header"><div class="inner"><div class="crumbs"><a href="index.html">Introduction to VR</a><span>›</span><span>Topic 5</span></div>
+<div class="title-row"><h1>VR Locomotion and Movement</h1><span class="topic-tag">Weeks 9–10 · 4 class sessions</span></div><nav class="tabs" role="tablist" aria-label="Class sessions"></nav></div></header>
+<main><section class="session" data-tab="Week 9 · Tuesday" data-sub="Teleport"><div class="session-head"><div class="kicker">Session 1 of 4 · Week 9, Tuesday</div><h2>Moving without getting sick</h2><p class="lede">Your room is three meters long. Your game world is forty. Today you learn the most comfortable way to travel.</p></div><div class="topic-intro"><div class="box objectives"><h4>Topic 5 learning objectives</h4><ol><li>Build teleporting, walking with the stick, and a mix of both.</li><li>Test each way of moving: does it work, and does it feel comfortable?</li><li>Think about how ideas from a Christian worldview can become part of a VR game.</li></ol></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>Show your best change from the last test</td></tr><tr><td>10–25</td><td>Why moving in VR is hard</td></tr><tr><td>25–40</td><td>How teleporting works</td></tr><tr><td>40–95</td><td>Activity: Jump From Place to Place</td></tr><tr><td>95–105</td><td>What to do before Thursday</td></tr></table></div></div><h2>1. Why is moving in VR hard?</h2>
+<p>Deep in your ears is a small organ that feels when your body moves. It works together with your eyes. In VR they can disagree:</p>
 <ul>
-  <li>Read Meta's <em>VR Locomotion Design Guide</em> (2021). As you read, list every principle that maps to one of today's design levers, and note any that do not — bring the odd ones to class.</li>
-  <li>Read the <em>Locomotion</em> page of the XR Interaction Toolkit manual (version 3.x): the Locomotion Mediator, the providers, and the Teleportation section. Thursday assumes you know the component names.</li>
-  <li>In <em>XR Development with Unity</em>, re-read the locomotion setup you used in Topic 2 (Chapter 3); we go far beyond it on Thursday.</li>
-</ul></div>
-</section>
+<li>Your <strong>eyes</strong> say: we are walking through a forest.</li>
+<li>Your <strong>ears</strong> say: we are standing still.</li>
+</ul>
+<p>The brain does not like this. Some people feel warm, dizzy or sick. The name for it is <strong>motion sickness</strong>, or <em>cybersickness</em> when it comes from a screen. It is not a weakness, and it is different for every person.</p>
 
-<!-- ===================================================== SESSION 2 -->
-<section class="session" data-tab="Week 9 · Thursday" data-sub="Teleportation and snap turn">
-<div class="session-head">
-  <div class="kicker">Session 2 of 4 · Week 9, Thursday</div>
-  <h2>Teleportation and snap turn</h2>
-  <p class="lede">The two techniques that show no continuous motion at all are the comfort baseline of every VR game. Today we build both with the XR Interaction Toolkit 3: how the teleport arc is computed and why it beats a straight ray, how to give the player clear feedback and a soft transition, and how to choose a snap-turn angle that neither disorients nor exhausts.</p>
-</div>
-
-<div class="box agenda">
-  <h4>Today's 105 minutes</h4>
-  <table>
-    <tr><td>0–10</td><td>Recap: acceleration, vection, the SSQ; questions on Meta's guide</td></tr>
-    <tr><td>10–35</td><td>Teleportation in XRI 3: providers, areas, anchors, interactors</td></tr>
-    <tr><td>35–55</td><td>The projectile arc: the math and the simulator</td></tr>
-    <tr><td>55–75</td><td>Feedback and transitions: reticles, fade, facing, haptics, cooldowns</td></tr>
-    <tr><td>75–90</td><td>Snap turn: angles, debounce, the disorientation trade-off</td></tr>
-    <tr><td>90–105</td><td>In-class activity: teleport with fade in the forest scene; wrap-up</td></tr>
-  </table>
-</div>
-
-<h2>1. Teleportation in the XR Interaction Toolkit 3</h2>
-<p>XRI separates <em>who asks to move</em> from <em>who is allowed to move the body</em>. An interactor (the ray from your controller) selects a teleport destination and sends a request; a <dfn title="An XRI component that moves the XR Origin in a particular way — teleport, continuous move, snap turn, grab move, climb. Providers do not move the rig directly; they queue transformations through the Locomotion Mediator.">locomotion provider</dfn> turns the request into a body movement; and the <dfn title="XRI 3 component on the XR Origin's Locomotion object that arbitrates between providers: it grants one provider at a time the right to move the body, tracks each provider's state (Idle, Preparing, Moving, Ended), and hands transformations to the XR Body Transformer.">Locomotion Mediator</dfn> decides whether the provider may move right now (not while another provider is mid-move), then passes the resulting transformation to the <em>XR Body Transformer</em>, which finally edits the XR Origin's transform. That indirection is what lets teleport, snap turn, and smooth movement coexist without fighting.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Teleportation Provider</h4><p>The provider for instant relocation. Anything can call <code>QueueTeleportRequest(TeleportRequest)</code> with a destination position, rotation, and a <em>match orientation</em> mode; the provider applies it at the next opportunity and raises begin/end events you can hook fades to. Lives on the <span class="ui">Locomotion</span> child of the XR Origin in the Starter Assets rig.</p></div>
-  <div class="concept"><h4>Teleportation Area</h4><p>An interactable on a collider (a floor mesh, a rock plateau) that accepts any point on its surface as a destination. Freeform; the player lands exactly where the arc hits. Good for open ground.</p></div>
-  <div class="concept"><h4>Teleportation Anchor</h4><p>An interactable with one fixed destination transform, regardless of where on it the ray lands. Optional <em>Match Orientation: Target Up And Forward</em> makes the player face the anchor's forward — ideal for puzzle stations, ledges, and the guide's campfire.</p></div>
-  <div class="concept"><h4>XR Ray Interactor (teleport mode)</h4><p>The Starter Assets rig has a second ray interactor per hand, enabled only while the thumbstick is pushed forward (<em>Teleport Mode Activate</em>) and firing the teleport on release (<em>Teleport Select</em>, trigger “On Select Exit”). Its <span class="ui">Line Type</span> is Projectile Curve or Bezier Curve rather than Straight Line.</p></div>
-  <div class="concept"><h4>Projectile curve vs. Bezier curve</h4><p><em>Projectile</em>: physically simulated arc from Velocity (default 16 m/s), Acceleration (9.8 m/s²), and Additional Flight Time; range depends on the controller's pitch, exactly like throwing a ball. <em>Bezier</em>: a fixed-shape curve defined by End Point Distance/Height and a control point; range is roughly constant. Projectile feels natural; Bezier is predictable.</p></div>
-  <div class="concept"><h4>Interaction layers</h4><p>Teleport interactors should only hit teleport interactables (layer <span class="ui">Teleport</span>), and grab rays should ignore them. Without this the teleport arc grabs the collectible you were aiming past, and the grab ray teleports you.</p></div>
-</div>
-
-<h2>2. Why arcs, and the math behind them</h2>
-<p>A straight ray from a hand pointed downward hits the floor a meter or two away; to reach 8 m you must hold the controller almost horizontal, and then a 1° tremor in your wrist moves the landing point by tens of centimeters. An arc solves both problems. Because it curves down under simulated gravity, a comfortable 30–45° pitch reaches many meters, and the landing point is much less sensitive to hand angle near maximum range. It also reads intuitively: everyone has thrown a ball.</p>
-<p>The arc is ordinary projectile motion launched from the controller at height <i>h</i> with speed <i>v</i> and pitch <i>θ</i>:</p>
-<div class="eq"><span class="lbl">projectile arc</span><i>x</i>(<i>t</i>) = <i>v</i> cos <i>θ</i> · <i>t</i> &nbsp;&nbsp;&nbsp; <i>y</i>(<i>t</i>) = <i>h</i> + <i>v</i> sin <i>θ</i> · <i>t</i> − ½ <i>g t</i>²</div>
-<p>Landing happens when <i>y</i> = 0, at <span class="math">t = (v sin θ + √(v² sin² θ + 2 g h)) / g</span>; the landing distance is <span class="math">x = v cos θ · t</span> = <span class="live" data-live="arcx">—</span> m. Launched from ground level the maximum range is <span class="math">v² / g</span> at exactly 45°; launched from hand height the optimum is a little lower, <span class="math">θ* = arctan(v / √(v² + 2 g h))</span> = <span class="live" data-live="arcopt">—</span>. XRI's <em>Additional Flight Time</em> simply lets the curve continue past ground level so it can hit a plateau below you.</p>
+<div class="concepts"><div class="concept"><h4>Locomotion</h4><p>The word for every way to move through a virtual world.</p></div><div class="concept"><h4>Teleport</h4><p>Point at a place, let go, and you are there. The eyes never see a slide.</p></div><div class="concept"><h4>Smooth walking</h4><p>Push the stick and glide forward. It feels free, but it is harder for the body.</p></div></div>
+<h2>2. How teleporting works</h2>
+<p>A curved line comes out of the controller, like a ball that you throw. Where the line touches a floor that allows landing, the player can go.</p>
 
 <div class="widget" id="w-arc">
-  <div class="widget-head"><strong>Teleport arc simulator</strong><span>Side view. Drag in the view to aim, or use the sliders. A wall and a chasm show blocked and invalid landings.</span></div>
+  <div class="widget-head"><strong>Aim and jump</strong><span>Aim the line. Look at the places where the player may not land.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
+<div class="concepts"><div class="concept"><h4>Teleportation Area</h4><p>A floor or a rock. The player may land anywhere on it.</p></div><div class="concept"><h4>Teleportation Anchor</h4><p>One exact spot. The player always lands there, and can look in a chosen direction.</p></div></div>
+<h2>3. A blink in between</h2>
+<p>Many games make the picture dark for a very short time while the player jumps. It feels like a blink. You see it less than you think.</p>
 
-<div class="callout tip"><span class="label">Tuning rule</span>
-<p>Choose the projectile velocity from the distance you <em>want</em> players to cover per teleport, not from the largest gap in the level: <span class="math">v = √(g · range)</span>, so 6 m needs about 7.7 m/s and 10 m about 9.9 m/s. Shorter hops keep players oriented and keep your collision geometry honest; if a gap needs a 15 m teleport, that is a level-design problem.</p></div>
-
-<h2>3. Feedback and transitions</h2>
-<p>Teleportation is comfortable but opaque: without care the player does not know where they will land, whether the target is valid, when the move happened, or which way they now face. Four pieces of feedback fix this, and XRI gives you a hook for each.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Valid-target feedback</h4><p>The arc and reticle change color and shape when the ray hits a teleport interactable (white/blue ring) versus anything else (red, no ring). In XRI this is the <span class="ui">XR Interactor Line Visual</span>'s Valid/Invalid colors plus the reticle prefab set on the interactor or the interactable.</p></div>
-  <div class="concept"><h4><dfn title="A brief fade of the whole view to black (or a color) around an instant relocation, so the player sees a cut rather than a jump — usually 100–300 ms in total.">Blink / fade transition</dfn></h4><p>Fade out, move, fade in. Hides the instantaneous change of view that otherwise reads as a glitch, and gives the visual system a reset. Total duration 0.1–0.3 s; below 0.1 s it barely registers, above 0.3 s it starts to feel like loading.</p></div>
-  <div class="concept"><h4>Facing direction</h4><p>Arriving facing the wrong way forces a turn — a second, unplanned locomotion event. With an anchor, <em>Match Orientation: Target Up And Forward</em> sets the facing; with an area, enable <span class="ui">Match Directional Input</span> so the thumbstick rotates the reticle's arrow before release.</p></div>
-  <div class="concept"><h4>Haptic confirmation</h4><p>A short pulse on release (≈50 ms, amplitude ≈0.5) tells the hand that the teleport fired even while the screen is black. In XRI 3 haptics moved out of the interactor into a <span class="ui">Simple Haptic Feedback</span> component; enable its <em>Select Exited</em> pulse on the teleport interactor.</p></div>
-  <div class="concept"><h4>Cooldown and anti-cheese</h4><p>A minimum interval between teleports (0.3–0.5 s) stops the “machine-gun” pattern that both nauseates and lets players cross the map in seconds. Combine with a maximum range and with teleport areas that end at chasms, so players cannot skip a puzzle by hopping over its gate.</p></div>
-  <div class="concept"><h4>Match orientation modes</h4><p><em>World Space Up</em> keeps the player upright (default); <em>Target Up</em> aligns to a tilted surface; <em>Target Up And Forward</em> also sets facing; <em>None</em> keeps everything. Only the first and third are comfortable for a standing player.</p></div>
-</div>
-
-<h3>Watch a fade hide a cut</h3>
 <div class="widget" id="w-blink">
-  <div class="widget-head"><strong>Blink-fade timing</strong><span>A teleport 4 m down the corridor, replayed with the fade duration you choose. The bar shows how long the player is blind.</span></div>
+  <div class="widget-head"><strong>The blink</strong><span>Change how long the picture is dark. Very short feels hard, very long feels slow.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
+<div class="quiz"><p class="q">Why does teleporting make almost nobody sick?</p><label data-why="It is very fast."><input type="radio"> Because it is slow</label><label data-correct data-why="Correct. Eyes and ears agree: we did not move."><input type="radio"> Because the eyes never see a sliding world</label><label data-why="Most players keep them open."><input type="radio"> Because the player closes the eyes</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-5-1.html">Activity 5.1: Jump From Place to Place</a>. You decide where players may land, and you build two perfect landing spots.</p></div>
+<div class="box next"><h4>Before Thursday</h4><ul>
+<li>Read the <em>VR Locomotion Design Guide</em> by Meta. Write down three tips that fit your game.</li>
+<li>Look at the page about locomotion in the Unity XR Interaction Toolkit manual.</li>
+<li>Eat something light before class on Thursday. We test walking.</li>
+</ul>
+</div></section><section class="session" data-tab="Week 9 · Thursday" data-sub="Walk and turn"><div class="session-head"><div class="kicker">Session 2 of 4 · Week 9, Thursday</div><h2>Smooth walking that feels good</h2><p class="lede">Some players love to walk with the stick. Today you make walking as kind to the body as possible.</p></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>Three tips from the reading</td></tr><tr><td>10–25</td><td>What makes people sick</td></tr><tr><td>25–40</td><td>What helps</td></tr><tr><td>40–95</td><td>Activity: Walk and Turn</td></tr><tr><td>95–105</td><td>What to do before Tuesday</td></tr></table></div><div class="callout comfort"><span class="label">Your health first</span><p>Stop when you feel warm, dizzy or strange. Take the headset off, sit down, and look at something far away. Nobody has to test walking.</p></div>
+<h2>1. What makes it worse?</h2>
 
-<p>Here is the fade in code. The screen fade is a black quad parented to the head camera, just in front of the near clip plane, with an unlit transparent URP material whose alpha we animate — the simplest approach that works identically on desktop and on Quest. (A URP full-screen render feature does the same job more elegantly; the quad is enough for this course.) The teleport request itself is a plain struct handed to the provider.</p>
-
-<div class="code" data-title="TeleportWithFade.cs"><pre><code class="prehl"><span class="tok-k">using</span> System.Collections;
-<span class="tok-k">using</span> UnityEngine;
-<span class="tok-k">using</span> UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
-
-<span class="tok-c">/// Fades to black, moves the XR Origin with the Teleportation Provider, fades back in.</span>
-<span class="tok-c">/// Call RequestTeleport() from your own logic (a scripted portal, the guide's summons).</span>
-<span class="tok-k">public</span> <span class="tok-k">class</span> TeleportWithFade : <span class="tok-t">MonoBehaviour</span>
-{
-    <span class="tok-a">[SerializeField]</span> <span class="tok-t">TeleportationProvider</span> provider;
-    [<span class="tok-t">Tooltip</span>(<span class="tok-s">"Quad parented to the head camera, ~0.05 m in front of it, unlit transparent black."</span>)]
-    <span class="tok-a">[SerializeField]</span> <span class="tok-t">Renderer</span> fadeQuad;
-    <span class="tok-a">[Range(0.05f, 0.6f)]</span> <span class="tok-k">public</span> <span class="tok-k">float</span> fadeDuration = <span class="tok-n">0.2f</span>;   <span class="tok-c">// total: half out, half in</span>
-
-    <span class="tok-k">static</span> <span class="tok-k">readonly</span> <span class="tok-k">int</span> BaseColor = <span class="tok-t">Shader</span>.PropertyToID(<span class="tok-s">"_BaseColor"</span>);  <span class="tok-c">// URP Unlit</span>
-    <span class="tok-k">readonly</span> <span class="tok-t">MaterialPropertyBlock</span> m_Block = <span class="tok-k">new</span> <span class="tok-t">MaterialPropertyBlock</span>();
-    <span class="tok-k">bool</span> m_Busy;
-
-    <span class="tok-k">public</span> <span class="tok-k">void</span> RequestTeleport(<span class="tok-t">Vector3</span> position, <span class="tok-t">Quaternion</span> facing)
-    {
-        <span class="tok-k">if</span> (!m_Busy) StartCoroutine(Run(position, facing));   <span class="tok-c">// ignore requests mid-fade (cooldown)</span>
-    }
-
-    <span class="tok-t">IEnumerator</span> Run(<span class="tok-t">Vector3</span> position, <span class="tok-t">Quaternion</span> facing)
-    {
-        m_Busy = <span class="tok-k">true</span>;
-        <span class="tok-k">yield</span> <span class="tok-k">return</span> Fade(<span class="tok-n">0f</span>, <span class="tok-n">1f</span>);                            <span class="tok-c">// eyes closed…</span>
-        <span class="tok-k">var</span> request = <span class="tok-k">new</span> <span class="tok-t">TeleportRequest</span>
-        {
-            destinationPosition = position,
-            destinationRotation = facing,
-            matchOrientation = <span class="tok-t">MatchOrientation</span>.TargetUpAndForward,
-            requestTime = <span class="tok-t">Time</span>.time
-        };
-        provider.QueueTeleportRequest(request);              <span class="tok-c">// the mediator applies it next frame</span>
-        <span class="tok-k">yield</span> <span class="tok-k">return</span> <span class="tok-k">null</span>;                                    <span class="tok-c">// let the move land before we reveal it</span>
-        <span class="tok-k">yield</span> <span class="tok-k">return</span> Fade(<span class="tok-n">1f</span>, <span class="tok-n">0f</span>);                            <span class="tok-c">// …eyes open somewhere else</span>
-        m_Busy = <span class="tok-k">false</span>;
-    }
-
-    <span class="tok-t">IEnumerator</span> Fade(<span class="tok-k">float</span> from, <span class="tok-k">float</span> to)
-    {
-        <span class="tok-k">for</span> (<span class="tok-k">float</span> t = <span class="tok-n">0f</span>; t &lt; fadeDuration * <span class="tok-n">0.5f</span>; t += <span class="tok-t">Time</span>.unscaledDeltaTime)
-        {
-            SetAlpha(<span class="tok-t">Mathf</span>.Lerp(from, to, t / (fadeDuration * <span class="tok-n">0.5f</span>)));
-            <span class="tok-k">yield</span> <span class="tok-k">return</span> <span class="tok-k">null</span>;
-        }
-        SetAlpha(to);
-    }
-
-    <span class="tok-k">void</span> SetAlpha(<span class="tok-k">float</span> a)
-    {
-        m_Block.SetColor(BaseColor, <span class="tok-k">new</span> <span class="tok-t">Color</span>(<span class="tok-n">0f</span>, <span class="tok-n">0f</span>, <span class="tok-n">0f</span>, a));
-        fadeQuad.SetPropertyBlock(m_Block);
-    }
-}</code></pre></div>
-
-<p>Two details matter. <code>Time.unscaledDeltaTime</code> keeps the fade running even if you pause the game's time scale for a menu. And the <code>yield return null</code> between the request and the fade-in is not decoration: the mediator applies the teleport on the next update, and revealing the view one frame early shows the old position for a single flash — which is exactly the glitch the fade exists to hide.</p>
-
-<h2>4. Snap turn</h2>
-<p>A <dfn title="An artificial rotation of the player's view by a fixed angle (commonly 30°, 45°, or 90°) applied instantly on a thumbstick flick, instead of a continuous smooth rotation.">snap turn</dfn> rotates the XR Origin around the player's head by a fixed angle, instantly, on a thumbstick flick. Because the rotation is instantaneous the semicircular canals are never shown a sustained turn they cannot feel — the same logic as teleport. The trade-off is continuity: after a 90° snap almost nothing that was in view is still in view, and players lose track of where they were looking. The XRI <span class="ui">Snap Turn Provider</span> exposes <em>Turn Amount</em> (default 45°), <em>Debounce Time</em> (0.5 s between snaps, so a held stick does not spin the player), <em>Enable Turn Around</em> (a 180° flick backward), and <em>Delay Time</em>.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Snap angle</h4><p>30° keeps most of the scene in view but needs six flicks for a half-turn; 45° is the industry default (four flicks for 180°); 90° is quickest but the most disorienting. Offer all three in the comfort menu.</p></div>
-  <div class="concept"><h4>Debounce</h4><p>The minimum time between two snaps. Too short and a nervous thumb produces a spin; too long and the player fights the control. 0.3–0.5 s.</p></div>
-  <div class="concept"><h4>Instantaneous vs. quick-fade turn</h4><p>An instant snap shows a hard cut; a “quick-fade” snap dims the view for ~80 ms around the cut. The fade softens the visual discontinuity for sensitive players at the cost of a brief blind spot — a good menu option, not a default.</p></div>
-  <div class="concept"><h4>Continuous (smooth) turn</h4><p>The alternative: rotating at a constant angular speed (XRI <em>Continuous Turn Provider</em>, default 60°/s) while the stick is held. The most sickening common input in VR; offer it only behind a menu toggle for experienced players. Details next week.</p></div>
+<div class="concepts"><div class="concept"><h4>Speed that changes</h4><p>Starting, stopping and speeding up are worse than an even speed.</p></div><div class="concept"><h4>Turning smoothly</h4><p>A world that slides sideways is the hardest thing for most people.</p></div><div class="concept"><h4>Things close by</h4><p>Walls that fly past near the eyes make the movement feel faster.</p></div><div class="concept"><h4>Someone else in control</h4><p>Never move the player without a reason.</p></div></div>
+<div class="widget" id="w-vection">
+  <div class="widget-head"><strong>Who is moving?</strong><span>Look into the corridor and change the speed. Do you feel that <em>you</em> move? That feeling is what the brain has to deal with.</span></div>
+  <div class="widget-body">
+    <div class="controls" data-controls></div>
+    <div class="stage" data-stage></div>
+    <div class="readout" data-readout></div>
+  </div>
 </div>
-
-<p>Use the explorer to see the trade-off numerically. The disorientation proxy is simple: how much of the pre-turn view survives the turn (Quest 3's horizontal FOV is about 110°, so a 45° snap keeps about 65° of overlap; a 90° snap keeps 20°), and how many discrete jumps — each a small reorientation task — it takes to face the target.</p>
+<h2>2. What helps?</h2>
+<p><strong>Snap turn.</strong> The view jumps in steps of 30 or 45 degrees. No sliding.</p>
 
 <div class="widget" id="w-snap">
-  <div class="widget-head"><strong>Snap-turn angle explorer</strong><span>Top view. Choose a snap angle and a target bearing; the widget counts the flicks, the time, the residual error, and how much of the view survives each snap.</span></div>
+  <div class="widget-head"><strong>Snap turn</strong><span>Choose the size of a step. Big steps are quick, but it is easy to lose your direction.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
-
-<p>Making the angle a player setting is a one-liner against the provider. This script is the seed of the comfort menu you will complete next week; it exists on its own here because the snap angle is the first setting most players look for.</p>
-
-<div class="code" data-title="SnapTurnAngleSetting.cs"><pre><code class="prehl"><span class="tok-k">using</span> UnityEngine;
-<span class="tok-k">using</span> UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning;
-
-<span class="tok-c">/// Wire a UI dropdown (0 = 30°, 1 = 45°, 2 = 90°) to the Snap Turn Provider and remember it.</span>
-<span class="tok-k">public</span> <span class="tok-k">class</span> SnapTurnAngleSetting : <span class="tok-t">MonoBehaviour</span>
-{
-    <span class="tok-a">[SerializeField]</span> <span class="tok-t">SnapTurnProvider</span> snapTurn;
-    <span class="tok-k">static</span> <span class="tok-k">readonly</span> <span class="tok-k">float</span>[] Angles = { <span class="tok-n">30f</span>, <span class="tok-n">45f</span>, <span class="tok-n">90f</span> };
-    <span class="tok-k">const</span> <span class="tok-k">string</span> Key = <span class="tok-s">"comfort.snapIndex"</span>;
-
-    <span class="tok-k">void</span> Start() => Apply(<span class="tok-t">PlayerPrefs</span>.GetInt(Key, <span class="tok-n">1</span>));      <span class="tok-c">// 45° until the player says otherwise</span>
-
-    <span class="tok-k">public</span> <span class="tok-k">void</span> Apply(<span class="tok-k">int</span> index)                              <span class="tok-c">// hook to Dropdown.onValueChanged</span>
-    {
-        index = <span class="tok-t">Mathf</span>.Clamp(index, <span class="tok-n">0</span>, Angles.Length - <span class="tok-n">1</span>);
-        snapTurn.turnAmount = Angles[index];
-        snapTurn.debounceTime = <span class="tok-n">0.4f</span>;                        <span class="tok-c">// a held stick must not spin the player</span>
-        <span class="tok-t">PlayerPrefs</span>.SetInt(Key, index);
-        <span class="tok-t">PlayerPrefs</span>.Save();
-    }
-}</code></pre></div>
-
-<h2>5. Designing teleport-friendly levels</h2>
-<p>Teleportation changes level design more than any other locomotion choice, because the player moves in discrete hops and cannot be “funneled” by a corridor the way a walking player can. A few rules that pay for themselves:</p>
-<ul>
-  <li><strong>Anchors at every point of interest.</strong> A puzzle pedestal, a chest, the guide's fire — each gets a Teleportation Anchor facing the interesting thing. Players arrive oriented and at arm's reach; you never debug “I teleported into the table.”</li>
-  <li><strong>Areas for the spaces between.</strong> Open ground uses Teleportation Areas on a dedicated, simplified floor mesh (not the visual terrain), so the arc never lands on a pebble.</li>
-  <li><strong>No unreachable ledges, no reachable shortcuts.</strong> If a ledge is visible and looks standable, the arc should reach it or the ledge should be clearly out of range (a chasm wider than <span class="math">v²/g</span>). Conversely, a locked gate must not have a teleport area behind it within range.</li>
-  <li><strong>Vertical changes by anchor only.</strong> Stairs and slopes are fine to walk on, but arriving mid-slope via an area is disorienting and clips heads into ceilings. Put anchors at the top and bottom.</li>
-  <li><strong>Blockers over invisible walls.</strong> A chasm, a stream, or a thicket the player can see explains why the arc turns red. An invisible collider does not, and players will spend a minute testing it.</li>
-</ul>
-
-<div class="quiz">
-  <p class="q">Your teleport arc uses Projectile Curve with Velocity 16 (the default). Testers say they “overshoot everything” in the narrow forest paths and keep landing in the bushes. What is the right fix?</p>
-  <label data-why="Straight rays make aiming at the floor harder, not easier; the problem is the range, not the curve type."><input type="radio"> Switch the Line Type to Straight Line.</label>
-  <label data-correct data-why="Correct. Range scales with v²/g: 16 m/s gives a maximum of about 26 m, absurd for a 3 m-wide path. Lower the velocity to around 8 m/s (≈6.5 m range), and put Teleportation Anchors at the path's decision points so the common hops need no precision at all."><input type="radio"> Lower the projectile velocity to match the hop distance the paths need (≈8 m/s), and add anchors at the points of interest.</label>
-  <label data-why="A longer fade hides the cut; it does nothing about where the player lands."><input type="radio"> Increase the fade duration so players do not notice the landing.</label>
-</div>
-
-<div class="callout project"><span class="label">Course project connection</span>
-<p>Teleport is the milestone's <em>default</em> technique, so build it first and build it well: a projectile arc tuned to the scene (forest ≈ 6 m hops; mountain pass can be 8–10 m), a reticle with valid/invalid colors, a fade of about 0.2 s, a haptic pulse on release, anchors at every puzzle station facing the puzzle, and snap turn at 45° by default. Record the parameter values in the GDD's Movement section now; next week you will justify them with test data. For the mysterious guide, a scripted <code>TeleportWithFade</code> call is a lovely way to “summon” the player to the next area.</p></div>
-
-<div class="callout unity"><span class="label">In-class activity slot (≈15 min)</span>
-<p>In the starter project's <span class="ui">Forest-Teleport</span> scene: enable the <span class="ui">Teleportation Provider</span> and the teleport ray interactors, lay a Teleportation Area on the path mesh and three Teleportation Anchors (campfire, puzzle pedestal, bridge end) with <em>Target Up And Forward</em>, tune the projectile velocity until a comfortable pitch reaches the next anchor, then add <code>TeleportWithFade.cs</code> to the guide's summoning trigger. Test on the Device Simulator, then on a Quest 3. Screencast plus three bullets to the Padlet before you leave for spring break.</p></div>
-
-<div class="box next"><h4>Before Week 10 (over spring break)</h4>
-<ul>
-  <li>Read Moore &amp; Lages (2023), <em>Planning Locomotion Techniques for Virtual Reality Games</em>. Write down the three questions about <em>your</em> game that their planning framework asks first, and answer them for Realm of Legends.</li>
-  <li>In <em>XR Development with Unity</em>, review the sections on the Continuous Move and Turn providers and the CharacterController on the XR Origin (Chapter 3), and skim the input-action material in Chapter 5 — next Tuesday's dash provider reads a thumbstick click.</li>
-  <li>Recruit two people who are <em>not</em> in this course and have little VR experience to be comfort testers in Week 10. Ask now; people are busy after a break.</li>
-</ul></div>
-</section>
-
-<!-- ===================================================== SESSION 3 -->
-<section class="session" data-tab="Week 10 · Tuesday" data-sub="Smooth and hybrid locomotion, comfort settings">
-<div class="session-head">
-  <div class="kicker">Session 3 of 4 · Week 10, Tuesday</div>
-  <h2>Smooth and hybrid locomotion, and the comfort menu</h2>
-  <p class="lede">Welcome back. Teleport is safe but it is not travel. Today we add the techniques that <em>show</em> motion — smooth movement and turning, dash, arm-swing, grab-and-pull, climbing — and the three tools that make them tolerable: instant acceleration, the tunneling vignette, and a comfort menu that persists. We finish with collisions, seated play, and a custom locomotion provider written against the XRI 3 API.</p>
-</div>
-
-<div class="box agenda">
-  <h4>Today's 105 minutes</h4>
-  <table>
-    <tr><td>0–10</td><td>Recap: teleport parameters; Moore &amp; Lages questions for your game</td></tr>
-    <tr><td>10–30</td><td>Continuous move and turn: forward source, speed, gravity, strafing</td></tr>
-    <tr><td>30–45</td><td>Acceleration profiles: why short ramps are worse than none</td></tr>
-    <tr><td>45–60</td><td>The tunneling vignette: aperture, feather, fade time</td></tr>
-    <tr><td>60–80</td><td>Hybrids: dash and blink, arm-swing, grab-and-pull, climbing, room-scale; a dash provider</td></tr>
-    <tr><td>80–95</td><td>Character controller, head collisions, the comfort menu, accessibility</td></tr>
-    <tr><td>95–105</td><td>In-class activity: comfort menu wired to providers; wrap-up</td></tr>
-  </table>
-</div>
-
-<h2>1. Continuous movement and turning</h2>
-<p><dfn title="Artificial locomotion in which a thumbstick drives the XR Origin at a (usually constant) velocity, like a first-person game on a monitor. XRI: Continuous Move Provider.">Smooth (continuous) movement</dfn> is the joystick locomotion of flat-screen games: push the stick, glide. It offers the most presence — you <em>travel</em> through the forest rather than appearing in it — and the finest positional control, and it produces continuous optic flow the whole time. The XRI <span class="ui">Continuous Move Provider</span> has surprisingly few settings, and every one of them is a comfort decision.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Forward source: head- vs. hand-relative</h4><p><em>Head-relative</em> (Forward Source empty → the camera): pushing forward moves where you look. Simple, but you cannot look around while walking a straight line. <em>Hand-relative</em> (Forward Source = the controller): forward is where the hand points, so you can look at the scenery while walking; more comfortable for many, less intuitive for the first minute. Offer both.</p></div>
-  <div class="concept"><h4>Move speed</h4><p>Meters per second: 1 m/s is a stroll, 1.5 a walk, 3 a jog. Optic flow scales linearly with speed, so halving speed roughly halves the vection. Default low (1.5); let the player raise it.</p></div>
-  <div class="concept"><h4>Strafing</h4><p>Sideways motion from the stick's X axis. Sideways optic flow is unusual in real life (we rarely walk sideways) and is rated less comfortable; enable it but expect players to turn instead.</p></div>
-  <div class="concept"><h4>Gravity and flying</h4><p><em>Use Gravity</em> keeps the player on the ground through the CharacterController; <em>Enable Fly</em> lets the stick move along the head's pitch. Falling is pure vertical acceleration — keep slopes gentle and never drop the player.</p></div>
-  <div class="concept"><h4><dfn title="Artificial rotation of the view at a constant angular speed while the thumbstick is held. XRI: Continuous Turn Provider, default 60°/s.">Continuous turn</dfn></h4><p>Rotation at a fixed angular speed (default 60°/s). The semicircular canals expect to feel it and do not; this is the input most strongly associated with nausea in testing. Behind a menu toggle only; snap turn is the default.</p></div>
-  <div class="concept"><h4>Input bindings</h4><p>The Starter Assets map the left stick to move and the right stick to turn/teleport; the providers read <em>XR Input Value Readers</em> pointing at input actions. Do not swap hands globally — offer a “left-handed” toggle that swaps the readers.</p></div>
-</div>
-
-<h2>2. Acceleration profiles</h2>
-<p>An <dfn title="How the locomotion velocity changes over time when the player starts or stops: instantly, along a linear ramp, or along a smoothed (ease-in/ease-out) curve.">acceleration profile</dfn> is the shape of the velocity curve when movement starts and stops. Intuition from flat-screen games says a little ease-in feels polished. In VR the intuition is wrong, and the reason follows from Tuesday's physiology: the otoliths respond to acceleration, so the only moment of vestibular conflict is <em>while the velocity is changing</em>. An instantaneous start spends the whole change in one frame — the brain files it as a cut. A ramp spreads the same change over half a second of visible acceleration the body never feels. The total change in speed is identical either way; the ramp just makes you look at it for longer.</p>
-<div class="eq"><span class="lbl">the total is fixed; only its duration is yours to choose</span>∫ |<i>a</i>(<i>t</i>)| d<i>t</i> = 2<i>v</i> for any start + stop &nbsp;=&nbsp; <span class="live" data-live="accint">—</span> m/s &nbsp;&nbsp;·&nbsp;&nbsp; conflict exposure = <span class="live" data-live="accdur">—</span> s</div>
-
-<div class="widget" id="w-accel">
-  <div class="widget-head"><strong>Acceleration profile plotter</strong><span>Velocity and acceleration for a two-second move with instant, linear-ramp, or smoothstep starts and stops. Change the ramp time and watch the exposure grow while the integral stays put.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<div class="callout comfort"><span class="label">Why short ramps are the worst of both</span>
-<p>A ramp of 0.1–0.3 s is long enough for the visual system to register acceleration and too short to read as deliberate motion; testers describe it as “mushy” and it scores worse than either an instant start or a long, vehicle-like glide. XRI's Continuous Move Provider is instant by default. Leave it that way, and soften the <em>visual</em> transition with the vignette rather than the <em>physical</em> one with a ramp.</p></div>
-
-<h2>3. The tunneling vignette</h2>
-<p>A <dfn title="A comfort effect that darkens (or blurs) the periphery of the view during artificial motion, leaving a circular aperture in the center; XRI's Tunneling Vignette Controller renders it on the camera.">tunneling vignette</dfn> removes the peripheral field of view while you move. Because optic flow is fastest at the edges of vision and vection is driven mostly by the periphery, cutting the outer 30–40% of the view removes a disproportionate share of the sickening signal while leaving the central view — where you are steering — intact. The XRI <span class="ui">Tunneling Vignette Controller</span> sits on the main camera and is driven by the locomotion providers you register in its <em>Locomotion Vignette Providers</em> list; each provider can override the default parameters.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Aperture size</h4><p>The fraction of the view left clear, 0–1 (default 0.7). Below about 0.4 players complain of looking down a pipe; above 0.85 it does little. Expose 0.4–1.0 in the menu; 1.0 means off.</p></div>
-  <div class="concept"><h4>Feathering</h4><p>How soft the edge of the aperture is (default 0.2). A hard edge draws attention to itself; a very soft one eats into the clear area. 0.15–0.3.</p></div>
-  <div class="concept"><h4>Ease-in / ease-out time</h4><p>How fast the vignette closes when motion starts and opens when it stops (default 0.3 s each). Fast in (≤0.3 s) so it is present at the moment of acceleration; slower out (0.3–0.5 s) so it does not flicker on a stop-start.</p></div>
-  <div class="concept"><h4>Trigger on move <em>and</em> turn</h4><p>Register both the Continuous Move Provider and any turn provider. Turning benefits most; many games close the aperture further for turning than for moving.</p></div>
-  <div class="concept"><h4>Speed-scaled aperture</h4><p>The best implementations tie the aperture to speed: open at rest, tighter the faster you go. XRI gives fixed parameters per provider; a few lines in a custom provider (or setting <code>defaultParameters.apertureSize</code> each frame) add the scaling.</p></div>
-  <div class="concept"><h4>Color and blend</h4><p>Black is standard; a dark version of the environment color blends better in bright scenes. Some games render a static texture (a helmet interior) into the vignette instead of black — that is a stable reference frame and a vignette at once.</p></div>
-</div>
+<p><strong>A dark ring.</strong> While the player walks, the edges of the picture go dark. The eyes see less movement. It is called a <em>vignette</em>.</p>
 
 <div class="widget" id="w-vignette">
-  <div class="widget-head"><strong>Vignette aperture simulator</strong><span>The same corridor, now with a speed-scaled vignette. Press Walk to start and stop; adjust the minimum aperture, feather, and ease time.</span></div>
+  <div class="widget-head"><strong>The dark ring</strong><span>Press Walk and make the opening smaller. Can you find a size that helps, but does not disturb?</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
+<p><strong>A calm speed.</strong> A person walks at about 1.4 meters per second. In VR, 1.5 to 2.5 works for many games.</p>
 
-<h2>4. Hybrid techniques</h2>
-<p>Between teleport (no motion shown) and smooth movement (all motion shown) lies a family of techniques that show <em>some</em> motion but keep it short, self-initiated, or tied to the body. Each is a different compromise; a good hybrid game offers two or three and lets the player pick.</p>
+<div class="quiz"><p class="q">Players feel sick when they turn. What do you change first?</p><label data-correct data-why="Correct. The world does not slide any more."><input type="radio"> Use snap turn and not smooth turn</label><label data-why="Then they see the sliding for even longer."><input type="radio"> Make turning slower</label><label data-why="It changes the mood, but not the turning."><input type="radio"> Make the forest darker</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-5-2.html">Activity 5.2: Walk and Turn</a>. You test three speeds and three turns, and choose the best numbers for your game.</p></div>
+<div class="box next"><h4>Before Tuesday</h4><ul>
+<li>Read <em>Planning Locomotion Techniques for Virtual Reality Games</em> by Moore and Lages (2023).</li>
+<li>Write down your numbers for speed and turning.</li>
+<li>Find two people who would like to test next Thursday.</li>
+</ul>
+</div></section><section class="session" data-tab="Week 10 · Tuesday" data-sub="Let the player choose"><div class="session-head"><div class="kicker">Session 3 of 4 · Week 10, Tuesday</div><h2>One game for different bodies</h2><p class="lede">There is no best way to move. There is only a best way for this player. So give the player a choice.</p></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>Compare your numbers</td></tr><tr><td>10–25</td><td>Compare ways to move</td></tr><tr><td>25–40</td><td>Settings and accessibility</td></tr><tr><td>40–95</td><td>Activity: Give Players a Choice</td></tr><tr><td>95–105</td><td>What to do before Thursday</td></tr></table></div><h2>1. Compare the ways to move</h2>
 
-<div class="concepts">
-  <div class="concept"><h4><dfn title="A short, fixed-distance, very fast smooth move (typically 2–5 m in 0.1–0.2 s) to a chosen point; the eye reads it as a cut with direction information.">Dash</dfn></h4><p>Fixed distance, fixed duration, constant speed — no acceleration profile at all, just on and off. At 3 m in 0.12 s the peak speed is 25 m/s, but the exposure is nine frames at 72 Hz. Retains a sense of direction and continuity that teleport loses.</p></div>
-  <div class="concept"><h4><dfn title="Teleportation wrapped in a fade to black: the player selects a destination, the view fades out, the position changes, the view fades back in.">Blink locomotion</dfn></h4><p>Teleport with a fade — Thursday's <code>TeleportWithFade</code>. The most comfortable technique that still lets the player pick a destination; the fade replaces the visual jump with a blink.</p></div>
-  <div class="concept"><h4><dfn title="Locomotion driven by swinging the controllers (or hands) rhythmically, as when walking; forward speed is derived from the swing amplitude and frequency.">Arm-swing</dfn></h4><p>Speed derived from the controllers' vertical swing. The body's rhythm provides proprioceptive cues that partly stand in for the missing vestibular ones, and the effort self-limits long exposures. Best for exploration games; awkward while holding tools.</p></div>
-  <div class="concept"><h4><dfn title="Locomotion in which the player grabs the world (a surface, a rope, or empty air) and pulls; the XR Origin moves by the inverse of the hand's motion. XRI: Grab Move Provider.">Grab-and-pull</dfn></h4><p>Motion equals the hand's motion, reversed. Entirely self-initiated and predictable, so it is far more comfortable than its speed suggests. XRI 3 ships a <span class="ui">Grab Move Provider</span> (one hand) and a two-handed variant that also scales and rotates.</p></div>
-  <div class="concept"><h4><dfn title="Grab-and-pull constrained to designated handholds, moving the body vertically and laterally along a surface. XRI: Climb Provider with Climb Interactables.">Climbing</dfn></h4><p>Grab-and-pull along a wall of <span class="ui">Climb Interactables</span>, driven by the <span class="ui">Climb Provider</span>. Excellent for the mountain pass; keep climbs short and never let go of the player mid-air without a ledge below.</p></div>
-  <div class="concept"><h4><dfn title="Physical locomotion within the tracked play area, bounded by the headset's Guardian/boundary system.">Room-scale</dfn> and the Guardian</h4><p>Always on: the XR Origin follows the headset within the boundary. Design puzzle stations to fit a 1.5 × 1.5 m footprint so most players can step around them without artificial movement at all. Respect the boundary: when the system shows the grid, your game should not be asking for a big step.</p></div>
-</div>
-
-<h3>Dash parameters</h3>
-<p>A dash has two numbers and one consequence: distance and duration give the peak speed, and the duration is the exposure time. Below about 0.15 s the motion is perceived as a cut; above 0.3 s it becomes very fast smooth locomotion, the least comfortable thing you can ship.</p>
-
-<div class="widget" id="w-dash">
-  <div class="widget-head"><strong>Dash parameter explorer</strong><span>Distance and duration → peak speed, exposure, and frames of visible motion at 72 Hz, compared with walking the same distance.</span></div>
+<div class="widget" id="w-locotax">
+  <div class="widget-head"><strong>Compare ways to move</strong><span>Decide what is important: comfort, exact movement, or that everybody can use it. The list changes its order.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
+<p>No way wins in everything. That is why many games offer teleporting <strong>and</strong> walking. A mix is called <strong>hybrid</strong>.</p>
+<h2>2. What belongs on a settings board?</h2>
 
-<p>Here is a dash written as an XRI 3 locomotion provider. Read it for the pattern, which is the same for any custom provider: ask the mediator for permission (<code>TryStartLocomotionImmediately</code>, which is <code>TryPrepareLocomotion</code> plus an immediate start), queue an <code>XROriginMovement</code> transformation each frame while moving, and release the body with <code>TryEndLocomotion</code>. The mediator refuses the start if another provider — say, a teleport mid-fade — currently owns the body.</p>
-
-<div class="code" data-title="DashProvider.cs"><pre><code class="prehl"><span class="tok-k">using</span> UnityEngine;
-<span class="tok-k">using</span> UnityEngine.InputSystem;
-<span class="tok-k">using</span> UnityEngine.XR.Interaction.Toolkit.Locomotion;
-
-<span class="tok-c">/// A fixed-distance, fixed-duration dash: constant speed, no ramp, so the eye reads a cut with direction.</span>
-<span class="tok-c">/// Add to the XR Origin's Locomotion object next to the other providers (the mediator is found automatically).</span>
-<span class="tok-k">public</span> <span class="tok-k">class</span> DashProvider : <span class="tok-t">LocomotionProvider</span>
+<div class="concepts"><div class="concept"><h4>Way of moving</h4><p>Teleport, walk, or both.</p></div><div class="concept"><h4>Speed</h4><p>Slower and faster, with a safe limit.</p></div><div class="concept"><h4>Turning</h4><p>How big one step is.</p></div><div class="concept"><h4>Sitting or standing</h4><p>Everything must be in reach from a chair.</p></div></div>
+<div class="callout tip"><span class="label">The first setting is the most important one</span><p>Most players never change anything. So your game should <strong>start</strong> with the most comfortable way.</p></div>
+<h2>3. How the settings work</h2>
+<p>The buttons call methods in a script. This one makes the player faster, but never faster than 4 meters per second:</p>
+<div class="code" data-lang="csharp" data-title="C#"><pre><code>public void Faster()
 {
-    <span class="tok-a">[SerializeField]</span> <span class="tok-t">InputActionReference</span> dashAction;      <span class="tok-c">// e.g. left-stick click; enabled by the Input Action Manager</span>
-    <span class="tok-a">[SerializeField]</span> <span class="tok-t">Transform</span> forwardSource;              <span class="tok-c">// head or controller — the same choice as smooth move</span>
-    <span class="tok-a">[SerializeField]</span> <span class="tok-k">float</span> distance = <span class="tok-n">3f</span>;                  <span class="tok-c">// metres</span>
-    <span class="tok-a">[SerializeField]</span> <span class="tok-k">float</span> duration = <span class="tok-n">0.12f</span>;               <span class="tok-c">// seconds → peak speed 25 m/s, 9 frames at 72 Hz</span>
-    <span class="tok-a">[SerializeField]</span> <span class="tok-t">LayerMask</span> blocking = ~<span class="tok-n">0</span>;
-
-    <span class="tok-k">readonly</span> <span class="tok-t">XROriginMovement</span> m_Motion = <span class="tok-k">new</span> <span class="tok-t">XROriginMovement</span>();
-    <span class="tok-t">Vector3</span> m_Dir; <span class="tok-k">float</span> m_Dist, m_Elapsed = -<span class="tok-n">1f</span>;         <span class="tok-c">// -1 = idle</span>
-
-    <span class="tok-k">void</span> Update()
-    {
-        <span class="tok-k">if</span> (m_Elapsed &lt; <span class="tok-n">0f</span>)
-        {
-            <span class="tok-k">if</span> (!dashAction.action.WasPressedThisFrame()) <span class="tok-k">return</span>;
-            <span class="tok-k">if</span> (!TryStartLocomotionImmediately()) <span class="tok-k">return</span>;   <span class="tok-c">// mediator says another provider owns the body</span>
-            m_Dir = <span class="tok-t">Vector3</span>.ProjectOnPlane(forwardSource.forward, <span class="tok-t">Vector3</span>.up).normalized;
-            <span class="tok-c">// Never dash through a wall: shorten to the first hit, minus a shoulder's width.</span>
-            m_Dist = <span class="tok-t">Physics</span>.Raycast(forwardSource.position, m_Dir, <span class="tok-k">out</span> <span class="tok-k">var</span> hit, distance, blocking)
-                   ? <span class="tok-t">Mathf</span>.Max(<span class="tok-n">0f</span>, hit.distance - <span class="tok-n">0.3f</span>) : distance;
-            m_Elapsed = <span class="tok-n">0f</span>;
-        }
-
-        <span class="tok-k">float</span> step = <span class="tok-t">Mathf</span>.Min(<span class="tok-t">Time</span>.deltaTime, duration - m_Elapsed);
-        m_Motion.motion = m_Dir * (m_Dist / duration) * step; <span class="tok-c">// constant speed: nothing to ramp</span>
-        TryQueueTransformation(m_Motion);                    <span class="tok-c">// the XR Body Transformer applies it this frame</span>
-        m_Elapsed += step;
-
-        <span class="tok-k">if</span> (m_Elapsed &gt;= duration) { m_Elapsed = -<span class="tok-n">1f</span>; TryEndLocomotion(); }
-    }
+    speed = Mathf.Min(4f, speed + 0.5f);
+    Apply();
 }</code></pre></div>
+<p><code>Mathf.Min</code> takes the <strong>smaller</strong> of two numbers. When the speed is 4, the script compares 4 and 4.5 and keeps 4.</p>
+<p>A <strong>bool</strong> is a variable with only two values, <code>true</code> or <code>false</code>. It is perfect for settings: <code>canWalk = true</code>.</p>
+<h2>4. Accessibility: can everybody play?</h2>
+<p><strong>Accessibility</strong> means that people with different bodies can use your game. Some sit in a wheelchair. Some use one hand. Some do not see colors well. When you build for them, the game gets better for everybody.</p>
 
-<h2>5. The body in the world: character controller and collisions</h2>
-<p>Smooth movement and dash need a body that walls can stop. The XR Origin prefab carries a <dfn title="Unity's capsule-shaped collider-and-mover for player characters, which slides along walls and steps over small obstacles without physics simulation. XRI keeps its height and center matched to the headset via the Character Controller Driver.">CharacterController</dfn> and XRI's <span class="ui">Character Controller Driver</span>, which resizes the capsule every frame so its top sits at the headset and its center under the head — so when the player physically leans, the capsule leans with them. The Continuous Move Provider moves the body through this capsule (via XRI's <span class="ui">Character Controller Body Manipulator</span>), which is what gives you wall sliding, steps, and gravity for free.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Head collision</h4><p>The capsule stops the <em>body</em>, but the player can physically lean the <em>head</em> through a wall. Standard handling: sphere-cast from the capsule center to the head each frame; if it hits, fade the view toward black in proportion to the penetration (“wall fade”), and optionally push the rig back gently. Never push the head hard — that is a forced motion.</p></div>
-  <div class="concept"><h4>Teleport through walls</h4><p>Teleport ignores the capsule. Your Teleportation Areas must not extend behind walls, and anchors must have clearance; the technical test on Thursday includes a deliberate attempt to teleport through every wall in the scene.</p></div>
-  <div class="concept"><h4>Stuck states</h4><p>A player who leans into geometry and then teleports may land with the capsule embedded. Provide a <em>recenter</em> and a “return to last safe position” action in the menu; log the event in testing.</p></div>
-  <div class="concept"><h4>Step offset and slope limit</h4><p>CharacterController's Step Offset (0.3 m) and Slope Limit (45°) decide what is walkable. Keep stairs under the step offset or provide anchors; a slope the capsule cannot climb feels like an invisible wall.</p></div>
-</div>
-
-<h2>6. The comfort menu and accessibility</h2>
-<p><dfn title="Player-adjustable options that trade presence for comfort: move speed, turn type and snap angle, vignette strength, movement technique, seated mode, and dominant hand — persisted between sessions.">Comfort settings</dfn> are not an “options” afterthought; they are the mechanism by which one build serves both the motion-sensitive newcomer and the experienced player who wants to sprint. The settings themselves are few. The discipline is in the defaults (the safe option is the default, always), the persistence (a player should never have to re-enter them), and the wiring (each setting talks directly to the provider it controls).</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Seated mode</h4><p>Many players sit — by preference, by necessity, or because they are on a bus. Seated mode raises the camera to standing eye height (XR Origin's <em>Camera Y Offset</em>, or a rig offset) so the world is not designed for a person 40 cm taller than the player, and it makes physical turning optional.</p></div>
-  <div class="concept"><h4><dfn title="Re-aligning the tracking origin so that the player's current head position and facing become the rig's forward and center; on Quest, a long press of the system button, and in code via the XR Origin.">Recenter</dfn></h4><p>Resets forward to where the player now faces and centers the play space. Expose it on a button and in the menu; call <code>XROrigin.MatchOriginUpCameraForward</code> or move the camera to a known world location with <code>MoveCameraToWorldLocation</code>.</p></div>
-  <div class="concept"><h4>One-handed play</h4><p>Every locomotion action reachable from either controller alone: teleport on both hands, turn on both sticks, a menu that opens from either. XRI's readers make this a matter of assigning both hands' actions.</p></div>
-  <div class="concept"><h4><dfn title="The degree to which a game can be played by people with a range of bodies, abilities, sensitivities, and setups — seated or standing, one- or two-handed, motion-sensitive or not.">Accessibility</dfn></h4><p>Comfort options, seated mode, and one-handed play are the locomotion half of accessibility; text size, subtitles, and color are the UI half from Topic 4. They widen the audience and are the concrete substance of “designing for those in need.”</p></div>
-  <div class="concept"><h4>Persistence</h4><p><code>PlayerPrefs</code> is enough for a handful of floats and survives app updates on Quest. A <code>ScriptableObject</code> asset holds the <em>defaults</em> designers tune; PlayerPrefs holds the player's overrides.</p></div>
-  <div class="concept"><h4>Safe defaults</h4><p>Teleport + 45° snap, speed 1.5 m/s, vignette 0.7, smooth turn off. A first-run panel that asks “new to VR?” and sets everything to comfortable is worth more than any tooltip.</p></div>
-</div>
-
-<div class="code" data-title="ComfortSettings.cs"><pre><code class="prehl"><span class="tok-k">using</span> UnityEngine;
-<span class="tok-k">using</span> UnityEngine.XR.Interaction.Toolkit.Locomotion.Comfort;
-<span class="tok-k">using</span> UnityEngine.XR.Interaction.Toolkit.Locomotion.Movement;
-<span class="tok-k">using</span> UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning;
-
-<span class="tok-c">/// One place that owns the comfort options, pushes them into the XRI providers, and remembers them.</span>
-<span class="tok-c">/// UI sliders/toggles call the public setters; nothing else in the game touches the providers.</span>
-<span class="tok-k">public</span> <span class="tok-k">class</span> ComfortSettings : <span class="tok-t">MonoBehaviour</span>
-{
-    <span class="tok-a">[SerializeField]</span> <span class="tok-t">ContinuousMoveProvider</span> move;
-    <span class="tok-a">[SerializeField]</span> <span class="tok-t">SnapTurnProvider</span> snapTurn;
-    <span class="tok-a">[SerializeField]</span> <span class="tok-t">ContinuousTurnProvider</span> smoothTurn;
-    <span class="tok-a">[SerializeField]</span> <span class="tok-t">TunnelingVignetteController</span> vignette;   <span class="tok-c">// on the Main Camera</span>
-
-    <span class="tok-k">const</span> <span class="tok-k">string</span> kSpeed = <span class="tok-s">"comfort.speed"</span>, kSnap = <span class="tok-s">"comfort.snap"</span>, kVig = <span class="tok-s">"comfort.vignette"</span>, kSmooth = <span class="tok-s">"comfort.smoothTurn"</span>;
-
-    <span class="tok-k">void</span> Start()                                              <span class="tok-c">// safe defaults until the player changes them</span>
-    {
-        SetMoveSpeed(<span class="tok-t">PlayerPrefs</span>.GetFloat(kSpeed, <span class="tok-n">1.5f</span>));
-        SetSnapAngle(<span class="tok-t">PlayerPrefs</span>.GetFloat(kSnap, <span class="tok-n">45f</span>));
-        SetVignette(<span class="tok-t">PlayerPrefs</span>.GetFloat(kVig, <span class="tok-n">0.7f</span>));
-        SetSmoothTurn(<span class="tok-t">PlayerPrefs</span>.GetInt(kSmooth, <span class="tok-n">0</span>) == <span class="tok-n">1</span>);
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">void</span> SetMoveSpeed(<span class="tok-k">float</span> metresPerSecond)           <span class="tok-c">// slider 1–3</span>
-    {
-        move.moveSpeed = <span class="tok-t">Mathf</span>.Clamp(metresPerSecond, <span class="tok-n">1f</span>, <span class="tok-n">3f</span>);
-        <span class="tok-t">PlayerPrefs</span>.SetFloat(kSpeed, move.moveSpeed);
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">void</span> SetSnapAngle(<span class="tok-k">float</span> degrees)                   <span class="tok-c">// 30 / 45 / 90</span>
-    {
-        snapTurn.turnAmount = degrees;
-        <span class="tok-t">PlayerPrefs</span>.SetFloat(kSnap, degrees);
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">void</span> SetVignette(<span class="tok-k">float</span> aperture)                   <span class="tok-c">// 1 = off, 0.7 = mild, 0.4 = strong</span>
-    {
-        vignette.defaultParameters.apertureSize = <span class="tok-t">Mathf</span>.Clamp(aperture, <span class="tok-n">0.4f</span>, <span class="tok-n">1f</span>);
-        vignette.defaultParameters.featheringEffect = <span class="tok-n">0.2f</span>;  <span class="tok-c">// per-provider overrides in the Inspector win over this</span>
-        <span class="tok-t">PlayerPrefs</span>.SetFloat(kVig, aperture);
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">void</span> SetSmoothTurn(<span class="tok-k">bool</span> on)                        <span class="tok-c">// never both turn providers at once</span>
-    {
-        smoothTurn.enabled = on;
-        snapTurn.enabled = !on;
-        <span class="tok-t">PlayerPrefs</span>.SetInt(kSmooth, on ? <span class="tok-n">1</span> : <span class="tok-n">0</span>);
-    }
-
-    <span class="tok-k">void</span> OnDisable() => <span class="tok-t">PlayerPrefs</span>.Save();                   <span class="tok-c">// flush once, not on every slider tick</span>
-}</code></pre></div>
-
-<div class="quiz">
-  <p class="q">A teammate adds a 0.25 s ease-in to the Continuous Move Provider “so starting feels smoother, like in our last Unity project.” Comfort testers now rate starting <em>worse</em>. Why?</p>
-  <label data-why="Frame rate is unaffected by a velocity ramp; the change is in what the eye is shown, not how often."><input type="radio"> The ramp lowers the frame rate during the first quarter-second.</label>
-  <label data-correct data-why="Correct. The vestibular conflict exists only while velocity changes. An instant start puts the whole change in one frame — perceived as a cut. A 0.25 s ramp shows a quarter-second of visible acceleration the inner ear never feels, long enough to register and too short to read as deliberate glide. Remove the ramp and let the vignette soften the start instead."><input type="radio"> The ramp stretches the visual acceleration over time; the inner ear feels none of it, so the conflict lasts longer than with an instant start.</label>
-  <label data-why="Head- vs hand-relative forward changes direction, not the start profile."><input type="radio"> Head-relative forward is incompatible with easing.</label>
-</div>
-
-<div class="callout project"><span class="label">Course project connection</span>
-<p>By Thursday your build should have, behind one <span class="ui">Comfort</span> menu panel in the Topic 4 UI: technique (teleport / smooth / dash), move speed 1–3 m/s, forward source (head/hand), turn type (snap 30/45/90 or smooth), vignette 0.4–1.0, seated mode, and recenter — all wired through <code>ComfortSettings</code> and persisted. Put the dash on the mountain pass, where long sightlines make smooth movement hardest, and grab-and-pull or climbing on one short rock face. Every value in the panel is a line in the GDD's Movement section with a one-sentence rationale; Thursday's testing will confirm or overturn it.</p></div>
-
-<div class="callout unity"><span class="label">In-class activity slot (≈15 min)</span>
-<p>In the starter project's <span class="ui">MountainPass-Hybrid</span> scene: enable the Continuous Move and Snap Turn providers, add the <span class="ui">Tunneling Vignette Controller</span> to the Main Camera and register both providers, drop <code>ComfortSettings.cs</code> and <code>DashProvider.cs</code> onto the Locomotion object, and connect the provided comfort panel's sliders to the setters. Verify on the Device Simulator that a dash stops short of the cliff wall, then test on a Quest 3 with the vignette at 0.7 and 1.0. Screencast plus three bullets to the Padlet.</p></div>
-
-<div class="box next"><h4>Before Thursday</h4>
-<ul>
-  <li>Bring your two outside testers' availability for Thursday's lab or for a session before Sunday. Prepare a printed SSQ (or the calculator on a laptop) and the comfort-rating card from Thursday's notes.</li>
-  <li>Re-read Meta's guide, section on testing and comfort options, and Moore &amp; Lages's discussion of evaluation; note which measures they recommend.</li>
-  <li>Read the assignment brief for <em>Designing VR Experiences Through the Lens of a Christian Worldview</em> and draft, in one paragraph, which added scene you will build and which three design changes you expect to make. Thursday's second half is devoted to structuring that document.</li>
-</ul></div>
-</section>
-
-<!-- ===================================================== SESSION 4 -->
-<section class="session" data-tab="Week 10 · Thursday" data-sub="Testing comfort, and designing with a worldview">
-<div class="session-head">
-  <div class="kicker">Session 4 of 4 · Week 10, Thursday</div>
-  <h2>Testing comfort, and designing with a worldview</h2>
-  <p class="lede">You have three locomotion techniques and a menu. Today you find out whether they work — with a testing protocol that protects your participants, a set of technical tests that catch the bugs players never report, and an analysis that turns ratings into menu defaults. Then we step back and ask the question the individual assignment asks: what does it mean to design this system <em>well</em>, for people, on purpose — and how do you argue for your answer in writing?</p>
-</div>
-
-<div class="box agenda">
-  <h4>Today's 105 minutes</h4>
-  <table>
-    <tr><td>0–10</td><td>Recap: hybrid techniques, the comfort menu; testers checked in</td></tr>
-    <tr><td>10–30</td><td>A locomotion testing protocol: exposures, escalation, stop rules, measures</td></tr>
-    <tr><td>30–45</td><td>Technical tests: collisions, teleport-through-walls, stuck states, frame rate during turns</td></tr>
-    <tr><td>45–65</td><td>Analyzing results and designing the comfort menu from data</td></tr>
-    <tr><td>65–90</td><td>Designing with a worldview: values → decisions → justification; the companion document</td></tr>
-    <tr><td>90–105</td><td>Team work: run one test block; milestone check-out</td></tr>
-  </table>
-</div>
-
-<h2>1. A testing protocol for locomotion</h2>
-<p><dfn title="Structured testing of how a VR experience makes people feel: short, escalating exposures with standardized symptom measures (SSQ), per-minute comfort ratings, observation, and firm stop rules.">Comfort testing</dfn> is different from playtesting a puzzle. The thing you are measuring is a person's wellbeing, it can take hours to recover from, and the person often under-reports it to be polite. So the protocol is built around three commitments: exposures are short and escalate, the participant can stop at any moment without explanation, and you measure before, during, and after rather than asking “was that okay?” at the end.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Exposure time</h4><p><dfn title="The continuous time a participant spends in a VR experience or locomotion condition; symptoms accumulate with exposure and recovery takes longer than exposure.">Exposure time</dfn> is the dose. Symptoms accumulate roughly with time in a condition and drop only slowly afterward. Three-minute blocks per technique with two-minute rests between them tell you almost as much as a fifteen-minute slog and hurt far fewer people.</p></div>
-  <div class="concept"><h4>Escalation</h4><p>Start with the gentlest condition (teleport, vignette on, speed 1.5) and step up only if the participant's ratings stay high. Never begin a session with smooth turning.</p></div>
-  <div class="concept"><h4>Stop rules</h4><p>Written before testing, applied without discussion: stop the block if the participant says so, if the comfort rating falls to 2 of 5, if you observe sway, pallor, sweating, or a hand reaching for support, or at the block's time limit. A stopped participant sits down, removes the headset, and does the post-SSQ after a few minutes; they do not continue that day.</p></div>
-  <div class="concept"><h4>Pre/post SSQ</h4><p>The SSQ before any exposure (baseline) and after the last block (or after a stop). Report the <em>difference</em>. A participant who arrives with a headache is not evidence against your teleport.</p></div>
-  <div class="concept"><h4><dfn title="A single-item, quick self-report of comfort collected repeatedly during exposure (for example 1–5 every minute) so that the time course of discomfort is captured without stopping the session.">User comfort rating</dfn></h4><p>Every minute, ask “comfort, one to five?” (5 = perfectly fine, 3 = noticeable, 2 = stop). One number, spoken aloud, logged with a timestamp. This gives you the <em>onset</em> of discomfort, which the SSQ cannot.</p></div>
-  <div class="concept"><h4>Observation</h4><p>Postural instability theory says the body tells you first. Watch feet (shuffling, widening stance), hands (reaching for the desk), and head (freezing, looking down). Note the minute; it often precedes the first rating drop.</p></div>
-</div>
-
-<div class="widget" id="w-protocol">
-  <div class="widget-head"><strong>Session planner</strong><span>Lay out one participant's session: SSQ, escalating blocks, rests, debrief. See whether it fits the lab and how many people you can test per class.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<div class="callout comfort"><span class="label">Care for the tester</span>
-<p>Tell participants before they start that stopping is normal and expected, that they need give no reason, and that they should not drive or cycle for a while if they feel off afterward. Have water and a chair within reach. Thank people who stop early exactly as warmly as those who finish — they gave you the most valuable data point you will collect.</p></div>
-
-<h2>2. Technical tests</h2>
-<p><dfn title="Systematic checks of a locomotion system's correctness and performance — collisions, teleport validity, recovery from stuck states, frame rate under load — performed by the developers, not by comfort participants.">Technical testing</dfn> is done by you, before any participant arrives, because a bug that drops the player through the floor is not a comfort finding — it is a wasted participant. Work through the table for every scene, on the headset, with the Stats overlay visible.</p>
-
-<div class="table-wrap"><table>
-  <tr><th>Test</th><th>How</th><th>Pass</th></tr>
-  <tr><td>Teleport through walls</td><td>Aim the arc at every wall, fence, and gate from both sides, including from a lean.</td><td>No valid reticle appears beyond any blocker; anchors have head clearance.</td></tr>
-  <tr><td>Wall collision</td><td>Smooth-move and dash into every wall at 3 m/s; lean the head into the wall while standing at it.</td><td>Capsule stops and slides; head fade darkens smoothly; no view through geometry.</td></tr>
-  <tr><td>Stuck states</td><td>Lean into geometry then teleport, snap turn, and dash; crouch under low objects and stand up.</td><td>Player can always move or recenter out; “return to safe position” works.</td></tr>
-  <tr><td>Frame rate during turns</td><td>Snap and smooth turn in the most detailed view of each scene with the Stats overlay or OVR Metrics.</td><td>No dropped frames at the target rate (72 Hz minimum); GPU time under budget with margin.</td></tr>
-  <tr><td>Boundary behavior</td><td>Walk to the Guardian edge and teleport from there.</td><td>Rig moves correctly; no drift; camera offset unchanged.</td></tr>
-  <tr><td>Settings persistence</td><td>Change every comfort setting, quit the app fully, relaunch.</td><td>All settings restored; safe defaults on first launch.</td></tr>
-  <tr><td>Seated / recenter</td><td>Sit, enable seated mode, recenter; stand and disable it.</td><td>Eye height correct in both; forward matches the player's facing after recenter.</td></tr>
-</table></div>
-
-<h2>3. Analyzing the results</h2>
-<p>You will have, per participant and per technique: a baseline and post SSQ, a comfort rating for each minute, a preference ranking, and your observation notes. The analysis is deliberately simple — with four to eight participants, statistics beyond means and ranges will mislead you. What you want are three things: the <em>mean comfort</em> per technique, the <em>onset minute</em> at which comfort first dropped below 4, and the <em>delta</em> between techniques for the same person. Enter or load ratings below to see the pattern.</p>
-
-<div class="widget" id="w-comfort">
-  <div class="widget-head"><strong>Comfort-testing data analyzer</strong><span>Click in the chart to enter a 1–5 comfort rating per minute for two techniques. Means, onset, and the stop rule are computed live.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<p>To collect those ratings without a clipboard, log them from the game. The probe below fires an event every minute (drive a spoken prompt or a small floating panel from it), records the rating you enter with the current technique and settings, and appends a CSV line in the app's persistent folder, which you can pull from the Quest with <code>adb pull</code> or the Meta Quest Developer Hub.</p>
-
-<div class="code" data-title="ComfortProbe.cs"><pre><code class="prehl"><span class="tok-k">using</span> System.IO;
-<span class="tok-k">using</span> UnityEngine;
-<span class="tok-k">using</span> UnityEngine.Events;
-
-<span class="tok-c">/// Every intervalSeconds, asks for a 1–5 comfort rating and appends it to a CSV with the current</span>
-<span class="tok-c">/// technique and settings. Wire onPrompt to a floating panel (Topic 4) or a voice line; the panel calls Record().</span>
-<span class="tok-k">public</span> <span class="tok-k">class</span> ComfortProbe : <span class="tok-t">MonoBehaviour</span>
-{
-    <span class="tok-k">public</span> <span class="tok-k">float</span> intervalSeconds = <span class="tok-n">60f</span>;
-    <span class="tok-k">public</span> <span class="tok-k">string</span> technique = <span class="tok-s">"teleport"</span>;                    <span class="tok-c">// set by ComfortSettings when the player switches</span>
-    <span class="tok-k">public</span> <span class="tok-t">UnityEvent</span> onPrompt;                               <span class="tok-c">// show the 1–5 panel</span>
-
-    <span class="tok-k">string</span> m_Path; <span class="tok-k">float</span> m_Next; <span class="tok-k">float</span> m_SessionStart;
-
-    <span class="tok-k">void</span> Start()
-    {
-        m_Path = <span class="tok-t">Path</span>.Combine(<span class="tok-t">Application</span>.persistentDataPath, <span class="tok-s">"comfort-log.csv"</span>);
-        <span class="tok-k">if</span> (!<span class="tok-t">File</span>.Exists(m_Path)) <span class="tok-t">File</span>.WriteAllText(m_Path, <span class="tok-s">"session_s,technique,minute,rating,speed,vignette\n"</span>);
-        m_SessionStart = <span class="tok-t">Time</span>.time; m_Next = <span class="tok-t">Time</span>.time + intervalSeconds;
-    }
-
-    <span class="tok-k">void</span> Update()
-    {
-        <span class="tok-k">if</span> (<span class="tok-t">Time</span>.time &lt; m_Next) <span class="tok-k">return</span>;
-        m_Next += intervalSeconds;
-        onPrompt.Invoke();                                    <span class="tok-c">// the participant answers with a controller button</span>
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">void</span> Record(<span class="tok-k">int</span> rating)                            <span class="tok-c">// 1 = stop now … 5 = perfectly comfortable</span>
-    {
-        <span class="tok-k">int</span> minute = <span class="tok-t">Mathf</span>.RoundToInt((<span class="tok-t">Time</span>.time - m_SessionStart) / <span class="tok-n">60f</span>);
-        <span class="tok-k">float</span> speed = <span class="tok-t">PlayerPrefs</span>.GetFloat(<span class="tok-s">"comfort.speed"</span>, <span class="tok-n">1.5f</span>), vig = <span class="tok-t">PlayerPrefs</span>.GetFloat(<span class="tok-s">"comfort.vignette"</span>, <span class="tok-n">0.7f</span>);
-        <span class="tok-t">File</span>.AppendAllText(m_Path, <span class="tok-s">$"{Time.time:F0},{technique},{minute},{rating},{speed:F1},{vig:F2}\n"</span>);
-        <span class="tok-k">if</span> (rating &lt;= <span class="tok-n">2</span>) <span class="tok-t">Debug</span>.LogWarning(<span class="tok-s">"Stop rule: comfort rating 2 or below — end the block now."</span>);
-    }
-}</code></pre></div>
-
-<h2>4. From data to the comfort menu</h2>
-<p>The point of the numbers is a set of defaults and a set of options. Read them like this. If teleport's mean comfort is above 4.5 across everyone, it is your default and you have earned the right to stop worrying about it. If smooth movement's mean is under 3.5 <em>but</em> two participants rated it 5 and preferred it, it belongs in the menu, off by default, with the vignette on by default when it is enabled. If the onset minute for smooth movement is under 3 for any newcomer, your default speed is too high or the vignette too weak; lower speed to 1.5 and aperture to 0.6 and retest one participant. If a technique shows a delta of more than one point <em>against</em> teleport for most people, it is not a comfort option, it is a hazard; keep it only with an explicit warning label. Write these decisions in the GDD with the numbers beside them: “Smooth turn off by default: mean comfort 2.9 (n = 6), onset minute 2, two participants stopped.” That sentence is worth more than a page of adjectives.</p>
-
-<h2>5. Designing with a worldview</h2>
-<p>Objective 3 asks you to analyze how elements of a Christian worldview can be integrated into VR game design, and the individual assignment asks you to do it: an added scene whose assets, interactions, and visual effects reflect that worldview, with an 800–1,000-word companion document that explains the choices. We treat this as what it is — a design-ethics exercise with a written argument — and the tools are the same ones a designer uses to justify any decision. A <dfn title="A coherent set of beliefs about what is real, what is valuable, and how one ought to act, from which design priorities can be derived and defended.">worldview</dfn> is a set of convictions about what matters; design ethics is the practice of turning convictions into decisions you can defend. The assignment names its framing — <em>honoring God, serving neighbors, contributing to society</em> — and each of those phrases lands on something concrete in a locomotion system.</p>
-
-<div class="concepts">
-  <div class="concept"><h4><dfn title="Design in which every element exists for a stated reason connected to the player's good or the work's meaning, rather than by default, habit, or engagement metric.">Purposeful design</dfn></h4><p>Every element earns its place by a reason you can state. For locomotion: why this technique, this speed, this default — answered with the player's good, not “the tutorial used it.” In the companion document, purpose is the thesis of each paragraph.</p></div>
-  <div class="concept"><h4><dfn title="Treating the player as a person of inherent worth whose time, attention, comfort, and autonomy are to be respected, not resources to be extracted.">Dignity</dfn> of the player</h4><p>The player is a person, not a retention metric. Concretely: they control every movement, they can stop at any time, they are told the truth about what a setting does, and nothing in the design counts on their discomfort or their compulsion.</p></div>
-  <div class="concept"><h4>“Do no harm” as comfort and accessibility</h4><p>The most literal service you can render a VR player is to not make them ill. Safe defaults, a vignette, seated mode, and a tested comfort menu are ethics made of code. The comfort data you collected today is evidence of care.</p></div>
-  <div class="concept"><h4>Honesty, and the <dfn title="A user-interface or game-design pattern that manipulates people into actions against their interest — false urgency, hidden costs, compulsion loops, misleading defaults, obstruction of opt-out.">dark pattern</dfn></h4><p>No false urgency, no compulsion loops, no misleading defaults, no reward schedules tuned to make stopping feel bad. A comfort menu whose “recommended” option is the one that maximizes session length rather than wellbeing is a dark pattern in a lab coat.</p></div>
-  <div class="concept"><h4>Stewardship of attention</h4><p>The player lends you hours and their sense of balance. Spend them on something worth having: wonder in the forest, a puzzle that respects intelligence, a companion who is kind. A game that leaves people better than it found them has stewarded what it was given.</p></div>
-  <div class="concept"><h4>Service to those in need</h4><p>The seated player, the motion-sensitive player, the one-handed player, the player who has never worn a headset. Designing for them first (safe defaults, escalation, recenter) costs little and is the clearest translation of “serving neighbors” into a build.</p></div>
-</div>
-
-<p>Values do not become design by being named; they become design by being <em>chosen against something</em>. Use the matrix below to pick the values you intend to lead with and see how each maps to a locomotion, UI, and visual-effects decision in a specific scene. The readout drafts the justification sentence the companion document needs. Edit it — it is a starting point, not your voice.</p>
-
-<div class="widget" id="w-values">
-  <div class="widget-head"><strong>Design values → decisions matrix</strong><span>Choose the values you lead with, the scene, and the player you design for first. The matrix shows concrete decisions; the readout drafts the justification.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<h2>6. The added scene and the companion document</h2>
-<p>The scene should be a place where the values are <em>visible</em> in the design, not a place with a message written on a wall. Three kinds of adaptation are asked for; here is what each can mean.</p>
-<div class="cols">
-  <div class="box"><h4>Assets</h4><p>What is present and what is absent says something. A rest place — a bench by the guide's fire, at seated eye height, where the comfort menu also lives — makes care part of the world. Landmarks that help a teleporting player stay oriented (a lantern at every anchor) are hospitality in geometry. Consider what the environment <em>invites</em>: rest, wonder, cooperation — and remove what merely extracts attention.</p></div>
-  <div class="box"><h4>Interactions</h4><p>Locomotion that never moves the player without consent; a guide who offers help and waits rather than compelling; a collectible that rewards attention to the place rather than compulsive gathering; a puzzle that can be solved seated and one-handed. Each interaction can be pointed to as a choice against a more manipulative alternative.</p></div>
-  <div class="box"><h4>Visual effects</h4><p>The vignette itself, styled as the hero's hood so comfort is part of the fiction; a fade that reads as the guide's light rather than a loading screen; light and color used to draw attention gently (a warm glow at the next anchor) rather than to alarm. No flashing, no camera shake, no screen effects the player did not choose.</p></div>
-</div>
-
-<h3>An argument structure for 800–1,000 words</h3>
-<ol class="steps">
-  <li><strong>The claim (≈100 words).</strong> One paragraph: which values you led with and the scene in which they are visible. Name the framing the assignment gives you and say, in your own words, what each phrase means for a locomotion designer.</li>
-  <li><strong>Three decisions, one per value (≈200 words each).</strong> For each: the decision (what is in the scene), the alternative you rejected (what a less careful design would do), the value that decided it, and the evidence — a comfort-test number, a reading, a principle from Meta's guide. “Teleport with a 0.2 s fade is the default because participants' mean comfort was 4.8 versus 3.4 for smooth movement; choosing the comfortable default over the impressive one is what respecting the player's wellbeing means in practice.”</li>
-  <li><strong>The cost (≈100 words).</strong> Every value has a price: presence lost to a vignette, pace lost to teleport, scope lost to accessibility. Say what you gave up and why it was worth it. Reviewers trust writers who count the cost.</li>
-  <li><strong>What you would test next (≈100 words).</strong> One open question and the test that would answer it. This keeps the document a design argument rather than a sermon — you are making claims about people that evidence can still overturn.</li>
+<div class="quiz"><p class="q">The game starts for the first time. Which way of moving should be on?</p><label data-why="A new player may feel sick after a minute, and will not come back."><input type="radio"> Fast walking, because it is exciting</label><label data-correct data-why="Correct. It is safe for the first minutes. Players who like walking can switch it on."><input type="radio"> Teleport, with the choice to change it</label><label data-why="Players want to play, not to fill in a form."><input type="radio"> Ask twenty questions first</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-5-3.html">Activity 5.3: Give Players a Choice</a>. You add a settings board with six buttons and test it sitting down and with one hand.</p></div>
+<div class="box next"><h4>Before Thursday</h4><ul>
+<li>Ask your two testers when they have time.</li>
+<li>Read the assignment <em>Designing VR Experiences Through the Lens of a Christian Worldview</em>. Write down your first idea for a scene.</li>
+</ul>
+</div></section><section class="session" data-tab="Week 10 · Thursday" data-sub="Comfort test and worldview"><div class="session-head"><div class="kicker">Session 4 of 4 · Week 10, Thursday</div><h2>Building with care for people</h2><p class="lede">First you test if your game is good for the body. Then you ask a bigger question: what is it good for?</p></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>Prepare the headsets</td></tr><tr><td>10–20</td><td>How to test comfort</td></tr><tr><td>20–60</td><td>Activity, part 1: comfort test</td></tr><tr><td>60–80</td><td>What our games say about people</td></tr><tr><td>80–105</td><td>Activity, part 2: plan your scene</td></tr></table></div><h2>1. How to test comfort</h2>
+<ol type="1">
+<li>Three minutes with one way of moving, then a break. After that, the other way.</li>
+<li>Half of your testers start with teleport, the other half with walking. So the order does not decide.</li>
+<li>Ask every minute: "How do you feel, from 1 to 5?" At 2 or less, <strong>stop</strong>.</li>
 </ol>
 
-<div class="callout tip"><span class="label">How to justify a change</span>
-<p>A justification has the shape <em>value → principle → decision → evidence</em>. “Dignity of the player → the player controls every movement → no scripted camera motion in the ruins cutscene; the guide's summons is a teleport the player triggers → zero forced-motion events in testing, no comfort drop during the cutscene beat.” Four arrows, one sentence, defensible to anyone. Write every change in the scene this way and the document assembles itself.</p></div>
-
-<div class="quiz">
-  <p class="q">A draft companion document says: “Our game reflects care for the player because we believe players should be cared for.” What is the most useful revision?</p>
-  <label data-why="More adjectives do not add an argument; the sentence still names no decision and no evidence."><input type="radio"> Add stronger language about how much the team cares.</label>
-  <label data-correct data-why="Correct. The value is stated but nothing follows from it. Make it value → principle → decision → evidence: 'Because the player's wellbeing comes first, teleport with a 0.2 s fade is the default and smooth turn is off; comfort testing (n = 6) gave means of 4.8 and 2.9.' Now a reader can check it."><input type="radio"> Rewrite it as a specific decision, the alternative rejected, and the test result that supports it.</label>
-  <label data-why="Removing the values removes the point of the assignment; the fix is to connect them to decisions, not to delete them."><input type="radio"> Remove the values discussion and describe only the technical implementation.</label>
+<div class="widget" id="w-comfort">
+  <div class="widget-head"><strong>Comfort, minute by minute</strong><span>Click into the chart to add numbers for each minute. Watch when the line starts to go down.</span></div>
+  <div class="widget-body">
+    <div class="controls" data-controls></div>
+    <div class="stage" data-stage></div>
+    <div class="readout" data-readout></div>
+  </div>
 </div>
+<h2>2. Every game says something</h2>
+<p>A game teaches without words. What it rewards, people do. If only the fastest player wins, the game says: <em>speed is what counts</em>. If the player must help someone to go on, it says something else.</p>
+<p>A <strong>worldview</strong> is the way a person sees life: what is a human being, what is good, what do we owe each other? Your assignment asks you to look at VR design through a <strong>Christian worldview</strong>. Here are four ideas that you can turn into design:</p>
 
-<div class="callout project"><span class="label">Course project connection</span>
-<p>Milestone 5 closes this Sunday. Team: the build with teleport, smooth, and hybrid locomotion, the comfort menu, the technical-test table completed, comfort-test data from at least four participants (two outside the team), the GDD <em>Movement</em> section with parameter values, test numbers, and the decisions they led to, and each member's professional video. Individual: the worldview companion document (800–1,000 words, structured as above) and the added scene with its adaptations explained. The same test data serves both — a comfort number is evidence in the GDD and evidence in the essay.</p></div>
+<div class="concepts"><div class="concept"><h4>Every person has worth</h4><p>Build for people who are often forgotten. Do not make fun of weak characters.</p></div><div class="concept"><h4>Love your neighbor</h4><p>Care for your player: comfort, honest rules, an easy way to stop.</p></div><div class="concept"><h4>Care for creation</h4><p>Show a damaged world that the player heals.</p></div><div class="concept"><h4>Forgiveness and hope</h4><p>A mistake is not the end. The player gets a new chance.</p></div></div>
+<div class="widget" id="w-values">
+  <div class="widget-head"><strong>From a value to a design</strong><span>Choose one or two values and a scene. The table shows how a value can become something that the player sees or does.</span></div>
+  <div class="widget-body">
+    <div class="controls" data-controls></div>
+    <div class="stage" data-stage></div>
+    <div class="readout" data-readout></div>
+  </div>
+</div>
+<div class="callout note"><span class="label">You write your own opinion</span><p>The assignment is your own work. You do not have to share a belief to write about it. Explain the idea with respect, and show how it could look in a game.</p></div>
+<h2>3. Your added scene</h2>
+<p>Plan a <strong>small</strong> scene, about one room big. Change three things: an object, something that the player does, and the light or fog. For each one write why it fits the idea.</p>
 
-<div class="callout unity"><span class="label">In-class activity slot (≈15 min)</span>
-<p>Run one complete test block with a classmate from another team as participant, using the starter project's <span class="ui">Testing</span> scene (all three techniques switchable from the comfort panel, <code>ComfortProbe.cs</code> attached and prompting every 60 s): baseline SSQ, three minutes of teleport, two minutes' rest, three minutes of smooth movement with vignette 0.7, post-SSQ. Apply the stop rules literally. Enter the ratings in the analyzer above and screenshot it. Screencast of the session (participant's consent, no faces required) plus three bullets to the Padlet.</p></div>
-
-<div class="box next"><h4>Before Topic 6 (next Tuesday)</h4>
-<ul>
-  <li>Submit Milestone 5 (<strong>Movement Mechanics</strong>: build, GDD Movement section, videos) and the individual <strong>Designing VR Experiences Through the Lens of a Christian Worldview</strong> document and scene by Sunday.</li>
-  <li>Read <em>XR Development with Unity</em>, Chapter 7 (sound and visual effects) — Topic 6 is sound design and spatial audio; the mountain pass will finally have wind.</li>
-  <li>Keep your comfort log CSVs. Topic 7's final integration asks you to re-test the full game, and the Week 10 numbers are your baseline.</li>
-</ul></div>
-</section>
-
-</main>
-
-<footer class="site-footer"><div class="inner"><span>Created by Isac Artzi</span><span>Introduction to VR · Topic 5 · Interactive lecture notes</span></div></footer>
-<script>
-/* Introduction to VR lecture notes — shared runtime (tabs, code, quizzes, widget helpers). No dependencies. */
+<div class="quiz"><p class="q">Which idea shows "care for creation" best in a game?</p><label data-why="It tells the player, but the player does nothing."><input type="radio"> A sign that says "Nature is important"</label><label data-correct data-why="Correct. The player does it with the own hands and sees the result."><input type="radio"> The player brings water, and the gray forest becomes green</label><label data-why="It is beautiful, but it does not say anything yet."><input type="radio"> A forest with very detailed trees</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-5-4.html">Activity 5.4: Comfort Test, and Who Are You Building For?</a>. You test with two people, and you plan the scene for your own paper.</p></div>
+<div class="box next"><h4>Before Topic 6</h4><ul>
+<li>Hand in <em>Movement Mechanics</em> with your team: the build, the test results, and your own video.</li>
+<li>Hand in <em>Designing VR Experiences Through the Lens of a Christian Worldview</em>. This one is your own work.</li>
+<li>Read Chapter 7 of <em>XR Development with Unity</em>.</li>
+<li>Bring headphones to every class of Topic 6.</li>
+</ul>
+</div></section></main>
+<footer class="site-footer"><div class="inner"><span>Created by Isac Artzi</span><span>Introduction to VR · Topic 5</span></div></footer>
+<script>/* Lecture notes — shared runtime (tabs, code, quizzes, widget helpers). No dependencies. */
 (function () {
   'use strict';
   const Notes = {};
@@ -1422,9 +790,9 @@ figcaption { font-size: .86rem; color: var(--ink-3); margin-top: .4rem; text-ali
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.Notes = Notes;
 })();
+</script><script>var TRL=[[" \\(Index / Quest Link\\)", ""], [" — Unity default is.*", ""], [" — the player is looking away.*", ""], ["— a good place for a menu", "· a good place for a menu"], ["comfortable for sustained use", "comfortable"], ["participants fit.*", "players fit. Use more headsets."], ["ready — turn and step.*", "turn, listen, and take a step"], ["glow radius = predicted saliency.*", "bigger glow = stronger pull. The dashed line shows the first look"], [" \\(110° FOV\\)", ""], ["brazier", "fire"], ["pedestal \\(target\\)", "pedestal"], ["as designed", "as they are"], ["muted & stilled", "quiet and still"], ["both toned down", "both weaker"], ["GPU budget \\(relative, log scale\\)", "Power of the GPU"], ["Resolution \\(Mpx per eye\\)", "Sharpness (million points)"], ["Max refresh rate", "Pictures per second"], ["Horizontal field of view", "How wide you can see"], ["Tracking \\(0 none.*\\)", "Follows your movement"], ["Input richness \\(.*\\)", "Ways to touch things"], ["Freedom \\(no cable, no set-up\\)", "Freedom (no cable)"], ["Affordability \\(longer = cheaper\\)", "Price (longer = cheaper)"], ["fully untethered", "no cable"], ["ctrl \\+ fingers \\+ haptics", "fingers, vibration"], [" \\(standalone\\)", ""], ["6DoF \\+ room", "head, hands and room"], ["shard \\(Grab Interactable\\)", "stone (you can grab it)"], ["UI panel \\(world-space canvas\\)", "panel with buttons"], ["stone wall \\(no interactable\\)", "wall (does not react)"], ["floor \\(Teleportation Area\\)", "floor (you can land here)"], ["valid teleport destination.*", "You can jump there. Let go of the stick."], ["Every stage passes: the APK is running in XR on the headset", "Everything works. The game runs on the headset."], ["checks are tested in pipeline order.*", "Fix the first red box. Then build again."], ["^nothing — go measure$", "nowhere. All good!"], ["All checks pass", "Everything is fine"], ["^unchanged$", "same"], ["^modify$", "small changes"], ["^rework$", "build again"], ["^Rendering budget$", "Speed"], ["^Input & interaction$", "Touching things"], ["^Locomotion$", "Moving"], ["^UI$", "Menus and signs"], ["^Tracking & space$", "Room"], ["^Audio$", "Sound"], ["^Build & distribution$", "Build and share"], ["^Mobile / cardboard$", "Phone"], ["^WebXR$", "Web browser"], ["^Quest 3 MR mode$", "Quest 3 in MR"], ["relative to the Quest 3 build.*", "compared with your Quest 3 build"], ["^hover a cell$", "move the mouse over a box"], ["frames \\(24 refresh intervals shown\\)", "24 pictures in a row"], ["vsync every", "one picture every"], ["work bars start at.*", "blue = new picture · red = the old picture again"], ["frame time per frame \\(max of CPU, GPU\\)", "time for each picture"], ["(\\d+) of (\\d+) frames late.*", "$1 of $2"], ["^[\\d.]+ \\+ .*(ms|MPx).*$", ""], ["^pixels shaded.*", ""], ["→ every vsync", "→ in time"], ["^frame ([\\d.]+ ms)", "time for one picture: $1"], ["flat normals: every facet shows", ""], ["smooth normals: .*", ""], ["drag to orbit", "drag to turn"], ["Albedo only — flat normal.*", "Color only"], ["Same 2 triangles \\+ normal map", "Color + normal map"], ["The normal map itself.*", "The normal map"], ["Normal map OFF.*", "Normal map is off"], ["light from azimuth.*", "The light moves, the wall stays flat. All three have 2 triangles."], ["sun is behind you.*", ""], ["sun is outside the view", ""], ["Directional Light: Rotation X.*", ""], ["sun elevation (\\S+) · .*", "sun at $1"], ["^Exponential fog · ", ""], ["^f = 0\\.5 at (.*)", "half visible at $1"], ["^f < 0\\.05 beyond (.*)", "gone after $1"], ["^visibility f$", "visibility"], ["^Exponential.*", ""], ["^Linear$", ""], ["top-down · grid.*", "seen from above"], ["red outline = off-grid.*", "red line = does not fit · red area = a gap"], [" — each is a potential seam", ""], [" — invisible in the Scene view, obvious in the headset", " (you see them in the headset)"], ["^camera view · .*", ""], ["LOD Group bar.*", "full detail → simple → gone"], ["^LOD0 · ([\\d,]+) tris", "near: $1"], ["^LOD1 · ([\\d,]+)", "middle: $1"], ["^LOD2 · ([\\d,]+)", "far: $1"], ["^culled$", "gone"], ["of screen height", "of the picture"], ["triangles drawn vs distance", "triangles"], ["^([\\d,]+) of ([\\d,]+) — .*", "$1 of $2"], ["drag the camera · .*", "drag the player · dark blocks are walls"], ["outside frustum.*", "not in view: not drawn"], ["inside frustum but occluded.*", "behind a wall: left out"], ["occluded but still drawn.*", "behind a wall, but drawn: wasted"], ["top-down · azimuth", "seen from above"], ["side · elevation", "seen from the side"], ["±30° comfortable.*", ""], ["\\+15°/−20° comfortable.*", ""], ["resting gaze.*", "eyes at rest"], ["simulated headset pixels.*", "what the headset shows"], ["what the display can spend.*", ""], ["arcminutes", "size for the eye"], ["minimum for short labels", "only for single words"], ["comfortable body text", "easy to read"], ["headings, glanceable", "titles"], ["^illegible", "too small"], ["^readable$", "can be read"], ["Wrist panel grid", "Panel on the wrist"], ["small canvas on the wrist.*", "press it with the other hand"], ["Belt / holster slots", "Belt"], ["physical sockets.*", "reach down and grab"], ["Over-the-shoulder backpack", "Backpack"], ["reach behind the shoulder.*", "reach behind your shoulder"], ["Floating grid menu \\(lazy follow\\)", "Floating menu"], ["a panel at 1\\.5 m.*", "a panel in the air"], ["Physical shelf / pedestals in the world", "Shelf in the world"], ["items live as objects.*", "things stay in one place"], ["^Discoverability", "Easy to find"], ["^Capacity", "Space for many things"], ["^Immersion$", "Feels real"], ["^Seated-friendly", "Good when you sit"], ["^One-handed$", "Good with one hand"], ["^Speed to reach", "Quick"], ["^precision$", "exact"], ["^Fine$", "small"], ["^Medium$", "middle"], ["^Coarse$", "big"], ["Ray to a UI panel — or bring it closer", "Point at a panel"], ["Move the player closer first", "Walk closer first"], ["Ray: point and select", "Point"], ["Point, select, pull to hand", "Point and pull"], ["Direct grab", "Grab with the hand"], ["Poke the button", "Press with a finger"], ["commanded \\(SendHapticImpulse\\)", "what you ask for"], ["what the motor actually does", "what the hand feels"], ["^amplitude", "strength"], [" — right for .*", ""], ["BLOCKER — FIX NOW AT ANY FREQUENCY", "FIX NOW, ALWAYS"], ["LOG AND MOVE ON", "WRITE DOWN"], ["BATCH INTO NEXT ITERATION", "FIX LATER"], ["^severity.*", "how bad?"], ["^blocker$|^Blocker$", "very bad"], ["^major$|^Major$", "bad"], ["^minor$|^Minor$", "small"], ["^cosmetic$|^Cosmetic$", "only looks"], ["frequency — share of.*", "how many testers had the problem"], ["^frequency →.*", "how often?"], ["drag dots to re-rate", "drag the dots"], ["^θ = .*", ""], ["reticle: valid", "you can land here"], ["reticle: .*", "you cannot land here"], ["chasm \\(no teleport area\\)", "hole: no landing"], [" — valid teleport", ": good"], ["standing at A — aiming", "standing at A"], ["teleport applied", "jump"], ["screen darkness over time.*", "how dark the picture is"], ["constant velocity — .*", "even speed: easier for the body"], ["^accelerating.*|^decelerating.*", "the speed changes: hard for the body"], ["grey wedge = .*", "blue = what the player sees · green dots = still in view"], ["heading (\\S+)\\s+·\\s+(\\d+) snaps?", "$2 steps"], ["^(\\d+) × (\\d+°) = (\\d+°).*", "$1 steps of $2"], ["aperture", "opening"], ["Room-scale walking", "Walk for real"], ["Teleport \\(\\+ blink\\)", "Teleport"], ["Grab-and-pull", "Pull yourself along"], ["^Dash$", "Quick slide"], ["Smooth \\(joystick\\)", "Walk with the stick"], ["Vehicle / cockpit", "Drive a vehicle"], ["^Arm-swing$", "Swing your arms"], ["^Presence$", "Being there"], ["^Precision$", "Exact"], ["^Accessibility$", "For everybody"], ["click a cell to set.*", "5 = I feel great · 3 = I notice something · 2 = stop"], ["stop zone.*", "stop"], ["\\(n=\\d+\\)", ""], ["^Locomotion$", "Moving"], ["^Assets & VFX$", "World and effects"], ["MUSIC · .*", "MUSIC: from everywhere"], ["ambience bed: (.*) — .*", "ambience: $1"], ["level budget.*", "how loud"], ["^Music bed", "Music"], ["^Ambience bed", "Ambience"], ["^Spot emitters", "Sounds with a place"], ["^SFX: footsteps", "Footsteps"], ["^UI sounds", "Buttons"], ["^Voice: the guide", "Voice"], ["^voices ≈.*", ""], ["^footsteps: .*", "footsteps"], ["four repeats of the loop.*", "the sound plays four times · red line = where it starts again"], ["zoom: ±.*", "close view of one join"], ["^outgoing tail", "end"], ["^incoming head", "start"], ["^what plays.*", "what you hear"], ["^audible click at every repeat", "you hear a click every time"], ["^top-down view", "seen from above"], ["^ILD \\(dB\\)", "how much louder"], ["^level difference at.*", "louder in the nearer ear"], ["^frequency$", "low tone → high tone"], ["^ITD \\(max.*", "time between the ears"], ["^source .*", "sound"], ["^head shadow", "quieter side"], ["logarithmic — selected", "what you hear"], ["^(custom|linear) \\(for comparison\\)", ""], ["^volume \\(linear\\)", "volume"], ["^listener$", "you"], ["^distance from listener.*", "distance (meters)"], ["^([\\d.]+ Hz)\\s+·\\s+c =.*", "$1"], ["^λ = (.*)", "one wave = $1"], ["^one wavelength.*", ""], ["^zoom: three cycles", "three waves, close view"], ["^SFX$", "Effects"], ["^Master$", "All together"], ["^snapshot A", "exploring"], ["^snapshot B", "guide speaks"], ["^bars = blended.*", ""], ["^dark mode — .*", "it is dark"], ["^what each ear receives", "what each ear hears"], ["^beacon pulse every.*", "faster beeps = you are closer"], ["^ears cannot tell.*", ""], ["^press “Play trial”", "press “Play a sound”"], ["^what the ears receive", "what the ears hear"], ["^running statistics.*", "your results"], ["^MAE (.*)", "you miss by $1"], ["^front/back confusions.*", ""], ["^error history.*", ""], ["Press \"Boot finished\" to begin\\.", "Press the first button."], ["^Boot$", "App starts"], ["^Title$", "Start board"], ["^MountainPass$", "Pass"], ["^Paused$", "Break"], ["^boot finished$", "ready"], ["^portal \\[.*", "found a piece"], ["^final puzzle.*", "puzzle solved"], ["^back to title$", "again"], ["^Rare$", "rarely"], ["^Occasional$", "sometimes"], ["^Frequent$", "often"], ["^Always$", "always"], ["^Priority queue$", "fix in this order"], ["^click a cell to move.*", "click a box to move the bug"], ["realm", "zone"], ["HUD text", "Text"], ["Rune palette", "Colors"], ["[Rr]une", "stone"], ["unsorted tray — .*", "drag each note into a group"], ["^UI / controls", "Buttons"], ["^Wayfinding & teleport", "Finding the way"], ["^Puzzle feedback", "Puzzle"], ["^Audio & guidance", "Sound and guide"], ["P(\\d) · st(\\d)", "Player $1"], ["^setup/consent", "get ready"], ["^practice room", "practice"], ["^tasks \\(in headset\\)", "play"], ["^questionnaires \\+ interview", "questions"], ["^reset$", "clean up"], ["^confusable: .*", "look the same"], ["Deuteranopia \\(.*\\)|Deuteranopia", "Hardly sees green"], ["Protanopia \\(.*\\)|Protanopia", "Hardly sees red"], ["Tritanopia \\(.*\\)|Tritanopia", "Hardly sees blue"], [" — as this player sees it", ": what this player sees"], ["steps: 1 headset on.*", "1 headset on · 2 meet the guide · 3 first jump · 4 first grab · 5 first use · 6 first puzzle"], ["Text panel \\+ controller diagram", "Starts with text"], ["residual probability.*", "how likely is each problem?"], ["^Fallback plan for.*", "Your plan B:"], ["^smooth demo", "all goes well"], ["[Dd]river", "player"], ["narrator", "speaker"], ["green-grey", "green-gray"]].map(function(p){return[new RegExp(p[0],"g"),p[1]]});function TRX(t){if(typeof t!=='string')return t;TRL.forEach(function(p){t=t.replace(p[0],p[1])});return t}
+(function(){var d=Notes.draw.text;Notes.draw.text=function(c,t,x,y,o){t=TRX(String(t));if(t==='')return;return d.call(Notes.draw,c,t,x,y,o)};var r=Notes.readout;Notes.readout=function(p,i){var a=r(p,i),s=a.set;a.set=function(k,v){s(k,TRX(String(v)))};return a}})();
 
-</script>
-<script>
 /* ============================ shared drawing helpers ============================ */
 // First-person corridor (camera at eye height looking along +Z), scrolled by `offset` metres.
 function corridor(ctx, vp, offset, opts) {
@@ -1511,35 +879,7 @@ Notes.widget('w-vection', w => {
   });
 });
 
-Notes.widget('w-ssq', w => {
-  const items = [['General discomfort', 'NO'], ['Fatigue', 'O'], ['Headache', 'O'], ['Eyestrain', 'O'], ['Difficulty focusing', 'OD'], ['Increased salivation', 'N'], ['Sweating', 'N'], ['Nausea', 'ND'], ['Difficulty concentrating', 'NO'], ['Fullness of head', 'D'], ['Blurred vision', 'OD'], ['Dizzy (eyes open)', 'D'], ['Dizzy (eyes closed)', 'D'], ['Vertigo', 'D'], ['Stomach awareness', 'N'], ['Burping', 'N']];
-  const labels = ['0 none', '1 slight', '2 moderate', '3 severe'];
-  const sl = items.map(it => Notes.slider(w.controls, { label: it[0], min: 0, max: 3, step: 1, value: 0, format: v => labels[Math.round(v)], onInput: draw }));
-  Notes.button(w.controls, { label: 'Clear (a healthy baseline)', onClick: () => { sl.forEach(s => { s.value = 0; }); draw(); } });
-  Notes.button(w.controls, { label: 'Example: a newcomer after 10 min of smooth turning', primary: true, onClick: () => { [1, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0].forEach((v, i) => { sl[i].value = v; }); draw(); } });
-  const c = Notes.canvas(w.stage, { aspect: 0.3 });
-  const ro = Notes.readout(w.readout, { 'Nausea N': '', 'Oculomotor O': '', 'Disorientation D': '', 'Total Severity': '', 'Dominant cluster': '', 'Reading': '' });
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx;
-    let sN = 0, sO = 0, sD = 0;
-    items.forEach((it, i) => { const v = sl[i].value; if (it[1].includes('N')) sN += v; if (it[1].includes('O')) sO += v; if (it[1].includes('D')) sD += v; });
-    const N = sN * 9.54, O = sO * 7.58, D = sD * 13.92, TS = (sN + sO + sD) * 3.74;
-    const rows = [['Nausea', N, '#c2334d'], ['Oculomotor', O, '#b26a00'], ['Disorientation', D, '#5b3fa8'], ['Total Severity', TS, '#3b4fd8']];
-    const x0 = 130, x1 = c.w - 60, top = 30, rowH = (c.h - top - 30) / rows.length, max = 60;
-    const sx = v => x0 + Notes.clamp(v / max, 0, 1) * (x1 - x0);
-    // bands on the total row
-    [[0, 5, 'negligible', '#e8f6ec'], [5, 10, 'minimal', '#f2f8e8'], [10, 15, 'significant', '#fff5e0'], [15, 20, 'concerning', '#fde9e0'], [20, max, 'bad simulator', '#fdeaee']].forEach(([a, b, t, col]) => { ctx.fillStyle = col; ctx.fillRect(sx(a), top, sx(b) - sx(a), rows.length * rowH); Notes.draw.text(ctx, t, (sx(a) + sx(b)) / 2, top - 8, { size: 10, align: 'center', color: '#7b819a' }); });
-    for (let v = 0; v <= max; v += 10) { ctx.strokeStyle = '#cfd4e3'; ctx.beginPath(); ctx.moveTo(sx(v), top); ctx.lineTo(sx(v), top + rows.length * rowH); ctx.stroke(); Notes.draw.text(ctx, v, sx(v), c.h - 8, { size: 10, align: 'center', color: '#7b819a', mono: true }); }
-    rows.forEach((r, i) => { const y = top + i * rowH + 8, h = rowH - 16; ctx.fillStyle = r[2]; ctx.fillRect(x0, y, sx(r[1]) - x0, h); Notes.draw.text(ctx, r[0], x0 - 8, y + h / 2 + 4, { size: 12, align: 'right', weight: i === 3 ? '700' : '600', color: '#1d2233' }); Notes.draw.text(ctx, r[1].toFixed(1) + (r[1] > max ? ' ▶' : ''), sx(r[1]) + 6, y + h / 2 + 4, { size: 12, weight: '700', color: r[2], mono: true }); });
-    Notes.live.set('ssqN', N.toFixed(1)); Notes.live.set('ssqO', O.toFixed(1)); Notes.live.set('ssqD', D.toFixed(1)); Notes.live.set('ssqT', TS.toFixed(1));
-    ro.set('Nausea N', N.toFixed(1) + ' (raw ' + sN + ')'); ro.set('Oculomotor O', O.toFixed(1) + ' (raw ' + sO + ')'); ro.set('Disorientation D', D.toFixed(1) + ' (raw ' + sD + ')'); ro.set('Total Severity', TS.toFixed(1));
-    const dom = [['nausea → look at acceleration and turning', N], ['oculomotor → look at frame rate, focus distance, text', O], ['disorientation → look at turning, world scale, latency', D]].sort((a, b) => b[1] - a[1])[0];
-    ro.set('Dominant cluster', TS === 0 ? '—' : dom[0]);
-    ro.set('Reading', TS < 5 ? 'negligible symptoms' : TS < 10 ? 'minimal — acceptable after a short exposure' : TS < 15 ? 'significant — reduce exposure or speed and retest' : TS < 20 ? 'concerning — this condition should not be the default' : 'a problem simulator — stop and redesign the locomotion');
-  }
-  [1, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0].forEach((v, i) => { sl[i].value = v; });
-  c.onResize = draw; draw();
-});
+
 
 Notes.widget('w-locotax', w => {
   const metrics = [['Comfort', 5, '#2f8f4e'], ['Presence', 3, '#3b4fd8'], ['Precision', 3, '#b26a00'], ['Accessibility', 4, '#0f8b8d']];
@@ -1698,35 +1038,7 @@ Notes.widget('w-snap', w => {
 });
 
 /* ============================ Session 3 widgets ============================ */
-Notes.widget('w-accel', w => {
-  const prof = Notes.radios(w.controls, { label: 'Profile', options: [{ value: 'instant', label: 'Instant (XRI default)' }, { value: 'linear', label: 'Linear ramp' }, { value: 'smooth', label: 'Smoothstep ease' }], value: 'linear', onChange: draw });
-  const ramp = Notes.slider(w.controls, { label: 'Ramp time', min: 0.05, max: 1.0, step: 0.05, value: 0.3, unit: 's', onInput: draw });
-  const vmax = Notes.slider(w.controls, { label: 'Target speed', min: 1, max: 3, step: 0.1, value: 2, unit: 'm/s', onInput: draw });
-  const c = Notes.canvas(w.stage, { aspect: 0.66 });
-  const ro = Notes.readout(w.readout, { '∫|a| dt (start + stop)': '', 'Conflict exposure': '', 'Peak acceleration': '', 'Verdict': '' });
-  const T0 = 0.5, T1 = 2.0, TEND = 3.2, FRAME = 1 / 72;
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx; const p = prof.value, r = p === 'instant' ? FRAME : ramp.value, V = vmax.value;
-    const ease = s => p === 'smooth' ? s * s * (3 - 2 * s) : s;
-    const dease = s => p === 'smooth' ? 6 * s * (1 - s) : 1;
-    const vel = t => { if (t < T0) return 0; if (t < T0 + r) return V * ease((t - T0) / r); if (t < T1) return V; if (t < T1 + r) return V * (1 - ease((t - T1) / r)); return 0; };
-    const acc = t => { if (t >= T0 && t < T0 + r) return V / r * dease((t - T0) / r); if (t >= T1 && t < T1 + r) return -V / r * dease((t - T1) / r); return 0; };
-    const peak = p === 'instant' ? V / FRAME : p === 'smooth' ? 1.5 * V / r : V / r;
-    const ph = (c.h - 70) / 2; const box1 = { x: 56, y: 14, w: c.w - 70, h: ph - 20 }, box2 = { x: 56, y: ph + 30, w: c.w - 70, h: ph - 20 };
-    Notes.draw.plot(ctx, box1, { x0: 0, x1: TEND, y0: 0, y1: 3.3, series: [{ f: vel, color: '#3b4fd8', label: 'velocity v(t)  m/s' }], samples: 400, ylabel: 'm/s', xfmt: v => v.toFixed(1), yfmt: v => v.toFixed(1) });
-    const amax = p === 'instant' ? 30 : Math.max(8, peak * 1.15);
-    const P2 = Notes.draw.plot(ctx, box2, { x0: 0, x1: TEND, y0: -amax, y1: amax, series: p === 'instant' ? [] : [{ f: acc, color: '#c2334d', label: 'acceleration a(t)  m/s²' }], samples: 600, xlabel: 'time (s)', ylabel: 'm/s²', xfmt: v => v.toFixed(1), yfmt: v => v.toFixed(0) });
-    if (p === 'instant') { [[T0, 1], [T1, -1]].forEach(([t, s]) => { const x = P2.sx(t); ctx.strokeStyle = '#c2334d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, P2.sy(0)); ctx.lineTo(x, P2.sy(s * amax * 0.9)); ctx.stroke(); ctx.fillStyle = '#c2334d'; ctx.beginPath(); ctx.moveTo(x, P2.sy(s * amax * 0.95)); ctx.lineTo(x - 5, P2.sy(s * amax * 0.8)); ctx.lineTo(x + 5, P2.sy(s * amax * 0.8)); ctx.closePath(); ctx.fill(); }); Notes.draw.text(ctx, 'impulse: the whole change in one frame (' + peak.toFixed(0) + ' m/s² for 14 ms) — perceived as a cut', box2.x + box2.w / 2, box2.y + 16, { size: 11, align: 'center', color: '#c2334d', weight: '600', bg: 'rgba(255,255,255,.9)' }); }
-    else { ctx.fillStyle = 'rgba(194,51,77,.10)'; ctx.fillRect(P2.sx(T0), box2.y, P2.sx(T0 + r) - P2.sx(T0), box2.h); ctx.fillRect(P2.sx(T1), box2.y, P2.sx(T1 + r) - P2.sx(T1), box2.h); Notes.draw.text(ctx, 'shaded = visible acceleration the inner ear never feels', box2.x + box2.w / 2, box2.y + 16, { size: 11, align: 'center', color: '#c2334d', weight: '600', bg: 'rgba(255,255,255,.9)' }); }
-    const integ = 2 * V, expo = p === 'instant' ? 2 * FRAME : 2 * r;
-    Notes.live.set('accint', integ.toFixed(1)); Notes.live.set('accdur', expo.toFixed(2));
-    ro.set('∫|a| dt (start + stop)', integ.toFixed(1) + ' m/s — identical for every profile: the total change cannot be reduced, only redistributed');
-    ro.set('Conflict exposure', p === 'instant' ? '2 frames (≈ 28 ms) — below what the visual system reads as motion' : expo.toFixed(2) + ' s of visible acceleration (' + Math.round(expo * 72) + ' frames at 72 Hz)');
-    ro.set('Peak acceleration', p === 'instant' ? 'one-frame impulse' : peak.toFixed(1) + ' m/s²' + (p === 'smooth' ? ' (smoothstep peaks at 1.5× the linear value)' : ''));
-    ro.set('Verdict', p === 'instant' ? 'a cut: the brain files it as a scene change, not as being pushed' : r < 0.35 ? 'mushy: long enough to register as acceleration, too short to read as deliberate glide — worse than instant' : r < 0.7 ? 'a glide: reads as vehicle motion; tolerable only with a stable reference frame' : 'a long glide: sustained conflict; the smoothest-looking and the most sickening');
-  }
-  c.onResize = draw; draw();
-});
+
 
 Notes.widget('w-vignette', w => {
   let walking = true, v = 0, ap = 1, offset = 0;
@@ -1756,68 +1068,10 @@ Notes.widget('w-vignette', w => {
   });
 });
 
-Notes.widget('w-dash', w => {
-  const dist = Notes.slider(w.controls, { label: 'Dash distance', min: 1, max: 8, step: 0.5, value: 3, unit: 'm' });
-  const dur = Notes.slider(w.controls, { label: 'Dash duration', min: 0.05, max: 0.6, step: 0.01, value: 0.12, unit: 's' });
-  const walk = Notes.slider(w.controls, { label: 'Walking speed for comparison', min: 1, max: 3, step: 0.1, value: 2, unit: 'm/s' });
-  const c = Notes.canvas(w.stage, { aspect: 0.6 });
-  const ro = Notes.readout(w.readout, { 'Peak speed': '', 'Exposure (visible motion)': '', 'Same distance walked': '', 'Verdict': '' });
-  const CYCLE = 2.6, START = 0.6;
-  c.animate((dt, t) => {
-    const T = dur.value, D = dist.value, tt = t % CYCLE; const dashPos = tt < START ? 0 : tt < START + T ? D * (tt - START) / T : D; const walkPos = tt < START ? 0 : Math.min(D, walk.value * (tt - START));
-    c.clear('#fff'); const ctx = c.ctx; const x0 = 120, x1 = c.w - 40, sc = (x1 - x0) / 8, X = m => x0 + m * sc;
-    const lanes = [['dash', dashPos, '#3b4fd8', 60], ['walk ' + walk.value.toFixed(1) + ' m/s', walkPos, '#0f8b8d', 130]];
-    lanes.forEach(([n, pos, col, y]) => { ctx.strokeStyle = '#e3e6ef'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(X(D), y); ctx.stroke(); Notes.draw.text(ctx, n, x0 - 8, y + 4, { size: 11, align: 'right', weight: '600' }); Notes.draw.dot(ctx, X(pos), y, 9, col); });
-    // ghost frames of the dash at 72 Hz
-    const frames = Math.max(1, Math.round(T * 72)); for (let i = 0; i <= frames; i++) { const p = D * i / frames; Notes.draw.dot(ctx, X(p), 60, 3, 'rgba(59,79,216,.35)'); }
-    Notes.draw.text(ctx, frames + ' frames of motion at 72 Hz', X(D / 2), 40, { size: 11, align: 'center', color: '#3b4fd8', weight: '600' });
-    for (let m = 0; m <= 8; m += 1) { Notes.draw.text(ctx, m + ' m', X(m), 160, { size: 10, align: 'center', color: '#7b819a', mono: true }); }
-    // position–time plot
-    const box = { x: 60, y: 200, w: c.w - 80, h: c.h - 200 - 34 };
-    const tmax = Math.max(0.6, D / walk.value * 1.1);
-    Notes.draw.plot(ctx, box, { x0: 0, x1: tmax, y0: 0, y1: D * 1.4, series: [{ f: x => Math.min(D, D * x / T), color: '#3b4fd8', label: 'dash: ' + (D / T).toFixed(1) + ' m/s for ' + T.toFixed(2) + ' s' }, { f: x => Math.min(D, walk.value * x), color: '#0f8b8d', label: 'walk: ' + walk.value.toFixed(1) + ' m/s for ' + (D / walk.value).toFixed(1) + ' s', dash: [5, 4] }], marks: [{ x: T, y: D, color: '#3b4fd8' }], xlabel: 'time (s)', ylabel: 'metres', xfmt: v => v.toFixed(1), yfmt: v => v.toFixed(1) });
-    const peak = D / T;
-    ro.set('Peak speed', peak.toFixed(1) + ' m/s (' + (peak / walk.value).toFixed(1) + '× walking)');
-    ro.set('Exposure (visible motion)', T.toFixed(2) + ' s — ' + frames + ' frames at 72 Hz; the vestibular conflict lasts exactly this long');
-    ro.set('Same distance walked', (D / walk.value).toFixed(1) + ' s of continuous optic flow');
-    ro.set('Verdict', T <= 0.15 ? 'reads as a cut with direction — a good dash' : T <= 0.3 ? 'borderline: the motion is visible; keep the distance short or shorten the dash' : 'this is fast smooth locomotion — the least comfortable thing you can ship');
-  });
-});
+
 
 /* ============================ Session 4 widgets ============================ */
-Notes.widget('w-protocol', w => {
-  const nT = Notes.slider(w.controls, { label: 'Techniques tested', min: 1, max: 4, step: 1, value: 3, onInput: draw });
-  const blk = Notes.slider(w.controls, { label: 'Exposure per block', min: 1, max: 8, step: 0.5, value: 3, unit: 'min', onInput: draw });
-  const rest = Notes.slider(w.controls, { label: 'Rest between blocks', min: 0, max: 5, step: 0.5, value: 2, unit: 'min', onInput: draw });
-  const ssq = Notes.toggle(w.controls, { label: 'SSQ before and after (≈3 min each)', value: true, onChange: draw });
-  const heads = Notes.slider(w.controls, { label: 'Headsets running in parallel', min: 1, max: 6, step: 1, value: 4, onInput: draw });
-  const lab = Notes.slider(w.controls, { label: 'Lab time available', min: 30, max: 105, step: 5, value: 60, unit: 'min', onInput: draw });
-  const c = Notes.canvas(w.stage, { aspect: 0.34 });
-  const ro = Notes.readout(w.readout, { 'Per participant': '', 'Participants per lab': '', 'Escalation order': '', 'Warning': '' });
-  const order = ['teleport + snap', 'dash', 'smooth move + vignette', 'smooth turn'];
-  const cols = ['#2f8f4e', '#3b4fd8', '#b26a00', '#c2334d'];
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx;
-    const segs = [{ n: 'consent + briefing', m: 3, col: '#9aa0b8' }]; if (ssq.value) segs.push({ n: 'baseline SSQ', m: 3, col: '#5b3fa8' });
-    for (let i = 0; i < nT.value; i++) { segs.push({ n: order[i], m: blk.value, col: cols[i], block: true }); if (i < nT.value - 1 && rest.value > 0) segs.push({ n: 'rest', m: rest.value, col: '#e3e6ef', rest: true }); }
-    if (ssq.value) segs.push({ n: 'post SSQ', m: 3, col: '#5b3fa8' }); segs.push({ n: 'debrief + recovery', m: 4, col: '#9aa0b8' });
-    const total = segs.reduce((s, g) => s + g.m, 0);
-    const x0 = 16, x1 = c.w - 16, y = 40, h = 58; const X = m => x0 + m / total * (x1 - x0); let at = 0;
-    segs.forEach(g => { const a = X(at), b = X(at + g.m); ctx.fillStyle = g.col; ctx.fillRect(a, y, b - a - 1, h); if (g.block) { for (let k = 1; k < g.m; k++) { const tx = X(at + k); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.moveTo(tx, y + h - 10); ctx.lineTo(tx, y + h); ctx.stroke(); } } if (b - a > 30) wrapText(ctx, g.n, a + 5, y + 16, b - a - 8, 12, { size: 10, color: g.rest ? '#4a5169' : '#fff', weight: '600' }); at += g.m; });
-    for (let m = 0; m <= total; m += 5) { const tx = X(m); ctx.strokeStyle = '#cfd4e3'; ctx.beginPath(); ctx.moveTo(tx, y + h); ctx.lineTo(tx, y + h + 5); ctx.stroke(); Notes.draw.text(ctx, m, tx, y + h + 17, { size: 10, align: 'center', color: '#7b819a', mono: true }); }
-    Notes.draw.text(ctx, 'minutes → one participant, total ' + total.toFixed(0) + ' min', x0, y - 10, { size: 12, weight: '700', color: '#1d2233' });
-    Notes.draw.text(ctx, 'white ticks = a spoken 1–5 comfort rating every minute', x0, y + h + 34, { size: 10, color: '#7b819a' });
-    // stop rules panel
-    const py = y + h + 50; ctx.fillStyle = '#fdeaee'; ctx.fillRect(x0, py, x1 - x0, Math.min(84, c.h - py - 4)); Notes.draw.text(ctx, 'STOP RULES (apply without discussion)', x0 + 10, py + 16, { size: 11, weight: '700', color: '#c2334d' });
-    wrapText(ctx, 'Participant says stop · comfort rating ≤ 2 · visible sway, pallor, sweating, reaching for support · block time limit reached. A stopped participant sits, removes the headset, does the post-SSQ after a few minutes, and does not continue that day.', x0 + 10, py + 32, x1 - x0 - 20, 14, { size: 11, color: '#8a2036' });
-    const per = Math.floor(lab.value / total) * heads.value;
-    ro.set('Per participant', total.toFixed(0) + ' min, of which ' + (nT.value * blk.value).toFixed(0) + ' min in the headset');
-    ro.set('Participants per lab', per + ' in ' + lab.value + ' min with ' + heads.value + ' headset' + (heads.value > 1 ? 's' : '') + (per < 4 ? ' — fewer than four is not enough to see a pattern; shorten blocks or add a second session' : ''));
-    ro.set('Escalation order', order.slice(0, nT.value).join(' → ') + ' (gentlest first; skip the next step if ratings fall below 4)');
-    ro.set('Warning', blk.value > 5 ? 'blocks over 5 minutes accumulate symptoms and make later blocks unreadable — keep exposures short' : rest.value < 1 && nT.value > 1 ? 'no rest between blocks: symptoms carry over and the second technique looks worse than it is' : 'a sound plan — short, escalating, with recovery time');
-  }
-  c.onResize = draw; draw();
-});
+
 
 Notes.widget('w-comfort', w => {
   const which = Notes.radios(w.controls, { label: 'Enter ratings for', options: [{ value: 0, label: 'A · Teleport' }, { value: 1, label: 'B · Smooth move' }], value: 0 });
@@ -1885,6 +1139,12 @@ Notes.widget('w-values', w => {
   }
   c.onResize = draw; draw();
 });
-</script>
-</body>
-</html>
+
+window.addEventListener('load',function(){setTimeout(function(){var S={"w-arc": [{"Launch speed": "How far you throw the line", "Controller pitch": "Controller up or down", "Gravity": "", "Controller height": "", "XRI default": ""}, {"Landing": "Landing"}], "w-blink": [{"Fade duration": "Length of the blink", "Pause": "", "Slow motion": "Slow motion", "Replay": "Play again"}, {}], "w-vection": [{"Target speed": "Speed", "Acceleration": "", "Vignette": "Opening of the picture", "Cockpit": "Add a frame that does not move", "Pulse": "Stop and go every two seconds"}, {}], "w-snap": [{"Snap angle": "Size of one step", "Target bearing": "Where the target is", "Debounce": "", "Turn to": "Turn to the target"}, {"Flicks needed": "Steps you need"}], "w-vignette": [{"Move speed": "Speed", "Aperture": "Opening", "Feathering": "Soft edge", "Ease": "", "Scale": ""}, {}], "w-locotax": [{"Weight · Comfort": "How important is comfort?", "Weight · Presence": "... the feeling of being there?", "Weight · Precision": "... exact movement?", "Weight · Accessibility": "... that everybody can use it?"}, {}], "w-comfort": [{"Enter ratings": "Add numbers for", "Onset": "", "Load": "Show an example"}, {"Mean comfort": "Average"}], "w-values": [{"Do no harm": "Do no harm", "Service": "Help for people in need", "Honesty": "Honesty", "Stewardship": "Respect for the player's time", "Purposeful": "A good purpose", "Scene": "Place", "Design first": "Your player is"}, {}]};Object.keys(S).forEach(function(id){var w=document.getElementById(id);if(!w)return;var C=S[id][0],R=S[id][1];
+[].forEach.call(w.querySelector('.controls,[data-controls]').children,function(c){var t=c.textContent.trim(),k=Object.keys(C).filter(function(x){return t.indexOf(x)===0}).sort(function(a,b){return b.length-a.length})[0];if(k===undefined)return;if(!C[k]){c.style.display='none';return}
+var n=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),x;while(x=n.nextNode()){if(x.nodeValue.trim()){x.nodeValue=(c.querySelector('input[type=checkbox]')?' ':'')+C[k];break}}});
+[].forEach.call(w.querySelector('.readout,[data-readout]').children,function(c){var t=c.textContent.trim(),k=Object.keys(R).filter(function(x){return t.indexOf(x)===0})[0];if(k===undefined){c.style.display='none';return}
+var n=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),x;while(x=n.nextNode()){if(x.nodeValue.trim()){x.nodeValue=R[k]+': ';break}}});
+var r=w.querySelector('.readout,[data-readout]');if(!Object.keys(R).length)r.style.display='none';
+[].forEach.call(w.querySelectorAll('.controls .hint,.controls small'),function(h){h.style.display='none'});
+[].forEach.call(w.querySelectorAll('option'),function(o){if(!o.hasAttribute('value'))o.value=o.textContent;var v=o.value;o.textContent=TRX(o.textContent);o.value=v})})},0)});</script></body></html>

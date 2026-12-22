@@ -1,11 +1,6 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Topic 3 · 3D Modeling and VR Environments — Introduction to VR Lecture Notes</title>
-<style>
-/* Introduction to VR lecture notes — shared stylesheet (light mode, self-contained) */
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 3 · 3D Modeling and VR Environments — Introduction to VR</title><style>/* Lecture notes — shared stylesheet (light mode, self-contained) */
 :root {
   --bg: #fbfbfd;
   --paper: #ffffff;
@@ -286,899 +281,166 @@ figcaption { font-size: .86rem; color: var(--ink-3); margin-top: .4rem; text-ali
   .session { display: block !important; page-break-before: always; }
   .widget { break-inside: avoid; }
 }
-
-</style>
-</head>
-<body>
-<header class="site-header"><div class="inner">
-  <div class="crumbs"><a href="index.html">Introduction to VR · Virtual Reality &amp; Game Development</a><span>›</span><span>Topic 3</span></div>
-  <div class="title-row"><h1>3D Modeling and VR Environments</h1><span class="topic-tag">Weeks 5–6 · 4 class sessions</span></div>
-  <nav class="tabs" role="tablist" aria-label="Class sessions"></nav>
-</div></header>
-
-<main>
-
-<!-- ===================================================== SESSION 1 -->
-<section class="session" data-tab="Week 5 · Tuesday" data-sub="From sketch to mesh: how 3D content is built">
-<div class="session-head">
-  <div class="kicker">Session 1 of 4 · Week 5, Tuesday</div>
-  <h2>From sketch to mesh: how 3D content is built</h2>
-  <p class="lede">You will not model the forest, the pass, or the ruins yourself — you will assemble them from ready-made assets. But you cannot choose, judge, or fix an asset you do not understand. Today we open one up: what a mesh is, what a texture does, how a material turns both into pixels, and how each of those costs something on a Quest 3.</p>
-</div>
-
-<div class="topic-intro">
-  <div class="box objectives">
-    <h4>Topic 3 learning objectives</h4>
-    <p>By the end of Week 6 you will be able to:</p>
-    <ol>
-      <li>Create conceptual sketches aligned with the game's storyline and atmosphere.</li>
-      <li>Apply high-quality textures to the 3D models.</li>
-      <li>Implement Level of Detail (LOD), occlusion culling, and lightmapping to enhance performance.</li>
-      <li>Integrate 3D models and textures into the game engine.</li>
-      <li>Evaluate key components of a VR adventure quest game including conceptual sketches, design justifications, interactive elements, and improvement plans.</li>
-    </ol>
-    <p><strong>Today's slice:</strong> objectives 1 and 2 — sketching the environments before touching assets, and understanding textures well enough to apply them deliberately rather than by trial and error.</p>
-  </div>
-  <div class="box agenda">
-    <h4>Today's 105 minutes</h4>
-    <table>
-      <tr><td>0–10</td><td>Recap of Topic 2; Milestone 3 overview (three environments, one comparison)</td></tr>
-      <tr><td>10–30</td><td>Conceptual sketches and mood boards: composition, atmosphere, landmarks</td></tr>
-      <tr><td>30–55</td><td>Anatomy of a mesh; polygon budgets on Quest 3 (interactive)</td></tr>
-      <tr><td>55–80</td><td>UVs, textures, and PBR materials; texture memory (interactive)</td></tr>
-      <tr><td>80–100</td><td>In-class activity: inspect and import an asset pack</td></tr>
-      <tr><td>100–105</td><td>Wrap-up, reading for Thursday</td></tr>
-    </table>
-  </div>
-</div>
-
-<div class="callout project"><span class="label">Milestone 3 in one paragraph</span>
-<p>By the end of Week 6 your team delivers <strong>Environment Creation</strong>: the enchanted forest, the mountain pass, and the ancient ruins, built from ready-made assets (Asset Store, Sketchfab, TurboSquid, Free3D, Polycam, CGTrader — you are not required to create art). The grading emphasis is <em>feel and consistency</em> over raw visual quality, plus a <strong>quantitative before/after optimization comparison</strong> for three specific objects, the GDD section “Exploration, Puzzles, and Collectibles,” and a walkthrough video. Everything in these two weeks points at that deliverable. Exam 1 (a 48-hour window) also opens at the end of Week 6.</p></div>
-
-<h2>1. Before the assets: sketching the place</h2>
-<p>An environment built by dropping downloaded props into a scene looks exactly like that. An environment that <em>feels</em> like the forest of Elaria starts on paper. A <dfn title="A quick, rough drawing of a scene, object, or moment that captures composition, scale, and mood before any 3D work begins. Speed matters more than polish.">conceptual sketch</dfn> is a fast, rough drawing — pencil, tablet, or an annotated AI image — whose job is to answer questions before they become expensive: where does the player enter, what do they see first, where is the puzzle, what draws them onward? Objective 1 asks for sketches <em>aligned with the storyline and atmosphere</em>; the alignment is the point, not the draftsmanship.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Conceptual sketch</h4><p>A quick drawing of a scene from the player's eye height showing layout, scale, and key objects. In VR, always sketch from a standing viewpoint: the player will never see the top-down view you are tempted to draw.</p><div class="why"><b>Why it matters:</b> sketches are the cheapest place to discover that the ruins have no obvious way in, or that the collectible cannot be seen from the path.</div></div>
-  <div class="concept"><h4>Mood board</h4><p>A collage of reference images — photos, paintings, film stills, palettes, textures — that fixes the visual language of one environment: colors, light, materials, weather, era. One board per environment, agreed by the team before anyone downloads an asset.</p><div class="why"><b>Why it matters:</b> the mood board is the consistency test. An asset that does not match the board does not go in, however nice it is.</div></div>
-  <div class="concept"><h4>Atmosphere</h4><p>The emotional quality of a place: safe, ancient, hostile, sacred. In a game it is produced mostly by light, color, fog, sound, and scale — not by polygon count. A grey blockout with the right fog and light can feel more like a mountain pass than a photoreal scene with the wrong ones.</p></div>
-  <div class="concept"><h4>Composition</h4><p>The arrangement of shapes, values (light/dark), and lines in the view so the eye goes where you want. Classic tools: framing (trees either side of the path), leading lines (a stream toward the ruins), contrast (a lit doorway in a dark wall), the rule of thirds.</p><div class="why"><b>Why it matters:</b> in VR you do not control the camera, so you compose the <em>space</em> such that most viewpoints along the path are good ones.</div></div>
-  <div class="concept"><h4>Landmark</h4><p>A large, distinctive, visible-from-afar feature — a tower, a giant tree, a broken statue — that anchors orientation. Players in VR get lost easily; a landmark visible from most of an environment is your wayfinding system.</p></div>
-  <div class="concept"><h4>Sightline</h4><p>An unobstructed line of view from a position to a target. Design the forest so the mountain pass is glimpsed through gaps; design the pass so the ruins appear at the crest. Sightlines carry the storyline: the guide points, the player looks, the destination is visible.</p></div>
-</div>
-
-<div class="callout tip"><span class="label">A sketching recipe for one environment (15 minutes)</span>
+</style></head><body>
+<header class="site-header"><div class="inner"><div class="crumbs"><a href="index.html">Introduction to VR</a><span>›</span><span>Topic 3</span></div>
+<div class="title-row"><h1>3D Modeling and VR Environments</h1><span class="topic-tag">Weeks 5–6 · 4 class sessions</span></div><nav class="tabs" role="tablist" aria-label="Class sessions"></nav></div></header>
+<main><section class="session" data-tab="Week 5 · Tuesday" data-sub="Sketches and models"><div class="session-head"><div class="kicker">Session 1 of 4 · Week 5, Tuesday</div><h2>From a pencil to a 3D forest</h2><p class="lede">You do not have to be an artist. You need an idea, a pencil, and good free models. Today you plant your forest.</p></div><div class="topic-intro"><div class="box objectives"><h4>Topic 3 learning objectives</h4><ol><li>Draw sketches that fit the story and the feeling of your game.</li><li>Put good textures on 3D models.</li><li>Make your world faster with LOD, occlusion culling and lightmapping.</li><li>Bring models and textures into Unity.</li><li>Judge the parts of a VR adventure game: sketches, design reasons, interactive objects and plans to improve.</li></ol></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>Show one picture that you like</td></tr><tr><td>10–20</td><td>Why we sketch</td></tr><tr><td>20–35</td><td>What a 3D model is</td></tr><tr><td>35–95</td><td>Activity: Plant the Forest</td></tr><tr><td>95–105</td><td>What to do before Thursday</td></tr></table></div></div><h2>1. Sketch before you build</h2>
+<p>Five minutes with a pencil can save five hours in Unity. A sketch does not have to be beautiful. It must answer three questions:</p>
 <ul>
-  <li><strong>Story beat first.</strong> One sentence: what happens here? (“The hero meets the guide beneath the great oak and receives the first riddle.”)</li>
-  <li><strong>Three thumbnails.</strong> Small (5 cm) drawings from eye height: arrival view, the puzzle space, the exit toward the next environment. Mark the landmark in each.</li>
-  <li><strong>Annotate.</strong> Arrows for the intended path, circles for collectibles, notes for sound and light (“shafts of light here,” “stream audible from entrance”).</li>
-  <li><strong>Justify.</strong> Two lines under each: why this composition supports the beat. This text goes straight into the GDD's design justifications (objective 5).</li>
-</ul></div>
+<li>What does the player see <strong>first</strong>?</li>
+<li>Where does the path go?</li>
+<li>What will people <strong>remember</strong> about this place?</li>
+</ul>
 
-<h2>2. Anatomy of a mesh</h2>
-<p>Every solid thing you will import is a <dfn title="A collection of vertices, edges, and faces (usually triangles) that defines the surface of a 3D object. Meshes are hollow shells: there is no 'inside'.">mesh</dfn>: a hollow shell of flat triangles arranged to approximate a surface. The GPU draws nothing but triangles. A tree, a boulder, and the mysterious guide are each a list of points and a list of which three points make each triangle. Understanding this is what lets you read an asset page (“12,480 tris”), judge whether an asset is too heavy for Quest, and understand why a low-poly asset with a good normal map often looks better than a high-poly one.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Vertex</h4><p>A point in 3D space (an <code>x, y, z</code> position) plus per-point data: a normal, one or more UV coordinates, sometimes a color. Vertices are what the GPU transforms; their count drives vertex-shader cost.</p></div>
-  <div class="concept"><h4>Edge</h4><p>A straight line joining two vertices. Edges are what you see in a wireframe view. Where an edge is <em>split</em> (two vertices at the same place, different normals) you get a hard crease; where it is shared you get a smooth surface.</p></div>
-  <div class="concept"><h4>Triangle / polygon</h4><p>A face bounded by three vertices — the only primitive a GPU actually rasterizes. Modeling tools show quads (four-sided polygons) and n-gons for convenience; the importer converts everything to triangles. One quad = two triangles. Asset pages that say “polys” usually mean quads; “tris” is the number that matters.</p></div>
-  <div class="concept"><h4>Polygon count (triangle count)</h4><p>The total number of triangles in a mesh, or in everything visible in a frame. It is a proxy for vertex-processing cost. The Quest 3 guideline for a comfortable frame is <strong>about 750,000 to 1,000,000 triangles</strong> in view, both eyes included — generous for a forest of well-chosen assets, tiny for a single photogrammetry scan.</p><div class="why"><b>Why it matters:</b> Milestone 3's comparison table reports triangle counts before and after optimization for three objects.</div></div>
-  <div class="concept"><h4>Normal</h4><p>A unit vector perpendicular to a surface, stored per vertex (and, via a normal map, per pixel). Lighting is computed from the angle between the normal and the light direction, so normals — not geometry — decide how a surface <em>looks</em> lit.</p></div>
-  <div class="concept"><h4>Smoothing (vertex normal averaging)</h4><p>If a vertex's normal is the average of the surrounding face normals, shading blends across faces and a 12-sided cylinder looks round. If each face keeps its own normal, you see facets. Modeling tools expose this as <em>smoothing groups</em>, <em>auto smooth</em>, or a smoothing angle in the importer (<span class="ui">Normals ▸ Calculate ▸ Smoothing Angle</span>).</p><div class="why"><b>Why it matters:</b> smoothing hides facets in the <em>shading</em> but never in the <em>silhouette</em>. Try it below.</div></div>
-</div>
-
-<h3>Tessellation, silhouettes, and the budget</h3>
-<p>Increase the segment count below and watch two things: the silhouette gets rounder, and the triangle count grows roughly with the <em>square</em> of the segments. Then switch on smooth shading at a low segment count — the shading looks round while the outline stays polygonal. That gap is the whole trade-off of real-time art. The live budget line shows how many copies of the mesh fit into a Quest 3 frame:</p>
-<div class="eq"><span class="lbl">triangles per frame from one asset</span>triangles in view = tris per mesh × copies in view = <span class="live" data-live="tessTotal">—</span> of about 1,000,000</div>
+<div class="callout project"><span class="label">Write the reason down</span><p>The assignment asks <em>why</em> you made your choices. Write one sentence under each sketch: "We chose ... because ..."</p></div>
+<h2>2. What is a 3D model?</h2>
+<p>A 3D model is a skin made of small triangles. The skin is called a <strong>mesh</strong>. More triangles make a rounder shape, but the headset has to draw all of them.</p>
 
 <div class="widget" id="w-tess">
-  <div class="widget-head"><strong>Mesh tessellation viewer</strong><span>Drag to orbit. Segments set the resolution; the readout translates it into cost and visible error.</span></div>
+  <div class="widget-head"><strong>How many triangles do you need?</strong><span>Add more segments. At what point can you no longer see a difference? That is the point where more triangles only cost speed.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
+<div class="concepts"><div class="concept"><h4>Mesh</h4><p>The shape: many triangles that are joined together.</p></div><div class="concept"><h4>Material</h4><p>How the surface looks: color, shiny or dull.</p></div><div class="concept"><h4>Texture</h4><p>A picture that is wrapped around the mesh, like paper around a present.</p></div><div class="concept"><h4>FBX</h4><p>A common file type for 3D models. Unity can open it.</p></div></div>
+<h2>3. The right size</h2>
+<p>One unit in Unity is one meter. Free models come from many people, so their sizes are often wrong. <strong>Always measure a new model first.</strong> A small tree is 3 to 5 meters high, a door is about 2 meters.</p>
 
-<div class="callout warn"><span class="label">Reading an asset page like a VR developer</span>
-<p>“High quality, 4K textures, 180k tris” describes an asset made for renders or PC games. On Quest 3 a hero object (the statue the player walks around) can afford about 10–30k triangles; a background tree 1–3k; a rock a few hundred; grass and foliage far less. If the asset does not offer a low-poly version or LODs, you will be decimating it yourself — possible in Blender's <span class="ui">Decimate</span> modifier, but time you did not plan for. Prefer packs that say “mobile,” “VR-ready,” or “game-ready with LODs.”</p></div>
+<div class="callout tip"><span class="label">Look for the words &quot;low poly&quot;</span><p>It means <em>few triangles</em>. These models are fast, they look good together, and they fit a fairy-tale world like Elaria.</p></div>
+<h2>4. Is it really free?</h2>
+<p>Every model has a <strong>license</strong>. It tells you what you may do. <strong>CC0</strong> means: use it as you like. <strong>CC BY</strong> means: use it, but name the author. Write a list from the first day. At the end you need it for your credits.</p>
 
-<h2>3. UVs and textures: painting on a surface</h2>
-<p>A mesh alone is a grey shell. Color, wear, bumps, shine, and glow come from images wrapped onto it. The wrapping instructions are the <dfn title="A per-vertex mapping from the 3D surface to a 2D image space (u, v both in 0–1), produced by 'unwrapping' the mesh like a paper model.">UV map</dfn>: every vertex carries a 2D coordinate (<i>u</i>, <i>v</i>) that says which point of the texture image it sits on. Unwrapping is literally cutting the surface along <em>seams</em> and flattening it into <em>islands</em> laid out in the 0–1 square, as the figure shows.</p>
+<div class="quiz"><p class="q">You find a beautiful tree with 900,000 triangles. Your forest needs 40 trees. What do you do?</p><label data-why="40 of them are 36 million triangles. That is far too many."><input type="radio"> Use it, the Quest 3 is strong</label><label data-correct data-why="Correct. The forest looks fine, and the game stays smooth."><input type="radio"> Look for a low poly tree</label><label data-why="Then it is not a forest."><input type="radio"> Use only one tree</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-3-1.html">Activity 3.1: Plant the Forest</a>. You sketch your forest, find free models, and plant them with one click.</p></div>
+<div class="box next"><h4>Before Thursday</h4><ul>
+<li>Read the first half of Chapter 8 of <em>XR Development with Unity</em>.</li>
+<li>Draw sketches for the mountain pass and the ruins.</li>
+<li>Collect two or three models for each place.</li>
+</ul>
+</div></section><section class="session" data-tab="Week 5 · Thursday" data-sub="Surface, light, fog"><div class="session-head"><div class="kicker">Session 2 of 4 · Week 5, Thursday</div><h2>How to make a place feel cold</h2><p class="lede">The same three rocks can feel friendly or dangerous. The difference is light, fog and surface.</p></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>Show your sketches</td></tr><tr><td>10–20</td><td>Textures</td></tr><tr><td>20–40</td><td>Light and fog</td></tr><tr><td>40–100</td><td>Activity: The Mountain Pass</td></tr><tr><td>100–105</td><td>What to do before Tuesday</td></tr></table></div><h2>1. Textures: a picture on a shape</h2>
+<p>A texture gives a flat floor the look of snow or stone. Most texture packs have two pictures:</p>
 
-<figure>
-<svg viewBox="0 0 720 230" role="img" aria-label="A cube being unwrapped into a cross-shaped UV layout inside the 0 to 1 texture square">
-  <defs>
-    <pattern id="chk" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#c9d0ee"/><rect x="6" y="6" width="6" height="6" fill="#c9d0ee"/><rect x="6" width="6" height="6" fill="#eef0fd"/><rect y="6" width="6" height="6" fill="#eef0fd"/></pattern>
-  </defs>
-  <!-- cube -->
-  <g transform="translate(40,40)">
-    <polygon points="40,40 120,40 120,120 40,120" fill="url(#chk)" stroke="#3b4fd8" stroke-width="1.5"/>
-    <polygon points="40,40 80,10 160,10 120,40" fill="#dfe4fb" stroke="#3b4fd8" stroke-width="1.5"/>
-    <polygon points="120,40 160,10 160,90 120,120" fill="#b9c3f0" stroke="#3b4fd8" stroke-width="1.5"/>
-    <text x="80" y="86" font-size="13" font-weight="700" fill="#1d2233" text-anchor="middle" font-family="sans-serif">1</text>
-    <text x="118" y="30" font-size="13" font-weight="700" fill="#1d2233" text-anchor="middle" font-family="sans-serif">5</text>
-    <text x="141" y="70" font-size="13" font-weight="700" fill="#1d2233" text-anchor="middle" font-family="sans-serif">2</text>
-    <line x1="40" y1="40" x2="120" y2="40" stroke="#c2334d" stroke-width="3" stroke-dasharray="5 3"/>
-    <text x="80" y="150" font-size="12" fill="#4a5169" text-anchor="middle" font-family="sans-serif">mesh (3D)</text>
-    <text x="80" y="166" font-size="11" fill="#c2334d" text-anchor="middle" font-family="sans-serif">red dashes = a seam</text>
-  </g>
-  <!-- arrow -->
-  <g transform="translate(240,100)">
-    <line x1="0" y1="0" x2="70" y2="0" stroke="#7b819a" stroke-width="2"/>
-    <polygon points="70,0 60,-6 60,6" fill="#7b819a"/>
-    <text x="35" y="-10" font-size="12" fill="#4a5169" text-anchor="middle" font-family="sans-serif">unwrap</text>
-  </g>
-  <!-- UV square -->
-  <g transform="translate(340,20)">
-    <rect x="0" y="0" width="190" height="190" fill="#fff" stroke="#1d2233" stroke-width="1.5"/>
-    <!-- cross net: faces 4 (top row), 3 1 2 6 (middle), 5 (bottom) -->
-    <g stroke="#3b4fd8" stroke-width="1.2">
-      <rect x="47" y="0" width="47" height="47" fill="#dfe4fb"/>
-      <rect x="0" y="47" width="47" height="47" fill="#dfe4fb"/>
-      <rect x="47" y="47" width="47" height="47" fill="url(#chk)"/>
-      <rect x="94" y="47" width="47" height="47" fill="#b9c3f0"/>
-      <rect x="141" y="47" width="47" height="47" fill="#dfe4fb"/>
-      <rect x="47" y="94" width="47" height="47" fill="#dfe4fb"/>
-    </g>
-    <line x1="47" y1="47" x2="94" y2="47" stroke="#c2334d" stroke-width="3" stroke-dasharray="5 3"/>
-    <g font-size="12" font-weight="700" fill="#1d2233" text-anchor="middle" font-family="sans-serif">
-      <text x="70" y="28">4</text><text x="23" y="75">3</text><text x="70" y="75">1</text><text x="117" y="75">2</text><text x="164" y="75">6</text><text x="70" y="122">5</text>
-    </g>
-    <text x="150" y="170" font-size="11" fill="#7b819a" text-anchor="middle" font-family="sans-serif">unused space = wasted texels</text>
-    <text x="-6" y="196" font-size="11" fill="#4a5169" text-anchor="end" font-family="sans-serif">(0,0)</text>
-    <text x="196" y="196" font-size="11" fill="#4a5169" font-family="sans-serif">u = 1</text>
-    <text x="-6" y="8" font-size="11" fill="#4a5169" text-anchor="end" font-family="sans-serif">v = 1</text>
-  </g>
-  <text x="600" y="60" font-size="12" fill="#4a5169" font-family="sans-serif">texture image</text>
-  <text x="600" y="76" font-size="12" fill="#4a5169" font-family="sans-serif">(0–1 UV space)</text>
-  <text x="600" y="104" font-size="11" fill="#7b819a" font-family="sans-serif">Face 1's checker shows</text>
-  <text x="600" y="118" font-size="11" fill="#7b819a" font-family="sans-serif">texel density: equal</text>
-  <text x="600" y="132" font-size="11" fill="#7b819a" font-family="sans-serif">squares = consistent.</text>
-</svg>
-<figcaption>Unwrapping a cube: the surface is cut along seams and laid flat inside the texture's 0–1 square. Islands that occupy more of the square receive more texels.</figcaption>
-</figure>
-
-<div class="concepts">
-  <div class="concept"><h4>Texture</h4><p>A 2D image sampled by the shader through the UV coordinates. Textures carry color, but also surface data: bumpiness, shininess, metalness, self-illumination, baked shadow. Each is a separate image (a <em>map</em>) or a channel packed inside one.</p></div>
-  <div class="concept"><h4>Texel density</h4><p>Texture pixels (texels) per meter of surface. A 2048-px texture on a 4 m wall gives 512 texels/m; the same texture on a 0.5 m crate gives 4096 texels/m. Mixed densities read as “that object is blurrier than its neighbour,” which breaks the illusion of a single world. Aim for a consistent target (for example about 256–512 texels/m for things the player can approach, less for distant terrain).</p><div class="why"><b>Why it matters:</b> consistency is exactly what the milestone grades. A checker material applied to everything reveals density mismatches instantly.</div></div>
-  <div class="concept"><h4>Albedo / base color</h4><p>The pure surface color with no lighting or shadow baked in — a brick is brick-red in the albedo whether it is in sun or shade. Photos used as albedo must have their shadows removed, or the object will carry a ghost shadow that ignores your scene lighting.</p></div>
-  <div class="concept"><h4>Normal map</h4><p>An RGB image encoding a per-pixel surface normal (R = x, G = y, B = z, remapped from −1…1 to 0…255 — which is why they look lavender-blue). The shader lights each pixel as if the surface were tilted that way. Result: bricks, grain, and dents on a flat quad, at the cost of two triangles. Unity expects OpenGL-style (Y+) normals; DirectX-style maps (from Unreal or 3ds Max pipelines) need the green channel flipped, which shows up as lighting that looks inverted.</p></div>
-  <div class="concept"><h4>Metallic</h4><p>A 0–1 map (usually near 0 or 1) saying whether a pixel behaves like a metal (colored, strong reflections, no diffuse) or a dielectric (grey reflections, colored diffuse). Rust is 0; polished bronze is 1; a painted metal door is 0 except where the paint chipped.</p></div>
-  <div class="concept"><h4>Roughness / smoothness</h4><p>How micro-rough the surface is, which controls how sharp reflections and highlights are. Most tools (Substance, glTF, Blender) export <em>roughness</em>; Unity's URP Lit uses <em>smoothness</em> = 1 − roughness, stored in the <strong>alpha channel</strong> of the metallic map (or the albedo). Importing a roughness map without inverting it makes everything look wet.</p></div>
-  <div class="concept"><h4>Ambient occlusion (AO) map</h4><p>A greyscale map of how much a pixel is shadowed by nearby geometry — dark in crevices, white on exposed surfaces. It darkens indirect light only, adding contact and depth cheaply. URP Lit reads it from the green channel of the <span class="ui">Occlusion</span> slot.</p></div>
-  <div class="concept"><h4>Emission</h4><p>Light the surface emits regardless of scene lighting: glowing runes, a lantern's glass, the guide's eyes. Emission does not illuminate other objects at runtime unless baked into lightmaps (Session 3), but it is the cheapest way to make something read as magical or important.</p></div>
-</div>
-
-<h3>Normal maps: geometry you did not pay for</h3>
-<p>Both panels below are a single flat quad — two triangles. The left one has only an albedo texture. The right one adds a normal map; move the light and the bricks appear to have depth because each pixel is shaded with its own tilted normal. The third panel shows the normal map itself. The trick fails exactly where the readout says: the edges of the quad stay perfectly straight.</p>
-
+<div class="concepts"><div class="concept"><h4>Color map</h4><p>The normal picture. It is also called <em>albedo</em>, <em>diffuse</em> or <em>base map</em>.</p></div><div class="concept"><h4>Normal map</h4><p>A blue and purple picture. It tells the light where there are bumps. The surface looks rough, but it stays flat.</p></div></div>
 <div class="widget" id="w-normal">
-  <div class="widget-head"><strong>Normal-map lighting demo</strong><span>Move the light around a flat quad. Per-pixel Lambert diffuse plus a Blinn specular term, exactly what URP Lit computes.</span></div>
+  <div class="widget-head"><strong>A flat wall that looks rough</strong><span>Move the light. The panel with the normal map seems to have real bumps. Look at the number of triangles: it does not change.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
-
-<h2>4. Materials, shaders, and PBR</h2>
-<p>Textures do nothing by themselves. A <dfn title="A GPU program that computes the color of each vertex and each pixel of a mesh from lights, textures, and parameters.">shader</dfn> is the program that turns geometry, lights, and textures into pixels, and a <dfn title="An asset that pairs a shader with specific parameter values and textures; one shader can serve thousands of materials.">material</dfn> is a shader plus a specific set of values and maps. When you drag a texture onto an object in Unity, the editor creates a material for you — usually the wrong way round (albedo only). Learning to fill a material's slots deliberately is objective 2.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>PBR (physically based rendering)</h4><p>A shading model in which materials are described by physically meaningful parameters — base color, metallic, roughness/smoothness, normal, occlusion — so they look right under <em>any</em> lighting. Before PBR, artists tuned “specular color” per scene; with PBR a bronze statue made for a studio render looks correct in your torch-lit ruins.</p><div class="why"><b>Why it matters:</b> PBR is why assets from six different stores can coexist in one world — as long as each is imported with the right maps in the right slots.</div></div>
-  <div class="concept"><h4>URP Lit</h4><p>The Universal Render Pipeline's standard PBR shader and the default choice for everything opaque in your project. Workflow mode <span class="ui">Metallic</span>; slots for Base Map, Metallic Map (smoothness in alpha), Normal Map, Height, Occlusion, Emission, Detail. Its cost scales with how many of those slots are filled — on Quest, leave Height (parallax) empty and use Detail sparingly.</p></div>
-  <div class="concept"><h4>URP Simple Lit and Unlit</h4><p>Cheaper siblings. <em>Simple Lit</em> uses a non-PBR Blinn-Phong model and is a good choice for distant or numerous objects; <em>Unlit</em> skips lighting entirely (skies, emissive signs, baked-lighting-only props). Mixing them intentionally is a normal part of a Quest performance budget.</p></div>
-  <div class="concept"><h4>Mipmap</h4><p>A chain of pre-shrunk copies of a texture (½, ¼, ⅛ … down to 1 px). The GPU picks the level whose texels roughly match screen pixels, avoiding the shimmering of a full-size texture seen from far away. Mipmaps cost one third more memory and are essentially mandatory in VR, where every surface is seen at many distances.</p></div>
-  <div class="concept"><h4>Texture compression</h4><p>GPU-native formats that stay compressed in video memory and are decoded on the fly. Quest 3 uses <strong>ASTC</strong> (adaptive block sizes; 4×4 is highest quality at 8 bits/pixel, 6×6 is the usual sweet spot at about 3.6 bits/pixel, 8×8 for far-away detail). Uncompressed RGBA is 32 bits/pixel — 9× the memory and 9× the bandwidth of ASTC 6×6.</p></div>
-  <div class="concept"><h4>Texture resolution and memory</h4><p>Memory grows with the <em>square</em> of resolution: 4096² is four times 2048² and sixteen times 1024². On a headset with 8 GB shared by system, app, and GPU, a scene full of 4K textures runs out of room long before it runs out of triangles. Set <span class="ui">Max Size</span> per platform in the import settings; most props need 1024 or less.</p></div>
-</div>
-
-<div class="table-wrap"><table>
-  <tr><th>URP Lit slot</th><th>What goes in</th><th>Typical import mistake</th></tr>
-  <tr><td>Base Map</td><td>Albedo / base color (sRGB)</td><td>Photo with baked shadows; alpha channel misused</td></tr>
-  <tr><td>Metallic Map</td><td>Metallic in R, <em>smoothness</em> in A</td><td>Roughness map plugged in without inverting → everything glossy</td></tr>
-  <tr><td>Normal Map</td><td>Tangent-space normal (import type <span class="ui">Normal map</span>)</td><td>Texture type left as Default → magenta warning / flat look; DirectX-style green channel</td></tr>
-  <tr><td>Occlusion</td><td>AO in G channel</td><td>Skipped entirely — objects float visually</td></tr>
-  <tr><td>Emission</td><td>Emissive color/map, HDR intensity</td><td>Left enabled with white → object glows</td></tr>
-</table></div>
-
-<h3>Texture memory calculator</h3>
-<p>Because textures are usually the first thing that pushes a Quest scene over the edge, do this arithmetic once until it is intuitive:</p>
-<div class="eq"><span class="lbl">memory of one texture</span>bytes = width × height × <span class="frac"><span class="num">bits per pixel</span><span class="den">8</span></span> × (1.33 if mipmapped) = <span class="live" data-live="texMB">—</span> MB</div>
-
-<div class="widget" id="w-texmem">
-  <div class="widget-head"><strong>Texture memory calculator</strong><span>Resolution, format, mipmaps, and how many maps per material — the live total is what a scene really costs.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<h2>5. Assets: formats, scale, and licenses</h2>
-<p>An <dfn title="Any file Unity can import and use in a project: meshes, textures, materials, prefabs, audio, scripts, scenes.">asset</dfn> is anything in your <code>Assets/</code> folder. Environment assets arrive in a handful of container formats, and the first ten minutes with any download decide whether it is usable.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>FBX</h4><p>Autodesk's binary interchange format and the most common on asset stores: meshes, UVs, normals, materials (references only — textures ship alongside), rigs, and animation. Watch the unit setting: many FBX files are authored in centimetres and import at 0.01 scale; Unity's importer shows a <span class="ui">Scale Factor</span> and <span class="ui">Convert Units</span> toggle to fix it.</p></div>
-  <div class="concept"><h4>glTF / GLB</h4><p>The open “JPEG of 3D” from Khronos, and the native format of Sketchfab and Polycam. It is PBR by design (metallic-roughness workflow), so materials survive the trip. Unity needs a glTF importer package (Unity's <span class="ui">glTFast</span> is in the Package Manager); remember roughness must become smoothness.</p></div>
-  <div class="concept"><h4>OBJ</h4><p>A plain-text 1990s format: geometry, UVs, normals, and a sidecar <code>.mtl</code> for basic materials. No animation, no PBR, often no scale information. Fine for static rocks and ruins; expect to rebuild materials by hand.</p></div>
-  <div class="concept"><h4>.unitypackage</h4><p>A bundle of Unity assets exported from another project — prefabs, materials, textures, sometimes scripts and demo scenes. The Asset Store delivers most content this way. Import into an <em>empty test project</em> first: packages made for the Built-in pipeline need <span class="ui">Window ▸ Rendering ▸ Render Pipeline Converter</span> to become URP materials (magenta = shader not found).</p></div>
-  <div class="concept"><h4>Import scale and units</h4><p>Unity is 1 unit = 1 m. Blender exports metres by default; Maya and 3ds Max default to centimetres; some files carry no units at all. Always drop the imported mesh next to a 1 m reference cube and a 1.7 m capsule before you believe it. A door imported at 0.01 scale is invisible; at 100 scale it is a stadium.</p></div>
-  <div class="concept"><h4>Licensing and attribution</h4><p>Every asset comes with terms. <em>CC0</em>: use freely. <em>CC BY</em>: use freely but credit the author (name, source, license) — keep a <code>CREDITS.md</code> in your repo and a credits panel in the game. <em>Asset Store EULA</em>: use in your builds, do not redistribute the source files (so do not commit them to a public repository). <em>Editorial / no-derivatives</em> licences are unusable for a game. Photogrammetry of a real place may also raise privacy or property questions — read before you scan.</p></div>
-</div>
-
-<div class="table-wrap"><table>
-  <tr><th>Source</th><th>Typical formats</th><th>Strengths for Milestone 3</th><th>Watch out</th></tr>
-  <tr><td>Unity Asset Store</td><td>.unitypackage</td><td>Prefabs, URP-ready packs, LODs and colliders often included</td><td>Built-in-pipeline packs need conversion; big packs bloat the project</td></tr>
-  <tr><td>Sketchfab</td><td>glTF/GLB, FBX</td><td>Huge variety, downloadable licences shown clearly</td><td>Many scans are 200k+ tris and 8K textures</td></tr>
-  <tr><td>TurboSquid / CGTrader</td><td>FBX, OBJ, native files</td><td>Professional models, sometimes with LODs</td><td>Mostly built for offline rendering; check tri counts</td></tr>
-  <tr><td>Free3D</td><td>OBJ, FBX</td><td>Quick placeholders</td><td>Inconsistent scale, missing textures, unclear licences</td></tr>
-  <tr><td>Polycam (your phone)</td><td>glTF, OBJ, FBX</td><td>Unique props: a real rock, a tree stump, a carved stone</td><td>Baked lighting in the albedo; heavy meshes need decimation</td></tr>
-</table></div>
-
-<div class="quiz">
-  <p class="q">A teammate imports a “museum quality” bronze statue: 240k triangles, 4K albedo, normal, roughness, and AO maps. In the headset it looks wet and plasticky and the frame rate drops. Which diagnosis explains <em>both</em> symptoms?</p>
-  <label data-why="Lighting would change the look but not make the material read as wet; and it does not explain the frame rate."><input type="radio"> The scene lighting is too bright; lower the directional light intensity.</label>
-  <label data-correct data-why="Correct. The roughness map was plugged into a slot that expects smoothness (so rough became glossy = wet look), and 240k tris plus four 4K maps is far beyond a Quest hero-object budget. Invert the roughness into smoothness (metallic map alpha), decimate to ~20k tris, and cap textures at 1024–2048 with ASTC."><input type="radio"> The roughness map was used as smoothness without inverting, and the asset's triangle count and texture sizes exceed a Quest budget.</label>
-  <label data-why="A normal map problem would show as inverted or odd shading on details, not an overall wet look, and it has no effect on frame rate."><input type="radio"> The normal map is DirectX-style and needs its green channel flipped.</label>
-</div>
-
-<h2>6. A first script: counting what you imported</h2>
-<p>Unity's Stats overlay tells you the triangle count of what is <em>on screen</em>; this script tells you what is in the <em>scene</em>, per object, so you can find the three heaviest candidates for your Milestone 3 comparison before you have even built to the headset.</p>
-
-<div class="code" data-title="MeshBudgetReport.cs"><pre><code class="lang-csharp">using System.Linq;
-using UnityEngine;
-
-/// Logs the triangle count of every mesh in the scene, heaviest first.
-/// Attach to any object, press Play, read the Console. Delete before shipping.
-public class MeshBudgetReport : MonoBehaviour
-{
-    [Tooltip("Only list objects with at least this many triangles.")]
-    [SerializeField] private int minTriangles = 1000;
-
-    void Start()
-    {
-        // Unity 6 API: FindObjectsByType replaces the slower FindObjectsOfType.
-        var filters = FindObjectsByType&lt;MeshFilter&gt;(FindObjectsSortMode.None);
-
-        var rows = filters
-            .Where(f =&gt; f.sharedMesh != null)          // sharedMesh: read without cloning
-            .Select(f =&gt; new { f.name, tris = f.sharedMesh.triangles.Length / 3 })
-            .Where(r =&gt; r.tris &gt;= minTriangles)
-            .OrderByDescending(r =&gt; r.tris)
-            .ToList();
-
-        long total = filters.Where(f =&gt; f.sharedMesh != null)
-                            .Sum(f =&gt; (long)f.sharedMesh.triangles.Length / 3);
-
-        Debug.Log($"Scene triangles (all MeshFilters): {total:N0}");
-        foreach (var r in rows)
-            Debug.Log($"{r.tris,9:N0}  {r.name}");
-        // Note: this counts scene content, not what is drawn. Culling and LOD
-        // (Session 3) decide how much of it reaches the GPU each frame.
-    }
-}</code></pre></div>
-
-<div class="callout unity"><span class="label">In-class activity slot (≈20 min)</span>
-<p>From the GitHub starter project <span class="ui">Week5-AssetLab</span>: import the provided forest asset pack (a .unitypackage) and one glTF model from the class folder. Run the Render Pipeline Converter if anything is magenta, fix the scale against the reference cube, open one material and identify every slot (base, metallic/smoothness, normal, occlusion, emission), then attach <code>MeshBudgetReport.cs</code> and find the three heaviest objects. Apply a checker material to the scene and note any texel-density mismatch. Post a 30–60 s screencast plus three bullets (did / works / doesn't) to this week's Padlet.</p></div>
-
-<div class="box next"><h4>Before Thursday</h4>
-<ul>
-  <li>Start <em>XR Development with Unity</em>, Chapter 8 (building richer XR scenes: assets, materials, lighting). Finish it by Tuesday.</li>
-  <li>Team task: one mood board per environment (10–15 images each) and three thumbnail sketches per environment from eye height. Bring them — Thursday's activity assembles the forest from them.</li>
-  <li>Shortlist candidate asset packs for all three environments; record the licence of each in a <code>CREDITS.md</code> before downloading anything.</li>
-</ul></div>
-</section>
-
-<!-- ===================================================== SESSION 2 -->
-<section class="session" data-tab="Week 5 · Thursday" data-sub="Assembling the world in Unity">
-<div class="session-head">
-  <div class="kicker">Session 2 of 4 · Week 5, Thursday</div>
-  <h2>Assembling the world in Unity</h2>
-  <p class="lede">Today the forest gets built. We go from a folder of imported assets to a walkable environment: prefabs, terrain or mesh ground, sky, fog, and lights — arranged so that the atmosphere from your mood board survives contact with a mobile GPU. The same recipe repeats for the mountain pass and the ruins.</p>
-</div>
-
-<div class="box agenda">
-  <h4>Today's 105 minutes</h4>
-  <table>
-    <tr><td>0–10</td><td>Recap: meshes, maps, budgets. Show-and-tell: mood boards</td></tr>
-    <tr><td>10–30</td><td>Prefabs, modular kits, greyboxing to final (interactive snapping)</td></tr>
-    <tr><td>30–50</td><td>Ground: Terrain vs mesh terrain; skybox; fog and atmosphere (interactive)</td></tr>
-    <tr><td>50–70</td><td>Lighting types and mood per environment (interactive)</td></tr>
-    <tr><td>70–100</td><td>In-class activity: assemble the forest blockout from your sketches</td></tr>
-    <tr><td>100–105</td><td>Wrap-up, reading for Tuesday</td></tr>
-  </table>
-</div>
-
-<h2>1. From folder to scene: prefabs and modular kits</h2>
-<p>You met the <dfn title="A GameObject hierarchy saved as a reusable asset. Instances in scenes stay linked to the prefab; edit the prefab and every instance updates.">prefab</dfn> in Topic 1 as the XR Origin. In environment work it is the unit of everything: one tree prefab placed two hundred times, one wall segment placed sixty times. Prefabs keep scenes consistent (change the trunk material once), keep them light (the scene stores a reference, not a copy), and make the optimizations of next week — LOD Groups, static flags, colliders — something you set once rather than two hundred times.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Prefab and prefab variant</h4><p>The base prefab holds the mesh, materials, collider, and LOD Group. A <em>variant</em> inherits all of that and overrides a few things — a mossy version of the same wall, a taller tree. Use variants rather than duplicating prefabs, or a fix to the base will miss half your forest.</p></div>
-  <div class="concept"><h4>Modular kit</h4><p>A set of pieces designed to snap together on a fixed module — walls 2 m long, floor tiles 2 × 2 m, pillars 0.5 m square, arches spanning 4 m. Kits are how every ruin in every game is built: a dozen pieces, thousands of combinations, one material.</p><div class="why"><b>Why it matters:</b> one material shared by all kit pieces is also what makes them batch into a handful of draw calls (Session 3).</div></div>
-  <div class="concept"><h4>Greyboxing (blockout)</h4><p>Building the layout from untextured primitives or kit pieces first, testing it in the headset for scale, sightlines, and path, and only then replacing pieces with final assets. You did this in Topic 1 as “mock views.” Skipping it is the most common way an environment ends up beautiful and unplayable.</p></div>
-  <div class="concept"><h4>Scale check</h4><p>Before decorating: walk the blockout in the headset. Doorways 2.1 × 0.9 m, steps 15–18 cm, handrails 0.9 m, a “huge” tree at least 15 m. Distances feel longer in VR than on a monitor — a 60 m path is a real walk. Keep the 1 m cube and the 1.7 m capsule in the scene until the end.</p></div>
-  <div class="concept"><h4>Collider (for environments)</h4><p>The invisible physical shape the player's body and teleport rays hit. Use <span class="ui">Mesh Collider</span> only on static ground and walls (never on moving or high-poly things); prefer box and capsule colliders on props. A tree needs a capsule around its trunk, not a mesh collider around every leaf.</p></div>
-  <div class="concept"><h4>Layers and tags</h4><p><em>Layers</em> control physics and camera masks: a <code>Teleport</code> layer for surfaces the ray may land on, an <code>Environment</code> layer that blocks it. <em>Tags</em> are simple labels scripts can test (<code>CompareTag("Player")</code>). Decide both as a team on day one and write them in the GDD.</p></div>
-</div>
-
-<h3>Snapping: why kits either click together or leak light</h3>
-<p>Kit pieces only work if they are placed on the module grid. A wall segment at <i>x</i> = 4.03 m instead of 4.00 m leaves a 3 cm gap — invisible in the Scene view, a blazing sliver of skybox in the headset. Drag the pieces below with snapping off, then on. In Unity, hold <kbd>Ctrl</kbd> (<kbd>Cmd</kbd>) while moving to snap, and set the increment in <span class="ui">Edit ▸ Grid and Snap Settings</span> to your kit's module. Also snap to vertices by holding <kbd>V</kbd>.</p>
-
-<div class="widget" id="w-snap">
-  <div class="widget-head"><strong>Modular kit snapping grid</strong><span>Top-down view of a ruin wall kit. Drag pieces. Off-grid pieces are outlined red; gaps are the seams your player will see.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<h3>Organizing the hierarchy</h3>
-<p>A scene with 800 loose objects is unworkable and slow to edit. Use empty parent objects as folders, named so the Hierarchy reads like a table of contents:</p>
-<div class="code" data-title="Hierarchy convention (one scene)" data-lang="text"><pre><code>Forest_Scene
-├── --- SYSTEMS ---        XR Origin, Event System, Environment Zones, Audio
-├── --- LIGHTING ---       Directional Light, Light Probe Group, Reflection Probes
-├── --- TERRAIN ---        Terrain or mesh ground, water plane
-├── --- STATIC ---         everything that never moves: rocks, trees, ruins, walls
-│     ├── Trees            (static, LOD Groups, batched)
-│     ├── Rocks
-│     └── Kit_Ruins
-├── --- DYNAMIC ---        collectibles, doors, puzzle parts, NPCs
-└── --- TRIGGERS ---       zone volumes, checkpoint triggers</code></pre></div>
-<p>Keep parent transforms at the origin with unit scale — a parent scaled 0.9 “to fix things” silently squashes every child collider and every future asset you drop in.</p>
-
-<h2>2. Ground, sky, and air</h2>
-<div class="concepts">
-  <div class="concept"><h4>Terrain</h4><p>Unity's <span class="ui">Terrain</span> component: a heightmap-based ground you sculpt with brushes and paint with layered textures, with built-in tree and detail (grass) painting. Powerful, but its shader samples every painted layer per pixel and its grass is expensive.</p><div class="why"><b>Quest caveats:</b> keep to 4 layers or fewer, enable <span class="ui">Draw Instanced</span>, keep <span class="ui">Pixel Error</span> around 5–10, avoid detail grass (use a few mesh tufts), and consider a low-poly <em>mesh terrain</em> exported from Blender for small areas like the ruins.</div></div>
-  <div class="concept"><h4>Heightmap</h4><p>A greyscale image whose brightness is elevation; the Terrain's geometry is generated from it. Resolution 513 × 513 or 1025 × 1025 is typical; you can import one (from a painting program or real elevation data) via <span class="ui">Terrain Settings ▸ Import Raw</span>. A mountain pass is a heightmap with a valley drawn through it.</p></div>
-  <div class="concept"><h4>Skybox</h4><p>The image or procedural sky drawn behind everything, set in <span class="ui">Window ▸ Rendering ▸ Lighting ▸ Environment</span>. It also provides ambient light and default reflections. <span class="ui">Skybox/Procedural</span> is cheap and tunable by sun position; HDRI cubemaps look richer but cost memory (6 faces × resolution²) — cap them at 1024 per face on Quest.</p></div>
-  <div class="concept"><h4>Fog</h4><p>A per-pixel blend toward a fog color that increases with distance from the camera. It is the cheapest atmosphere tool you own: it hides the far clip plane, softens pop-in, adds depth cues, unifies mismatched assets, and sets mood. Enabled in the Lighting window (<span class="ui">Environment ▸ Other Settings ▸ Fog</span>).</p></div>
-</div>
-
-<h3>Fog and atmosphere explorer</h3>
-<p>Unity offers three fog formulas. Each maps distance <i>d</i> to a visibility factor <i>f</i> (1 = no fog, 0 = fully fogged); the pixel color is <span class="math">f · scene + (1 − f) · fogColor</span>:</p>
-<div class="eq"><span class="lbl">the three fog modes</span><i>f</i><sub>linear</sub> = <span class="frac"><span class="num">end − <i>d</i></span><span class="den">end − start</span></span> &nbsp;&nbsp; <i>f</i><sub>exp</sub> = <i>e</i><sup>−density · <i>d</i></sup> &nbsp;&nbsp; <i>f</i><sub>exp²</sub> = <i>e</i><sup>−(density · <i>d</i>)²</sup> &nbsp;&nbsp; half-visibility at <span class="live" data-live="fogD50">—</span> m</div>
-
-<div class="widget" id="w-fog">
-  <div class="widget-head"><strong>Fog / atmosphere explorer</strong><span>Pick a mode and a mood. The scene shows the effect; the plot shows visibility against distance; the readout tells you where to put the far clip plane.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<div class="callout tip"><span class="label">Fog as a performance tool</span>
-<p>Once <i>f</i> is below about 5 %, an object is indistinguishable from the fog color — so anything beyond that distance can be culled by setting the camera's <span class="ui">Far Clip Plane</span> just past it, and distant LODs can be much cruder. Dense forest fog at 40–60 m is not only atmospheric; it is what lets a forest run on a mobile chip. Match the skybox horizon to the fog color or you will see a hard band where fogged ground meets un-fogged sky.</p></div>
-
-<h2>3. Light: the biggest lever you have</h2>
-<p>Light sets atmosphere more than any asset. It is also where Quest budgets bite first, because every real-time light that touches a pixel costs shading time for that pixel. Learn the light types and their price now; next session covers baking them.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Directional light</h4><p>Parallel rays from infinitely far away — the sun or moon. Position is irrelevant, rotation is everything: X is elevation, Y is compass direction. One per scene, usually the only real-time light on Quest, and the only one that should cast real-time shadows.</p></div>
-  <div class="concept"><h4>Point light</h4><p>Radiates in all directions from a point within a <em>range</em>: a torch, a glowing crystal. Cost scales with how many pixels fall inside the range, so keep ranges small. Real-time shadows from point lights are six shadow maps each — avoid them on Quest.</p></div>
-  <div class="concept"><h4>Spot light</h4><p>A cone: a lantern beam, light through a doorway. Cheaper than a point light of the same range because it touches fewer pixels; the one non-directional light type whose shadows are sometimes affordable.</p></div>
-  <div class="concept"><h4>Area light (baked only)</h4><p>Emits from a rectangle or disc — a window, a glowing pool. Soft, beautiful, and real-time-impossible: area lights exist only in baked lighting. Perfect for the ruins' shafts of light.</p></div>
-  <div class="concept"><h4>Baked vs real-time lighting</h4><p><em>Real-time</em> light is computed every frame and reacts to moving objects; <em>baked</em> light is computed once in the editor and stored in textures (lightmaps) and probes. Baked light is free at runtime and can include soft shadows and bounced light that real-time cannot afford on Quest. <em>Mixed</em> lights do both: baked for static objects, real-time for dynamic ones.</p><div class="why"><b>Why it matters:</b> the Quest recipe is one mixed directional light plus baked everything else, with a small number of unshadowed real-time point/spot lights only where gameplay needs them.</div></div>
-  <div class="concept"><h4>Color and mood per environment</h4><p><strong>Enchanted forest:</strong> warm low sun (about 4500 K), green-gold fog, dappled light, emissive fungi. <strong>Mountain pass:</strong> high cold sun (6500–7500 K), thin blue haze, long hard shadows, high contrast. <strong>Ancient ruins:</strong> dusk or interior, amber torches (2500–3000 K) against blue ambient, deep shadow, emissive runes. Decide these numbers on the mood board; enter them in the Inspector.</p></div>
-</div>
-
-<h3>Sun angle and color temperature</h3>
-<p>Two sliders on the directional light do most of the atmospheric work: elevation (shadow length and warmth of the sky) and color temperature. Shadow length for an object of height <i>h</i> is <span class="math">L = h / tan(elevation)</span>. A low sun makes every rock a landmark; a noon sun flattens everything.</p>
+<div class="callout tip"><span class="label">Small is enough</span><p>Choose textures in <strong>1K</strong> size. A 4K texture needs 16 times more memory, and in the headset you will rarely see a difference.</p></div>
+<h2>2. Light tells the time and the mood</h2>
+<p>One lamp in your scene plays the sun. It is called <strong>Directional Light</strong>. Turn it, and the time of day changes.</p>
 
 <div class="widget" id="w-sun">
-  <div class="widget-head"><strong>Lighting angle and mood explorer</strong><span>Sun elevation, direction, and color temperature drive the sky gradient, the light color, and the shadow of a 3 m standing stone.</span></div>
+  <div class="widget-head"><strong>Sun and mood</strong><span>Move the sun down for a long, warm evening shadow. Move it up for noon. Try the three buttons for our three places.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
+<h2>3. Fog hides and helps</h2>
+<p>Fog makes a place feel big, cold or secret. It also helps with speed: you do not need to build what nobody can see.</p>
 
-<div class="callout comfort"><span class="label">Comfort note for environments</span>
-<p>Very dark scenes with bright emissive points cause visible glare and “god rays” on any lens, and high-contrast flicker (torch light with a noisy animation) is uncomfortable within minutes. Keep a floor on ambient light even in the ruins, keep flicker subtle and slow, and never strobe.</p></div>
-
-<h2>4. Static flags and the “environment zone” pattern</h2>
-<p>Everything that never moves — ground, rocks, trees, kit pieces — should be marked <dfn title="A GameObject flagged as never moving at runtime. Unity uses the flag to precompute lighting, occlusion, batching, and navigation data for it.">static</dfn> via the <span class="ui">Static</span> dropdown at the top of the Inspector. The dropdown is really several flags, each unlocking a precomputation you will use next week:</p>
-<div class="table-wrap"><table>
-  <tr><th>Static flag</th><th>Unlocks</th><th>Set it on</th></tr>
-  <tr><td>Contribute GI</td><td>Object is baked into lightmaps and bounces light</td><td>All environment geometry</td></tr>
-  <tr><td>Occluder Static</td><td>Object can hide things behind it in the occlusion bake</td><td>Large solid things: walls, cliffs, big trunks</td></tr>
-  <tr><td>Occludee Static</td><td>Object can be hidden by occluders</td><td>Everything static (cheap to allow)</td></tr>
-  <tr><td>Batching Static</td><td>Mesh is combined with others sharing a material at build time</td><td>Small and medium static meshes</td></tr>
-  <tr><td>Reflection Probe Static</td><td>Rendered into reflection probes</td><td>Environment geometry</td></tr>
-  <tr><td>Navigation Static</td><td>Included in the NavMesh bake (NPC guide pathing)</td><td>Walkable ground and obstacles</td></tr>
-</table></div>
-<p>Set flags on the <em>prefab</em>, not on instances. Collectibles, doors, and anything the player grabs stay non-static.</p>
-
-<p>Your three environments will probably live in one scene at first and later in separate scenes. Either way, the atmosphere should change as the player crosses from forest to pass. A trigger volume that blends fog and sky settings is a small script and a large effect:</p>
-
-<div class="code" data-title="EnvironmentZone.cs"><pre><code class="lang-csharp">using System.Collections;
-using UnityEngine;
-
-/// Put this on a large trigger collider at the border of an environment.
-/// When the player (the XR Origin, tagged "Player") enters, fog and sky tint
-/// blend to this zone's look over a few seconds.
-[RequireComponent(typeof(Collider))]
-public class EnvironmentZone : MonoBehaviour
-{
-    [Header("Look of this zone")]
-    public Color fogColor = new Color(0.62f, 0.70f, 0.60f);
-    [Range(0.001f, 0.2f)] public float fogDensity = 0.03f;   // Exponential fog
-    public Color skyTint = Color.white;
-    public float blendSeconds = 3f;
-
-    [Tooltip("Shader property of the skybox material: _Tint for 6-sided/cubemap skies, _SkyTint for Procedural.")]
-    [SerializeField] private string skyTintProperty = "_Tint";
-
-    void Reset() =&gt; GetComponent&lt;Collider&gt;().isTrigger = true;   // triggers, not walls
-
-    void OnTriggerEnter(Collider other)
-    {
-        if (!other.CompareTag("Player")) return;             // ignore NPCs, props
-        StopAllCoroutines();
-        StartCoroutine(Blend());
-    }
-
-    IEnumerator Blend()
-    {
-        Color  c0 = RenderSettings.fogColor;   float d0 = RenderSettings.fogDensity;
-        Material sky = RenderSettings.skybox;  Color s0 = sky ? sky.GetColor(skyTintProperty) : Color.white;
-        for (float t = 0f; t &lt; 1f; t += Time.deltaTime / blendSeconds)
-        {
-            float k = Mathf.SmoothStep(0f, 1f, t);           // ease in/out: no visible jump
-            RenderSettings.fogColor   = Color.Lerp(c0, fogColor, k);
-            RenderSettings.fogDensity = Mathf.Lerp(d0, fogDensity, k);
-            if (sky) sky.SetColor(skyTintProperty, Color.Lerp(s0, skyTint, k));
-            yield return null;                                 // wait one frame
-        }
-    }
-}</code></pre></div>
-<p>Two habits to notice: the coroutine spreads the change over frames instead of stalling one, and <code>RenderSettings</code> is the same object the Lighting window edits — anything you can set there, a script can animate. (Changing a skybox material at runtime edits the asset in the editor; reset it in <code>OnDisable</code> or use a runtime copy if that bothers you.)</p>
-
-<h3>Placing two hundred trees without placing two hundred trees</h3>
-<p>Hand-placing a forest is slow and produces suspiciously regular rows. A scatter script drops prefabs from above, keeps only those that land on the ground layer, and randomizes yaw and scale — run it once in Play mode, copy the result back, or extend it with <code>[ContextMenu]</code> to run in the editor.</p>
-<div class="code" data-title="ScatterProps.cs"><pre><code class="lang-csharp">using UnityEngine;
-
-/// Scatters prefab instances on the ground inside a radius. Ground = anything on groundMask.
-public class ScatterProps : MonoBehaviour
-{
-    public GameObject[] prefabs;            // tree variants, rocks, mushrooms
-    public int count = 150;
-    public float radius = 40f;
-    public LayerMask groundMask;            // e.g. the Terrain / Ground layer
-    public Vector2 scaleRange = new Vector2(0.8f, 1.3f);
-    public int seed = 7;                    // same seed = same forest every time
-
-    [ContextMenu("Scatter now")]
-    void Scatter()
-    {
-        Random.InitState(seed);
-        var parent = new GameObject("Scattered").transform;
-        parent.SetParent(transform, false);
-        for (int i = 0; i &lt; count; i++)
-        {
-            Vector2 p = Random.insideUnitCircle * radius;
-            Vector3 from = transform.position + new Vector3(p.x, 200f, p.y);
-            // Ray straight down: only keep points that hit the ground layer.
-            if (!Physics.Raycast(from, Vector3.down, out RaycastHit hit, 400f, groundMask)) continue;
-            if (Vector3.Angle(hit.normal, Vector3.up) &gt; 35f) continue;          // too steep for a tree
-            var prefab = prefabs[Random.Range(0, prefabs.Length)];
-            var go = Instantiate(prefab, hit.point, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), parent);
-            go.transform.localScale *= Random.Range(scaleRange.x, scaleRange.y);
-            go.isStatic = true;             // scattered props never move: batch, bake, occlude
-        }
-    }
-}</code></pre></div>
-
-<div class="quiz">
-  <p class="q">Your forest has one directional light with shadows, twelve real-time point lights on glowing mushrooms (range 6 m, shadows on), and dense fog. Frame time on Quest is 19 ms. What is the best first change?</p>
-  <label data-why="Fog is a per-pixel blend and is among the cheapest effects in the pipeline; removing it will also reveal more distant geometry and make things worse."><input type="radio"> Turn off fog; it is drawn on every pixel.</label>
-  <label data-correct data-why="Correct. Twelve shadow-casting point lights means up to 72 extra shadow-map renders and per-pixel lighting across large areas. Bake them (or make them baked-only with emission on the mushroom material), keep the directional light as the one real-time shadow caster, and re-measure."><input type="radio"> Bake the mushroom lights (or replace them with emissive materials plus baked light) and keep only the directional light real-time.</label>
-  <label data-why="Halving texture resolution reduces memory and bandwidth but does not touch the lighting cost that dominates here."><input type="radio"> Halve all texture resolutions.</label>
+<div class="widget" id="w-fog">
+  <div class="widget-head"><strong>How far can you see?</strong><span>Change how thick the fog is. The curve shows how far the player can see.</span></div>
+  <div class="widget-body">
+    <div class="controls" data-controls></div>
+    <div class="stage" data-stage></div>
+    <div class="readout" data-readout></div>
+  </div>
 </div>
+<div class="callout comfort"><span class="label">Be careful</span><p>Very thick fog that covers everything makes people unsure where the floor is. The player should always see the path for at least five meters.</p></div>
+<div class="quiz"><p class="q">Your mountain pass should feel cold. Which change helps the most?</p><label data-why="It feels bigger, not colder."><input type="radio"> A bigger mountain</label><label data-correct data-why="Correct. Color and air tell the feeling before the player sees any details."><input type="radio"> A slightly blue light and some fog</label><label data-why="They make the place full, not cold."><input type="radio"> More rocks</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-3-2.html">Activity 3.2: The Mountain Pass</a>. You give Zone 2 a real ground, cold light, and fog that comes slowly.</p></div>
+<div class="box next"><h4>Before Tuesday</h4><ul>
+<li>Finish Chapter 8 of <em>XR Development with Unity</em>.</li>
+<li>Finish your forest and your pass as a first version. It does not have to be perfect.</li>
+<li>Choose a kit with walls and columns for the ruins.</li>
+</ul>
+</div></section><section class="session" data-tab="Week 6 · Tuesday" data-sub="Building with parts"><div class="session-head"><div class="kicker">Session 3 of 4 · Week 6, Tuesday</div><h2>Ruins made from three pieces</h2><p class="lede">Big game worlds are built like LEGO: a few parts, used many times. Today you build the last zone.</p></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>One minute per team: your forest or your pass</td></tr><tr><td>10–25</td><td>Modular kits and prefabs</td></tr><tr><td>25–35</td><td>A place that tells a story</td></tr><tr><td>35–95</td><td>Activity: Build the Ruins</td></tr><tr><td>95–105</td><td>What to do before Thursday</td></tr></table></div><h2>1. Modular means: made from parts</h2>
+<p>A <strong>modular kit</strong> is a set of walls, columns and doors that fit together. All parts have the same measure, for example 2 meters. So you can put them next to each other without holes.</p>
 
-<div class="callout project"><span class="label">Course project connection</span>
-<p>For Milestone 3 the enchanted forest, the mountain pass, and the ancient ruins each need: a mood board and sketches (objective 1), assets integrated at correct scale with proper materials (objectives 2 and 4), a landmark visible from the entrance, at least one sightline toward the next environment, and a trigger-based transition of atmosphere between them. The GDD section “Exploration, Puzzles, and Collectibles” should reference the sketches by figure number and explain each placement decision — that text is your design justification for objective 5.</p></div>
+<div class="widget" id="w-snap">
+  <div class="widget-head"><strong>Snap the walls together</strong><span>Drag the walls. Walls with a red line do not fit, and players will see light through the gaps. Switch on Snap and see the difference.</span></div>
+  <div class="widget-body">
+    <div class="controls" data-controls></div>
+    <div class="stage" data-stage></div>
+    <div class="readout" data-readout></div>
+  </div>
+</div>
+<p>In Unity, hold <strong>Ctrl</strong> (Windows) or <strong>Cmd</strong> (Mac) while you move a part. It then moves in equal steps.</p>
+<h2>2. Prefabs: change one, change all</h2>
+<p>A <strong>prefab</strong> is a saved object. Drag a finished column from the Hierarchy into the Project window. Now you have a prefab. Put 20 copies into your scene. If you want a darker stone, you change the prefab once, and all 20 change.</p>
+<h2>3. A place can tell a story</h2>
+<p>Players love to discover things. An empty throne, a broken statue or a burned circle on the floor says: <em>something happened here</em>. You need no text.</p>
 
-<div class="callout unity"><span class="label">In-class activity slot (≈30 min)</span>
-<p>In the <span class="ui">Week5-AssetLab</span> project, create a <code>Forest</code> scene: XR Origin from the Topic 2 setup, a ground (Terrain with two layers <em>or</em> a mesh plane), the imported tree and rock prefabs, a Procedural skybox, exponential fog tuned to your mood board, and one mixed directional light matched to your sun sketch. Use <code>ScatterProps.cs</code> for the trees, then hand-place the landmark and the path toward the pass. Mark environment objects static and add an <code>EnvironmentZone</code> at the far edge. Test with the XR Device Simulator, then on a Quest 3 (one per team). Post a screencast walking the path plus three bullets to the Padlet.</p></div>
-
-<div class="box next"><h4>Before Tuesday</h4>
+<div class="concepts"><div class="concept"><h4>What was it?</h4><p>What did people do here long ago?</p></div><div class="concept"><h4>What happened?</h4><p>Show one clear sign, not five.</p></div><div class="concept"><h4>What does the player do?</h4><p>The sign should lead to the puzzle or to the last piece.</p></div></div>
+<h2>4. How to judge a design</h2>
+<p>Look at your own world like a visitor. Ask these questions, and use the same ones when you look at the work of others:</p>
 <ul>
-  <li>Finish <em>XR Development with Unity</em>, Chapter 8. Note the sections on lighting and performance — Tuesday builds directly on them.</li>
-  <li>Read Alpala et al. (2022), “Smart Factory Using Virtual Reality and Online Multi-User: Towards a Metaverse for Experimental Frameworks” (<em>Applied Sciences</em>). Focus on how the authors built and evaluated the virtual environment; be ready to name two of their performance or usability measures.</li>
-  <li>Team: blockouts of the mountain pass and the ruins (greybox is enough), so Tuesday's optimization has something to optimize. Build once to the headset and write down the frame time you see.</li>
-</ul></div>
-</section>
+<li>Can I see where to go?</li>
+<li>Do all three places look different from each other?</li>
+<li>Do they still belong to the same world?</li>
+<li>What is the one thing that needs work next?</li>
+</ul>
 
-<!-- ===================================================== SESSION 3 -->
-<section class="session" data-tab="Week 6 · Tuesday" data-sub="Making it fast: LOD, culling, lightmapping, batching">
-<div class="session-head">
-  <div class="kicker">Session 3 of 4 · Week 6, Tuesday</div>
-  <h2>Making it fast: LOD, culling, lightmapping, batching</h2>
-  <p class="lede">A Quest 3 must draw two 2064 × 2208 images every 13.9 ms (at 72 Hz) on a phone-class chip. The four techniques in objective 3 — level of detail, occlusion culling, lightmapping, and batching — exist so that a rich-looking world sends the GPU only what it can see, at the detail it can resolve, with lighting computed in advance. Today you learn what each one does, what it costs, and how to prove it worked.</p>
-</div>
+<div class="quiz"><p class="q">You want to make all 20 columns a little higher. You used a prefab. How many objects do you change?</p><label data-correct data-why="Correct. Change the prefab, and every copy follows."><input type="radio"> One</label><label data-why="That would be true without a prefab."><input type="radio"> 20</label><label data-why="It is possible, and it takes a few seconds."><input type="radio"> None, it is not possible</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-3-3.html">Activity 3.3: Build the Ruins</a>. You build ruins from a few parts and place three things that tell a story.</p></div>
+<div class="box next"><h4>Before Thursday</h4><ul>
+<li>All three zones have a first version. Thursday we make them faster.</li>
+<li>Choose three things in your world that appear many times, such as trees, rocks and walls.</li>
+<li>Start to study for Exam 1. It covers Topics 1 to 3.</li>
+</ul>
+</div></section><section class="session" data-tab="Week 6 · Thursday" data-sub="Make it fast"><div class="session-head"><div class="kicker">Session 4 of 4 · Week 6, Thursday</div><h2>Four ways to draw less</h2><p class="lede">Your world is full now. Today you make it faster, and you prove it with numbers.</p></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>Questions</td></tr><tr><td>10–35</td><td>Four tools for speed</td></tr><tr><td>35–90</td><td>Activity: Make It Fast</td></tr><tr><td>90–105</td><td>Review for Exam 1</td></tr></table></div><h2>1. The main idea: do not draw what nobody sees</h2>
 
-<div class="box agenda">
-  <h4>Today's 105 minutes</h4>
-  <table>
-    <tr><td>0–10</td><td>Recap; the render pipeline in one diagram: CPU submits, GPU draws</td></tr>
-    <tr><td>10–30</td><td>Culling: frustum vs occlusion (interactive)</td></tr>
-    <tr><td>30–50</td><td>Level of detail: LOD Groups, screen-relative height, cross-fade (interactive)</td></tr>
-    <tr><td>50–70</td><td>Lightmapping: baked GI, texel density, probes, mixed lighting (interactive)</td></tr>
-    <tr><td>70–85</td><td>Draw calls and batching; overdraw and atlases (interactive)</td></tr>
-    <tr><td>85–100</td><td>In-class activity: optimize three objects, record before/after</td></tr>
-    <tr><td>100–105</td><td>Wrap-up, reading for Thursday</td></tr>
-  </table>
-</div>
-
-<h2>1. Where a frame's time goes</h2>
-<p>Each frame, the CPU decides what is visible, sorts it, and issues one <dfn title="A command from the CPU to the GPU to draw one mesh (or one batch of meshes) with one material. Each has a fixed CPU cost regardless of how many triangles it draws.">draw call</dfn> per mesh-and-material; the GPU then transforms the vertices and shades every pixel each triangle covers. Two costs, two budgets. Too many draw calls and the CPU cannot feed the GPU in time (<em>CPU-bound</em>); too many triangles or too many shaded pixels and the GPU cannot finish (<em>GPU-bound</em>). Every technique today attacks one side or the other:</p>
-<div class="table-wrap"><table>
-  <tr><th>Technique</th><th>Reduces</th><th>Side</th><th>Costs you</th></tr>
-  <tr><td>Frustum culling (automatic)</td><td>Objects outside the view</td><td>Both</td><td>Nothing</td></tr>
-  <tr><td>Occlusion culling (baked)</td><td>Objects hidden behind others</td><td>Both</td><td>A bake, some memory, static flags</td></tr>
-  <tr><td>Level of detail</td><td>Triangles of distant objects</td><td>GPU (vertex)</td><td>Extra meshes, popping if tuned badly</td></tr>
-  <tr><td>Lightmapping and probes</td><td>Per-pixel lighting math and shadows</td><td>GPU (fragment)</td><td>Bake time, lightmap memory, no moving lights</td></tr>
-  <tr><td>Batching / instancing / SRP Batcher</td><td>Draw calls and per-draw setup</td><td>CPU</td><td>Memory (static), shared materials</td></tr>
-  <tr><td>Atlases, simpler shaders, less overdraw</td><td>Material switches; shading per pixel</td><td>CPU and GPU</td><td>Art rework</td></tr>
-</table></div>
-
-<h2>2. Culling: not drawing what cannot be seen</h2>
-<div class="concepts">
-  <div class="concept"><h4>Frustum culling</h4><p>The camera sees a truncated pyramid (the <em>frustum</em>) between its near and far clip planes. Unity skips every renderer whose bounding box lies entirely outside it — automatically, every frame, for every camera. It is why the far clip plane and fog matter: a shorter frustum means fewer objects survive.</p></div>
-  <div class="concept"><h4>Occlusion culling</h4><p>Skipping objects that are inside the frustum but completely hidden behind other objects. Unity's Umbra system precomputes, for cells of space, which static objects can possibly be seen from there; at runtime the camera's cell answers the question in microseconds. Bake in <span class="ui">Window ▸ Rendering ▸ Occlusion Culling</span>.</p><div class="why"><b>Why it matters:</b> in a ruin full of walls, or a dense forest, more than half of what is in front of you is behind something.</div></div>
-  <div class="concept"><h4>Occluder and occludee</h4><p>An <em>occluder</em> is a static object big and solid enough to hide things (walls, cliffs, large trunks) — flagged <span class="ui">Occluder Static</span>. An <em>occludee</em> is anything that may be hidden — <span class="ui">Occludee Static</span>. Small or see-through objects (fences, foliage) should be occludees but never occluders, or the bake will hide things behind gaps.</p></div>
-  <div class="concept"><h4>Bake parameters</h4><p><span class="ui">Smallest Occluder</span> (default 5 m): objects smaller than this are ignored as blockers — lower it for indoor kits, keep it high outdoors. <span class="ui">Smallest Hole</span> (0.25 m): gaps smaller than this are considered solid. <span class="ui">Backface Threshold</span>: leave at 100 unless the camera can go behind walls. Smaller values = more precise bake = more memory and bake time.</p></div>
-</div>
-
-<div class="widget" id="w-occl">
-  <div class="widget-head"><strong>Occlusion culling top-down visualizer</strong><span>Drag the camera around the ruins. Grey = outside the frustum; amber = inside but hidden by a wall; blue = actually drawn.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<div class="callout warn"><span class="label">Occlusion culling is not free, and not always a win</span>
-<p>Open terrain with scattered trees has few occluders; the bake costs memory and CPU time each frame and saves little. Indoor and ruin spaces gain hugely. Measure with the <span class="ui">Occlusion Culling ▸ Visualization</span> tab and the Stats overlay: if the “Batches” number barely changes when you toggle occlusion, delete the bake data.</p></div>
-
-<h2>3. Level of detail</h2>
-<p>A 6 m tree at 60 m covers a few percent of the screen. Drawing its 8,000 triangles there produces triangles smaller than a pixel — pure waste, and a source of shimmer. <dfn title="Providing several versions of a mesh at decreasing triangle counts and switching between them based on how large the object appears on screen.">Level of detail (LOD)</dfn> swaps in cheaper meshes as the object shrinks on screen.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>LOD Group</h4><p>The Unity component that holds the LOD levels of one object: child renderers assigned to LOD0 (full detail), LOD1, LOD2 … and finally <em>Culled</em>. Asset packs marked “with LODs” ship prefabs already set up; otherwise you add the component, create the reduced meshes (Blender Decimate, or a billboard), and drag them into the slots.</p></div>
-  <div class="concept"><h4>Screen-relative height</h4><p>The fraction of the screen's height that the object's bounds occupy — the quantity the LOD Group compares against its thresholds. Approximately <span class="math">h / (2 · d · tan(fov/2))</span> for object height <i>h</i> at distance <i>d</i>. Thresholds are percentages: “LOD1 below 50 %, LOD2 below 20 %, culled below 3 %.” The <span class="ui">LOD Bias</span> quality setting multiplies the effective height (bias 2 = keep high LODs twice as far).</p></div>
-  <div class="concept"><h4>Cross-fade</h4><p>Instead of an abrupt swap (a visible <em>pop</em>), <span class="ui">Fade Mode ▸ Cross Fade</span> renders both LODs briefly with dithered transparency. It costs a few frames of drawing two meshes; use it on hero objects the player watches, skip it on distant filler. <em>Speed Tree</em> mode is for foliage authored for it.</p></div>
-  <div class="concept"><h4>Billboard and impostor</h4><p>The last LOD before culling is often a single camera-facing quad with a picture of the object — a <em>billboard</em>. For a forest of 300 trees at distance this replaces a million triangles with 600. Unity's Terrain does this automatically for painted trees beyond <span class="ui">Billboard Start</span>.</p></div>
-</div>
-
-<div class="eq"><span class="lbl">screen-relative height (approx.)</span><i>h</i><sub>rel</sub> = <span class="frac"><span class="num"><i>h</i> · LOD bias</span><span class="den">2 · <i>d</i> · tan(fov / 2)</span></span> = <span class="live" data-live="lodH">—</span></div>
-
+<div class="concepts"><div class="concept"><h4>LOD (level of detail)</h4><p>Near the player a tree has many triangles. Far away it has few, or it disappears.</p></div><div class="concept"><h4>Occlusion culling</h4><p>Things behind a wall are not drawn. <em>Occlusion</em> means <em>covered</em>, <em>culling</em> means <em>taking out</em>.</p></div><div class="concept"><h4>Lightmapping</h4><p>Unity paints light and shadow into the textures <strong>once</strong>, before the game starts. In the game they cost almost nothing.</p></div><div class="concept"><h4>Static</h4><p>A check box that promises: this object never moves. Unity needs it for the other tools.</p></div></div>
 <div class="widget" id="w-lod">
-  <div class="widget-head"><strong>LOD switching simulator</strong><span>Move the camera away from a tree. The bar below the view is the LOD Group's threshold bar; the plot shows triangles against distance.</span></div>
+  <div class="widget-head"><strong>A tree that gets simpler</strong><span>Move the camera away from the tree. The model becomes simpler, but the tree is also smaller, so you hardly notice.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
-
-<p>Setting up LOD Groups by hand for a hundred prefabs is tedious; a script can do it from a naming convention. This one expects child objects named for their level and is a good first “editor helper” to add to your team's toolkit:</p>
-
-<div class="code" data-title="LodSetup.cs"><pre><code class="lang-csharp">using UnityEngine;
-
-/// Builds a LODGroup from renderers you assign in the Inspector.
-/// Thresholds are screen-relative heights: LOD0 is shown ABOVE lod1At, etc.
-public class LodSetup : MonoBehaviour
-{
-    [SerializeField] private Renderer[] lod0;      // full detail (e.g. 6,000 tris)
-    [SerializeField] private Renderer[] lod1;      // reduced (e.g. 1,500 tris)
-    [SerializeField] private Renderer[] lod2;      // billboard or very low (e.g. 100 tris)
-
-    [Range(0.01f, 1f)] public float lod1At = 0.50f;  // switch to LOD1 below 50 % of screen height
-    [Range(0.01f, 1f)] public float lod2At = 0.20f;
-    [Range(0.00f, 1f)] public float cullAt = 0.03f;  // draw nothing below 3 %
-    public bool crossFade = true;
-
-    void Awake()
-    {
-        var group = GetComponent&lt;LODGroup&gt;();
-        if (group == null) group = gameObject.AddComponent&lt;LODGroup&gt;();
-
-        // Each LOD stores the height at which it ENDS and hands over to the next.
-        var lods = new LOD[]
-        {
-            new LOD(lod1At, lod0),
-            new LOD(lod2At, lod1),
-            new LOD(cullAt, lod2)
-        };
-        group.SetLODs(lods);
-        group.fadeMode = crossFade ? LODFadeMode.CrossFade : LODFadeMode.None;
-        group.animateCrossFading = crossFade;
-        group.RecalculateBounds();          // bounds drive the screen-height calculation
-    }
-}</code></pre></div>
-
-<h2>4. Lightmapping: paying for light in advance</h2>
-<p>Real-time lighting recomputes every pixel's lighting every frame and knows nothing about bounced light. <dfn title="Precomputing the lighting of static geometry — direct light, soft shadows, and indirect bounces — into textures (lightmaps) that are simply sampled at runtime.">Lightmapping</dfn> computes it once, in the editor, including <dfn title="Light that reaches a surface after bouncing off other surfaces. Responsible for the soft fill in shadows and for color bleeding; expensive to compute in real time.">global illumination (GI)</dfn> — the bounced light that makes a forest floor green-tinted and a ruin's shadows soft rather than black. The result is stored in a <dfn title="A texture holding precomputed lighting for static objects; each static object gets a region of it addressed by a second UV set.">lightmap</dfn> and sampled like any other texture: essentially free at runtime.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Progressive Lightmapper (GPU)</h4><p>Unity 6's baker, in <span class="ui">Window ▸ Rendering ▸ Lighting ▸ Scene</span>. Choose <span class="ui">Progressive GPU</span>, set samples low (Direct 32, Indirect 128) while iterating and raise them for the final bake. The Editor shows the bake refining in place, so you can judge the look before it finishes.</p></div>
-  <div class="concept"><h4>Lightmap resolution (texels per unit)</h4><p>How many lightmap texels cover one metre of surface. Unity's default of 40 is for PC; Quest projects typically use <strong>about 5–20</strong>, with per-object <span class="ui">Scale In Lightmap</span> raised for hero surfaces and lowered for distant ones. Resolution drives bake time and lightmap memory with the <em>square</em> of the value.</p></div>
-  <div class="concept"><h4>Lightmap UVs (UV2)</h4><p>Lightmaps need a second UV set with no overlaps. Tick <span class="ui">Generate Lightmap UVs</span> in the model importer if the asset does not provide one; watch for the “overlapping UVs” warning, which shows as blotchy lighting.</p></div>
-  <div class="concept"><h4>Light probe</h4><p>Lightmaps only cover static objects. A <span class="ui">Light Probe Group</span> stores baked light (as spherical harmonics) at points in space; moving objects — the player's hands, collectibles, the guide — interpolate between nearby probes so they look lit by the same world. Place probes densely where light changes (doorways, under trees) and sparsely elsewhere.</p></div>
-  <div class="concept"><h4>Reflection probe</h4><p>A baked cubemap of the surroundings from one point, used for specular reflections on smooth and metallic surfaces. Without one, everything reflects the skybox — a bronze statue inside the ruins would mirror open sky. One box-projected probe per room or clearing, 128–256 px per face on Quest.</p></div>
-  <div class="concept"><h4>Mixed lighting and Shadowmask</h4><p>With the directional light set to <span class="ui">Mixed</span>, static objects get baked direct and indirect light while dynamic ones get real-time light. <span class="ui">Lighting Mode ▸ Shadowmask</span> additionally bakes static shadows into a mask texture so distant shadows cost nothing, keeping real-time shadows only within <span class="ui">Shadow Distance</span> (set it to 20–30 m on Quest). <em>Subtractive</em> is cheaper still but lower quality; <em>Baked Indirect</em> keeps all shadows real-time.</p></div>
-</div>
-
-<h3>Lightmap texel density calculator</h3>
-<div class="eq"><span class="lbl">lightmap texels for a box-shaped object</span>texels = surface area × (texels per unit × scale in lightmap)² = <span class="live" data-live="lmTexels">—</span></div>
-
-<div class="widget" id="w-lightmap">
-  <div class="widget-head"><strong>Lightmap texel density calculator</strong><span>Object size and texels per unit decide how much of a lightmap one object eats, how many lightmaps a scene needs, and roughly how long the bake takes.</span></div>
+<div class="widget" id="w-occl">
+  <div class="widget-head"><strong>Behind the wall</strong><span>Drag the player around the ruins. Blue things are drawn. Things behind a wall can be left out.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
+<div class="callout warn"><span class="label">Never make these Static</span><p>Doors, artifact pieces, the belt, and everything that moves. A static door looks as if it is still closed after it opens.</p></div>
+<h2>2. Before and after</h2>
+<p>The assignment asks you to compare <strong>three objects</strong>, before and after. For each one you need two numbers and one reason. For example: <em>"The trees now disappear at 20 meters. The speed in the forest went from 61 to 72 FPS."</em></p>
 
-<div class="callout tip"><span class="label">A Quest lighting recipe that works</span>
-<ol>
-  <li>One directional light, <span class="ui">Mode: Mixed</span>, shadows on, Shadow Distance 25 m; Lighting Mode <span class="ui">Shadowmask</span>.</li>
-  <li>All torches, crystals, and windows as <span class="ui">Baked</span> point/spot/area lights with emissive materials (Emission ▸ Global Illumination: Baked).</li>
-  <li>Lightmap Resolution 10, Max Lightmap Size 1024, compression on, Directional Mode <span class="ui">Non-Directional</span> unless you rely on normal maps in shadow.</li>
-  <li>A Light Probe Group along every path the player can take; one reflection probe per space.</li>
-  <li>Bake; check <span class="ui">Lighting ▸ Baked Lightmaps</span> for the total memory; re-measure frame time.</li>
-</ol></div>
-
-<h2>5. Draw calls, batching, and overdraw</h2>
-<p>Return to the CPU side. Each draw call costs the CPU time to set up state — bind the mesh, bind the material's textures and parameters, issue the command — before the GPU draws anything. A frame of 1,500 draw calls can exceed the budget even if every mesh is a single triangle. <dfn title="Combining several meshes that share a material into one draw call, either ahead of time (static) or per frame (dynamic, GPU instancing).">Batching</dfn> reduces the count; the SRP Batcher reduces the cost of each.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Static batching</h4><p>At build time, Unity merges static meshes that share a material into large combined meshes (up to about 64k vertices each), so a hundred kit walls become one or two draw calls. Costs memory: every instance's vertices are stored transformed in the combined mesh — 200 copies of a 2,000-vertex rock is 400k vertices in memory. Requires <span class="ui">Batching Static</span>.</p></div>
-  <div class="concept"><h4>Dynamic batching</h4><p>Per-frame merging of very small moving meshes (fewer than ~300 vertices) sharing a material. The CPU does the merging, so it can cost more than it saves; leave it off in URP unless profiling proves otherwise.</p></div>
-  <div class="concept"><h4>GPU instancing</h4><p>Draws many copies of the <em>same mesh with the same material</em> in one call, passing only per-instance transforms. Ideal for trees, rocks, and grass tufts from a scatter script. Enabled per material (<span class="ui">Enable GPU Instancing</span>); in URP the SRP Batcher takes precedence for compatible materials, so instancing mainly helps with <code>Graphics.RenderMeshInstanced</code> or Terrain's instanced trees and details.</p></div>
-  <div class="concept"><h4>SRP Batcher</h4><p>URP's default optimization: material properties live in persistent GPU buffers, so consecutive draws using the same <em>shader variant</em> skip most per-draw setup — the draw-call count does not change, but each call becomes several times cheaper on the CPU. Works automatically for URP Lit/Simple Lit materials; a custom Shader Graph is compatible unless it uses per-material properties outside the CBUFFER. Check <span class="ui">Frame Debugger</span> for “SRP Batch” groups.</p></div>
-  <div class="concept"><h4>Overdraw</h4><p>Shading the same pixel more than once per frame — grass cards behind grass cards behind leaves. Transparent and alpha-tested materials cannot be skipped by the depth test, so dense foliage turns a few thousand triangles into millions of shaded pixels. Use <span class="ui">Window ▸ Analysis ▸ Rendering Debugger ▸ Overdraw</span>; keep transparent layers few and small on Quest.</p></div>
-  <div class="concept"><h4>Texture atlas</h4><p>Several textures packed into one large image so many objects share one material — the precondition for both static batching and instancing. Kit makers atlas their pieces; you can atlas props with Unity's <span class="ui">Sprite Atlas</span> (UI) or third-party mesh bakers, at the price of re-mapped UVs.</p></div>
-  <div class="concept"><h4>Mesh combining and shader cost</h4><p>Combining meshes in a modeling tool (a whole ruin room as one mesh, one material) is manual static batching with no memory duplication. Shader cost is the other GPU lever: URP Lit with four maps costs more per pixel than Simple Lit with one; a scene of 60 unique shader variants also defeats the SRP Batcher's grouping. Fewer materials, fewer variants, simpler shaders.</p></div>
-</div>
-
-<div class="widget" id="w-batch">
-  <div class="widget-head"><strong>Draw-call and batching estimator</strong><span>Compose a scene and toggle the batching systems. Constants are illustrative; the shape of the result is what to learn.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<div class="quiz">
-  <p class="q">The Stats overlay for your ruins scene shows Batches: 1,240, Tris: 310k, SetPass calls: 610. Frame time on Quest is 21 ms and the Profiler shows the main thread waiting in <code>Camera.Render</code> while the GPU is only 55 % busy. What is the situation and the right first move?</p>
-  <label data-why="310k triangles is well inside the Quest budget, and a GPU at 55 % is not the bottleneck; LOD attacks the wrong side."><input type="radio"> GPU-bound on triangles — add LOD Groups everywhere.</label>
-  <label data-correct data-why="Correct. The GPU has headroom and the CPU is stuck submitting 1,240 draws with 610 material switches: classic CPU-bound rendering. Share materials across the kit (atlas), mark kit pieces Batching Static, confirm the SRP Batcher is on, and bake occlusion so hidden pieces are not submitted at all. Then re-measure."><input type="radio"> CPU-bound on draw submission — reduce draw calls with shared materials, static batching, SRP Batcher, and occlusion culling.</label>
-  <label data-why="Lightmaps reduce GPU per-pixel lighting work; the GPU is not the limiting side here."><input type="radio"> Lighting is too expensive — lower the lightmap resolution.</label>
-</div>
-
-<div class="callout project"><span class="label">Course project connection: the three-object comparison</span>
-<p>Milestone 3 asks for a quantitative before/after comparison for <strong>three specific objects</strong>. Choose them today, using <code>MeshBudgetReport</code> and the Stats overlay: typically the heaviest tree (LOD Group + billboard), the ruin kit (shared material + static batching + occlusion), and the hero prop (decimation + texture size + lightmap scale). For each, record triangles, draw calls (batches), and frame time <em>before</em> touching anything. Thursday's session gives you the measurement method and the table.</p></div>
-
-<div class="callout unity"><span class="label">In-class activity slot (≈25 min)</span>
-<p>In your team's project, take the forest scene from Thursday: (1) add a LOD Group with a billboard to the tree prefab using <code>LodSetup.cs</code> or the Inspector; (2) mark the ruin kit static, verify one shared material, and bake occlusion culling with Smallest Occluder 2 m; (3) set the directional light to Mixed/Shadowmask, resolution 10, and bake lighting with a light probe group along the path. Record Stats overlay numbers (Batches, Tris, SetPass) before and after each step in a shared sheet. Build to the Quest 3 and note the frame time. Screencast the Stats overlay before/after plus three bullets to the Padlet.</p></div>
-
-<div class="box next"><h4>Before Thursday</h4>
-<ul>
-  <li>Re-read Chapter 8's performance section and the Alpala et al. (2022) evaluation section; note what they measured and how they reported it.</li>
-  <li>Install the <strong>OVR Metrics Tool</strong> on one team headset (from the Meta developer downloads) and enable its overlay; screenshot the FPS and GPU utilization while walking your forest.</li>
-  <li>Bring your three chosen objects with their “before” numbers. Thursday we turn them into the comparison table and the analysis paragraph.</li>
-  <li>Exam 1 opens at the end of this week (48-hour window). Start reviewing Topics 1–3; Thursday includes a review.</li>
-</ul></div>
-</section>
-
-<!-- ===================================================== SESSION 4 -->
-<section class="session" data-tab="Week 6 · Thursday" data-sub="Measuring, comparing, and evaluating">
-<div class="session-head">
-  <div class="kicker">Session 4 of 4 · Week 6, Thursday</div>
-  <h2>Measuring, comparing, and evaluating</h2>
-  <p class="lede">“It feels faster” is not evidence. Today you learn the tools that produce numbers — Profiler, Frame Debugger, Rendering Statistics, and the OVR Metrics Tool on the headset — and a controlled procedure that turns them into the before/after comparison Milestone 3 requires. Then we step back to evaluate the environments as <em>design</em>, and review for Exam 1.</p>
-</div>
-
-<div class="box agenda">
-  <h4>Today's 105 minutes</h4>
-  <table>
-    <tr><td>0–10</td><td>Recap: the four techniques and which side of the frame they help</td></tr>
-    <tr><td>10–35</td><td>Measurement tools: Profiler, Frame Debugger, Stats, OVR Metrics Tool</td></tr>
-    <tr><td>35–55</td><td>Running a controlled comparison; the table and the chart (interactive)</td></tr>
-    <tr><td>55–70</td><td>Frame-time budgets: CPU vs GPU bound (interactive)</td></tr>
-    <tr><td>70–85</td><td>Evaluating environments against storyline and atmosphere: the rubric</td></tr>
-    <tr><td>85–100</td><td>Exam 1 review (flashcards) and Milestone 3 work time</td></tr>
-    <tr><td>100–105</td><td>Wrap-up; Topic 4 preview</td></tr>
-  </table>
-</div>
-
-<h2>1. Instruments</h2>
-<p><dfn title="Systematically measuring how an application uses time and memory under defined conditions, to find bottlenecks and verify that changes help.">Performance testing</dfn> needs instruments, and each of Unity's answers a different question. The rule of thumb: Stats tells you <em>how much</em>, the Profiler tells you <em>where the time goes</em>, the Frame Debugger tells you <em>in what order and why</em>, and only the device tells you <em>the truth</em>.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Frame time</h4><p>Milliseconds to produce one frame; the reciprocal of frame rate. Budgets on Quest 3: <strong>13.9 ms at 72 Hz, 11.1 ms at 90 Hz, 8.3 ms at 120 Hz</strong>, for both eyes, minus a couple of milliseconds the system compositor keeps for itself. Always report frame time, not FPS: 2 ms saved is 2 ms saved, while “10 fps faster” means different things at 30 and at 90.</p></div>
-  <div class="concept"><h4>Rendering Statistics (Stats overlay)</h4><p>The <span class="ui">Stats</span> button in the Game view: Batches (draw calls after batching), Saved by batching, Tris and Verts actually submitted, SetPass calls (material/shader switches), shadow casters. Editor numbers, so absolute frame time is meaningless there — but Batches and Tris are the same numbers the headset will see, which makes Stats the fastest before/after instrument.</p></div>
-  <div class="concept"><h4>Profiler</h4><p><span class="ui">Window ▸ Analysis ▸ Profiler</span>: a per-frame timeline of CPU work (scripts, physics, rendering submission on the main and render threads), GPU time, memory, and more. Connect it to the running Quest build (<span class="ui">Development Build</span> + <span class="ui">Autoconnect Profiler</span>, or pick the device in the Profiler's target dropdown) to see real numbers. Look at the <span class="ui">CPU Usage</span> module's Hierarchy view sorted by Time ms.</p></div>
-  <div class="concept"><h4>CPU-bound vs GPU-bound</h4><p>If the main thread shows long <code>Gfx.WaitForPresentOnGfxThread</code> or <code>WaitForTargetFPS</code>, the CPU is waiting for the GPU: <strong>GPU-bound</strong> — reduce triangles, shading, resolution, overdraw. If the render thread shows long <code>Camera.Render</code> / <code>RenderLoop</code> with a GPU that finishes early: <strong>CPU-bound</strong> — reduce draw calls and script cost. Fixing the side that is not the bottleneck changes nothing, which is why you measure first.</p></div>
-  <div class="concept"><h4>Frame Debugger</h4><p><span class="ui">Window ▸ Analysis ▸ Frame Debugger</span>: pause a frame and step through its draw calls one by one, watching the image build up. It shows why two objects did not batch (“different materials,” “non-instanced”), how many shadow-map passes ran, and which transparent objects draw last over everything. Use it to explain a number the Stats overlay gave you.</p></div>
-  <div class="concept"><h4>OVR Metrics Tool (on device)</h4><p>Meta's headset overlay that shows the running app's real FPS, app GPU time, GPU and CPU utilization, and <em>stale frames</em> — frames the compositor had to reuse because your app missed its deadline. A steady 72 fps with rising stale frames is the earliest warning that you are at the edge. It can also log to CSV for your report.</p></div>
-</div>
-
-<div class="callout warn"><span class="label">Editor numbers lie about time</span>
-<p>Your laptop's GPU is 10–20× a Quest 3's. A scene at 200 fps in the Editor can miss 72 on the headset. Use the Editor for <em>counts</em> (Batches, Tris, SetPass, lightmap MB) and the headset for <em>time</em> (frame time, GPU utilization, stale frames). A Development Build with the Profiler attached is the honest middle ground; the final comparison must come from a release build on the device.</p></div>
-
-<h2>2. Running a controlled comparison</h2>
-<p>A <dfn title="A measurement in which everything except the one change under test is held constant — same scene, same camera path, same duration, same build settings — so the difference can be attributed to the change.">controlled comparison</dfn> changes one thing and holds everything else constant. The Milestone 3 comparison is <dfn title="Reporting the effect of a change with measured numbers (triangles, draw calls, frame time, memory) before and after, and the percentage difference, rather than with impressions.">quantitative</dfn> — numbers, not adjectives — and covers <strong>three specific objects</strong>. Follow the same protocol for each:</p>
-
-<ol class="steps">
-  <li><strong>Fix the conditions.</strong> Same scene, same build profile (release, not development), same refresh rate (72 Hz), headset charged above 50 % and cool (thermal throttling lowers clocks after a few minutes of heat).</li>
-  <li><strong>Fix the camera path.</strong> Stand on a marked spot (a decal on the floor) facing a marked target; or better, an automated fly-through: a script moves the XR Origin along the same spline for 20 seconds. The same view must be measured before and after.</li>
-  <li><strong>Record “before.”</strong> Stats overlay: Batches, Tris, SetPass. On device: average frame time and stale frames over the 20 seconds (OVR Metrics Tool CSV, or the logger script below). Screenshot everything.</li>
-  <li><strong>Apply one optimization</strong> to one object (or its instances): LOD Group, static batching + shared material, occlusion bake, decimation, texture size. Nothing else changes.</li>
-  <li><strong>Record “after”</strong> the same way, same path, same duration. Compute the change and the percentage: <span class="math">Δ% = (after − before) / before × 100</span>.</li>
-  <li><strong>Interpret.</strong> One paragraph per object: what was changed, what the numbers say, whether the visual quality cost is acceptable (include a before/after screenshot pair), and what you would try next.</li>
-</ol>
-
-<div class="code" data-title="FrameTimeLogger.cs"><pre><code class="lang-csharp">using System.Collections.Generic;
-using UnityEngine;
-
-/// Samples frame time for a fixed window and logs mean, 95th percentile, and worst.
-/// Run the same camera path before and after each optimization; paste the line into your table.
-public class FrameTimeLogger : MonoBehaviour
-{
-    public string label = "before";        // change to "after" for the second run
-    public float warmupSeconds = 3f;       // ignore load stutter
-    public float sampleSeconds = 20f;      // same duration every run
-
-    private readonly List&lt;float&gt; samples = new List&lt;float&gt;(2048);
-    private float t;
-    private bool done;
-
-    void Update()
-    {
-        if (done) return;
-        t += Time.unscaledDeltaTime;                        // unscaled: unaffected by Time.timeScale
-        if (t &lt; warmupSeconds) return;
-        if (t &lt; warmupSeconds + sampleSeconds) { samples.Add(Time.unscaledDeltaTime * 1000f); return; }
-
-        samples.Sort();
-        float sum = 0f; foreach (var s in samples) sum += s;
-        float mean = sum / samples.Count;
-        float p95  = samples[Mathf.Min(samples.Count - 1, Mathf.FloorToInt(samples.Count * 0.95f))];
-        float worst = samples[samples.Count - 1];
-        int over = 0; foreach (var s in samples) if (s &gt; 13.9f) over++;   // missed 72 Hz budget
-
-        // One CSV row: label, mean ms, p95 ms, worst ms, % of frames over budget
-        Debug.Log($"FRAMETIME,{label},{mean:F2},{p95:F2},{worst:F2},{100f * over / samples.Count:F1}");
-        done = true;
-    }
-}</code></pre></div>
-<p>Report the mean <em>and</em> the 95th percentile: an optimization that lowers the average but leaves spikes (a lightmap that streams in, a garbage-collection hitch) has not fixed the player's experience. The percentage of frames over budget maps directly to stale frames on the headset.</p>
-
-<h3>The comparison table and chart</h3>
-<p>Enter your numbers below (start from the defaults, which are typical for a student forest). The widget computes percentage changes and estimates the effect on frame time; copy the layout into the GDD.</p>
-
-<div class="widget" id="w-compare">
-  <div class="widget-head"><strong>Before/after comparison table builder</strong><span>Pick an object, enter its before and after numbers. The table and the frame-time bars update; the readout drafts your conclusion sentence.</span></div>
-  <div class="widget-body stacked">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<h2>3. Where does the frame go? The budget breakdown</h2>
-<p>The CPU and GPU work in parallel on different frames, so the frame time is roughly the <em>longer</em> of the two, not their sum. That is why a change to the shorter side produces no visible improvement. Use the sliders to reproduce what your Profiler shows and read off which side to attack:</p>
-<div class="eq"><span class="lbl">effective frame time (pipelined CPU and GPU)</span>frame ≈ max(CPU<sub>main+render</sub>, GPU) = <span class="live" data-live="budgetMs">—</span> ms vs budget</div>
-
-<div class="widget" id="w-budget">
-  <div class="widget-head"><strong>Frame-time budget breakdown</strong><span>Stacked bars for CPU and GPU work against the refresh-rate budget. The readout names the bottleneck and the first thing to try.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<div class="concepts">
-  <div class="concept"><h4>Optimization</h4><p>Any change made to reduce cost — time, memory, bandwidth, battery — while preserving the experience. The word implies a measurement on both sides; a change without a before/after number is a guess. Good optimizations are also <em>ordered</em>: attack the bottleneck side first, biggest item first.</p></div>
-  <div class="concept"><h4>Render scale and foveation</h4><p>Two device-level GPU levers to know about, though they are not the subject of your comparison: URP's <span class="ui">Render Scale</span> (0.8 renders 64 % of the pixels) and Quest's fixed foveated rendering (lower shading resolution at the lens edges, enabled in the OpenXR Meta Quest feature settings). They buy fragment time cheaply; they do nothing for CPU-bound scenes.</p></div>
-  <div class="concept"><h4>Thermal throttling</h4><p>A hot headset lowers its clock speeds. A scene that ran at 72 fps for the first three minutes and 60 afterwards is not slower code — it is a slower chip. Measure cool, measure for a fixed duration, and leave GPU headroom (aim for about 70–80 % utilization, not 99 %).</p></div>
-  <div class="concept"><h4>Memory as a budget</h4><p>Textures, lightmaps, static-batching copies, and audio all compete for the same 8 GB with the OS. The Profiler's <span class="ui">Memory</span> module and <span class="ui">Lighting ▸ Baked Lightmaps</span> report totals; an app that exceeds its allowance is killed without a stack trace. Report texture and lightmap MB in your comparison when texture size or lightmap scale was the change.</p></div>
-</div>
-
-<h2>4. Evaluating the environments as design</h2>
-<p>Objective 5 asks you to <em>evaluate</em> the key components of the game so far: conceptual sketches, design justifications, interactive elements, and improvement plans. Numbers are half of it; the other half is whether the forest is the forest of the story. Use this checklist on each environment — honestly, as a team, in the headset — and put the answers in the GDD's improvement plan:</p>
-
-<div class="cols">
-  <div class="box"><h4>Story and atmosphere</h4>
-    <ul class="checklist">
-      <li>Can a new player say what this place is and what it is <em>for</em> within ten seconds of arriving?</li>
-      <li>Does the light, color, and fog match the mood board? Name one thing that contradicts it.</li>
-      <li>Is the landmark visible from the entrance? Is the way onward visible or hinted?</li>
-      <li>Does scale feel right against your body: doorways, steps, trees, the guide?</li>
-      <li>Do the sketches predict what you actually built? Where they differ, which was better?</li>
-    </ul></div>
-  <div class="box"><h4>Interaction and craft</h4>
-    <ul class="checklist">
-      <li>Is every collectible reachable and visible from the intended path without hints?</li>
-      <li>Does the puzzle space have room to move, and colliders that match the visuals?</li>
-      <li>Can the player see any seams, floating objects, z-fighting, or missing back faces?</li>
-      <li>Frame time under budget along the whole path, with no stale frames in the OVR overlay?</li>
-      <li>Is every asset credited in <code>CREDITS.md</code> under its licence?</li>
-    </ul></div>
-</div>
-
-<div class="callout project"><span class="label">Writing the analysis (what the graders read)</span>
-<p>Structure the comparison section as: (1) method — device, refresh rate, path, duration, build type; (2) one table for the three objects with before, after, and Δ% for triangles, batches, and mean/p95 frame time; (3) one chart; (4) one paragraph per object interpreting the result and its visual cost; (5) an improvement plan: the next three optimizations you would make, ranked by expected gain. Reference the sketches and mood boards by figure number when you justify a design decision. The individual video walks through the same structure in three minutes.</p></div>
-
-<div class="quiz">
-  <p class="q">A team reports: “After adding LOD Groups, the forest went from 45 fps to 72 fps in the Editor.” What is the most important weakness of this evidence?</p>
-  <label data-why="FPS is a weaker unit than frame time, but that is a presentation issue; a bigger problem is where the number was measured."><input type="radio"> They should have reported the change in triangles instead of frame rate.</label>
-  <label data-correct data-why="Correct. Editor frame rate on a laptop GPU says almost nothing about the Quest, and 'went from' does not tell us the path, duration, or whether anything else changed. Re-run on the device, same path and duration, report mean and p95 frame time plus Batches/Tris, and state the visual cost."><input type="radio"> The measurement was taken in the Editor, not on the headset, and the conditions of the two runs are not stated.</label>
-  <label data-why="LOD is a legitimate optimization; the issue is not the technique but how its effect was measured and reported."><input type="radio"> LOD Groups do not affect frame rate, so the result must be an error.</label>
-</div>
-
-<h2>5. Exam 1 review: Topics 1–3</h2>
-<p>Exam 1 opens at the end of this week with a 48-hour window and covers Topics 1–3: VR fundamentals and history, how headsets work, Unity's mental model and the XR setup, platform compatibility and the Quest build pipeline, locomotion and interaction basics, and everything in these two weeks. The cards below are a starting deck; add your own from the concept cards in each topic. Click a card to flip it.</p>
+<div class="callout tip"><span class="label">What if the speed was always 72?</span><p>Good! The Quest never shows more than its limit. Make the test harder with more copies, or write that your scene still has time to spare.</p></div>
+<h2>3. Get ready for Exam 1</h2>
+<p>The exam opens at the end of this week and covers Topics 1, 2 and 3. Use the cards. Say the answer out loud <strong>before</strong> you flip the card.</p>
 
 <div class="widget" id="w-cards">
-  <div class="widget-head"><strong>Exam 1 flashcards</strong><span>Click the card to flip. Filter by topic; shuffle before a second pass.</span></div>
+  <div class="widget-head"><strong>Cards for Exam 1</strong><span>Click a card to see the answer. You can choose one topic, or mix all of them.</span></div>
   <div class="widget-body stacked">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
-
-<details class="more"><summary>Key ideas from Topics 1–3 in one list (for review)</summary>
-<ul>
-  <li><strong>Immersion vs presence:</strong> immersion is the measurable system property; presence is the user's response. You control immersion to earn presence.</li>
-  <li><strong>The 20 ms deadline:</strong> motion-to-photon latency above about 20 ms is felt; angular error = head speed × latency.</li>
-  <li><strong>Frame budgets:</strong> 13.9 / 11.1 / 8.3 ms at 72 / 90 / 120 Hz, both eyes, mobile GPU.</li>
-  <li><strong>Unity's model:</strong> scene → GameObject → components; Transform is position/rotation/scale; 1 unit = 1 m; Y up, left-handed.</li>
-  <li><strong>XR Origin:</strong> the rig root you move; the camera inside is driven by the headset; Tracking Origin Mode = Floor.</li>
-  <li><strong>OpenXR and XRI:</strong> the standard runtime API and Unity's interaction toolkit; interactors act on interactables.</li>
-  <li><strong>Quest build:</strong> Android, ARM64, IL2CPP, Linear color, URP; Build Profiles ▸ Build and Run over USB.</li>
-  <li><strong>Mesh:</strong> vertices, edges, triangles, normals; about 750k–1M tris per Quest 3 frame.</li>
-  <li><strong>PBR maps:</strong> albedo, normal, metallic, smoothness (= 1 − roughness), occlusion, emission; URP Lit slots.</li>
-  <li><strong>Texture memory:</strong> w × h × bpp / 8 × 1.33 for mipmaps; ASTC 6×6 ≈ 3.6 bpp on Quest.</li>
-  <li><strong>Fog:</strong> linear, exponential, exponential squared; hides the far plane and unifies assets.</li>
-  <li><strong>Lights:</strong> directional, point, spot, area (baked only); mixed + shadowmask is the Quest recipe.</li>
-  <li><strong>Culling:</strong> frustum (automatic) vs occlusion (baked; occluder/occludee flags).</li>
-  <li><strong>LOD:</strong> screen-relative height thresholds; cross-fade; billboard last.</li>
-  <li><strong>Lightmapping:</strong> baked GI into lightmaps; texels per unit; light probes for dynamic objects; reflection probes for specular.</li>
-  <li><strong>Batching:</strong> static, dynamic, GPU instancing, SRP Batcher; draw calls are a CPU cost; overdraw is a GPU cost.</li>
-  <li><strong>Measuring:</strong> Stats for counts, Profiler for where time goes, Frame Debugger for order, OVR Metrics Tool for the truth on device; report frame time, mean and p95.</li>
+<div class="quiz"><p class="q">A tree stands behind a high wall. The player cannot see it. Which tool saves the most time?</p><label data-why="It makes far things simpler. This tree may be near."><input type="radio"> LOD</label><label data-correct data-why="Correct. It leaves out things that are covered by other things."><input type="radio"> Occlusion culling</label><label data-why="It saves time for light, not for hidden objects."><input type="radio"> Lightmapping</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-3-4.html">Activity 3.4: Make It Fast</a>. You measure, use three tools, and measure again. The result is the table for your assignment.</p></div>
+<div class="box next"><h4>Before Topic 4</h4><ul>
+<li>Hand in the assignment for Topic 3, <em>Environment Creation</em>: three zones, sketches, the table with three objects, and your own video.</li>
+<li>Take Exam 1.</li>
+<li>Write down three lines that your guide could say.</li>
 </ul>
-</details>
-
-<div class="callout unity"><span class="label">Team work slot (≈15 min)</span>
-<p>Using your team's project and the “before” numbers from Tuesday: run the controlled protocol above for one of your three objects, on the headset, with <code>FrameTimeLogger.cs</code> attached and <code>label</code> set to <code>before</code> and then <code>after</code>. Enter the results in the comparison-table widget, screenshot it, and paste the table into the GDD's optimization section. Assign the remaining two objects to teammates for completion before Sunday. Post the screenshot and three bullets to the Padlet.</p></div>
-
-<div class="box next"><h4>Before Topic 4 (next Tuesday)</h4>
-<ul>
-  <li>Submit the Milestone 3 CLC assignment due Sunday: <strong>Environment Creation</strong> — the three environments, the quantitative before/after comparison for three objects, the GDD section “Exploration, Puzzles, and Collectibles,” the walkthrough video, and the individual professional videos.</li>
-  <li>Complete <strong>Exam 1</strong> within its 48-hour window (opens at the end of this week). It covers Topics 1–3; use the flashcards and the review list above.</li>
-  <li>Read the textbook chapter assigned on the Topic 4 page (user interfaces and interaction in XR). Topic 4 adds menus, inventory, and dialogue to the environments you just built — keep a clear 1–3 m zone in front of the player's start position in each scene for UI.</li>
-</ul></div>
-</section>
-
-</main>
-
-<footer class="site-footer"><div class="inner"><span>Created by Isac Artzi</span><span>Introduction to VR · Topic 3 · Interactive lecture notes</span></div></footer>
-<script>
-/* Introduction to VR lecture notes — shared runtime (tabs, code, quizzes, widget helpers). No dependencies. */
+</div></section></main>
+<footer class="site-footer"><div class="inner"><span>Created by Isac Artzi</span><span>Introduction to VR · Topic 3</span></div></footer>
+<script>/* Lecture notes — shared runtime (tabs, code, quizzes, widget helpers). No dependencies. */
 (function () {
   'use strict';
   const Notes = {};
@@ -1528,9 +790,9 @@ public class FrameTimeLogger : MonoBehaviour
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.Notes = Notes;
 })();
+</script><script>var TRL=[[" \\(Index / Quest Link\\)", ""], [" — Unity default is.*", ""], [" — the player is looking away.*", ""], ["— a good place for a menu", "· a good place for a menu"], ["comfortable for sustained use", "comfortable"], ["participants fit.*", "players fit. Use more headsets."], ["ready — turn and step.*", "turn, listen, and take a step"], ["glow radius = predicted saliency.*", "bigger glow = stronger pull. The dashed line shows the first look"], [" \\(110° FOV\\)", ""], ["brazier", "fire"], ["pedestal \\(target\\)", "pedestal"], ["as designed", "as they are"], ["muted & stilled", "quiet and still"], ["both toned down", "both weaker"], ["GPU budget \\(relative, log scale\\)", "Power of the GPU"], ["Resolution \\(Mpx per eye\\)", "Sharpness (million points)"], ["Max refresh rate", "Pictures per second"], ["Horizontal field of view", "How wide you can see"], ["Tracking \\(0 none.*\\)", "Follows your movement"], ["Input richness \\(.*\\)", "Ways to touch things"], ["Freedom \\(no cable, no set-up\\)", "Freedom (no cable)"], ["Affordability \\(longer = cheaper\\)", "Price (longer = cheaper)"], ["fully untethered", "no cable"], ["ctrl \\+ fingers \\+ haptics", "fingers, vibration"], [" \\(standalone\\)", ""], ["6DoF \\+ room", "head, hands and room"], ["shard \\(Grab Interactable\\)", "stone (you can grab it)"], ["UI panel \\(world-space canvas\\)", "panel with buttons"], ["stone wall \\(no interactable\\)", "wall (does not react)"], ["floor \\(Teleportation Area\\)", "floor (you can land here)"], ["valid teleport destination.*", "You can jump there. Let go of the stick."], ["Every stage passes: the APK is running in XR on the headset", "Everything works. The game runs on the headset."], ["checks are tested in pipeline order.*", "Fix the first red box. Then build again."], ["^nothing — go measure$", "nowhere. All good!"], ["All checks pass", "Everything is fine"], ["^unchanged$", "same"], ["^modify$", "small changes"], ["^rework$", "build again"], ["^Rendering budget$", "Speed"], ["^Input & interaction$", "Touching things"], ["^Locomotion$", "Moving"], ["^UI$", "Menus and signs"], ["^Tracking & space$", "Room"], ["^Audio$", "Sound"], ["^Build & distribution$", "Build and share"], ["^Mobile / cardboard$", "Phone"], ["^WebXR$", "Web browser"], ["^Quest 3 MR mode$", "Quest 3 in MR"], ["relative to the Quest 3 build.*", "compared with your Quest 3 build"], ["^hover a cell$", "move the mouse over a box"], ["frames \\(24 refresh intervals shown\\)", "24 pictures in a row"], ["vsync every", "one picture every"], ["work bars start at.*", "blue = new picture · red = the old picture again"], ["frame time per frame \\(max of CPU, GPU\\)", "time for each picture"], ["(\\d+) of (\\d+) frames late.*", "$1 of $2"], ["^[\\d.]+ \\+ .*(ms|MPx).*$", ""], ["^pixels shaded.*", ""], ["→ every vsync", "→ in time"], ["^frame ([\\d.]+ ms)", "time for one picture: $1"], ["flat normals: every facet shows", ""], ["smooth normals: .*", ""], ["drag to orbit", "drag to turn"], ["Albedo only — flat normal.*", "Color only"], ["Same 2 triangles \\+ normal map", "Color + normal map"], ["The normal map itself.*", "The normal map"], ["Normal map OFF.*", "Normal map is off"], ["light from azimuth.*", "The light moves, the wall stays flat. All three have 2 triangles."], ["sun is behind you.*", ""], ["sun is outside the view", ""], ["Directional Light: Rotation X.*", ""], ["sun elevation (\\S+) · .*", "sun at $1"], ["^Exponential fog · ", ""], ["^f = 0\\.5 at (.*)", "half visible at $1"], ["^f < 0\\.05 beyond (.*)", "gone after $1"], ["^visibility f$", "visibility"], ["^Exponential.*", ""], ["^Linear$", ""], ["top-down · grid.*", "seen from above"], ["red outline = off-grid.*", "red line = does not fit · red area = a gap"], [" — each is a potential seam", ""], [" — invisible in the Scene view, obvious in the headset", " (you see them in the headset)"], ["^camera view · .*", ""], ["LOD Group bar.*", "full detail → simple → gone"], ["^LOD0 · ([\\d,]+) tris", "near: $1"], ["^LOD1 · ([\\d,]+)", "middle: $1"], ["^LOD2 · ([\\d,]+)", "far: $1"], ["^culled$", "gone"], ["of screen height", "of the picture"], ["triangles drawn vs distance", "triangles"], ["^([\\d,]+) of ([\\d,]+) — .*", "$1 of $2"], ["drag the camera · .*", "drag the player · dark blocks are walls"], ["outside frustum.*", "not in view: not drawn"], ["inside frustum but occluded.*", "behind a wall: left out"], ["occluded but still drawn.*", "behind a wall, but drawn: wasted"], ["top-down · azimuth", "seen from above"], ["side · elevation", "seen from the side"], ["±30° comfortable.*", ""], ["\\+15°/−20° comfortable.*", ""], ["resting gaze.*", "eyes at rest"], ["simulated headset pixels.*", "what the headset shows"], ["what the display can spend.*", ""], ["arcminutes", "size for the eye"], ["minimum for short labels", "only for single words"], ["comfortable body text", "easy to read"], ["headings, glanceable", "titles"], ["^illegible", "too small"], ["^readable$", "can be read"], ["Wrist panel grid", "Panel on the wrist"], ["small canvas on the wrist.*", "press it with the other hand"], ["Belt / holster slots", "Belt"], ["physical sockets.*", "reach down and grab"], ["Over-the-shoulder backpack", "Backpack"], ["reach behind the shoulder.*", "reach behind your shoulder"], ["Floating grid menu \\(lazy follow\\)", "Floating menu"], ["a panel at 1\\.5 m.*", "a panel in the air"], ["Physical shelf / pedestals in the world", "Shelf in the world"], ["items live as objects.*", "things stay in one place"], ["^Discoverability", "Easy to find"], ["^Capacity", "Space for many things"], ["^Immersion$", "Feels real"], ["^Seated-friendly", "Good when you sit"], ["^One-handed$", "Good with one hand"], ["^Speed to reach", "Quick"], ["^precision$", "exact"], ["^Fine$", "small"], ["^Medium$", "middle"], ["^Coarse$", "big"], ["Ray to a UI panel — or bring it closer", "Point at a panel"], ["Move the player closer first", "Walk closer first"], ["Ray: point and select", "Point"], ["Point, select, pull to hand", "Point and pull"], ["Direct grab", "Grab with the hand"], ["Poke the button", "Press with a finger"], ["commanded \\(SendHapticImpulse\\)", "what you ask for"], ["what the motor actually does", "what the hand feels"], ["^amplitude", "strength"], [" — right for .*", ""], ["BLOCKER — FIX NOW AT ANY FREQUENCY", "FIX NOW, ALWAYS"], ["LOG AND MOVE ON", "WRITE DOWN"], ["BATCH INTO NEXT ITERATION", "FIX LATER"], ["^severity.*", "how bad?"], ["^blocker$|^Blocker$", "very bad"], ["^major$|^Major$", "bad"], ["^minor$|^Minor$", "small"], ["^cosmetic$|^Cosmetic$", "only looks"], ["frequency — share of.*", "how many testers had the problem"], ["^frequency →.*", "how often?"], ["drag dots to re-rate", "drag the dots"], ["^θ = .*", ""], ["reticle: valid", "you can land here"], ["reticle: .*", "you cannot land here"], ["chasm \\(no teleport area\\)", "hole: no landing"], [" — valid teleport", ": good"], ["standing at A — aiming", "standing at A"], ["teleport applied", "jump"], ["screen darkness over time.*", "how dark the picture is"], ["constant velocity — .*", "even speed: easier for the body"], ["^accelerating.*|^decelerating.*", "the speed changes: hard for the body"], ["grey wedge = .*", "blue = what the player sees · green dots = still in view"], ["heading (\\S+)\\s+·\\s+(\\d+) snaps?", "$2 steps"], ["^(\\d+) × (\\d+°) = (\\d+°).*", "$1 steps of $2"], ["aperture", "opening"], ["Room-scale walking", "Walk for real"], ["Teleport \\(\\+ blink\\)", "Teleport"], ["Grab-and-pull", "Pull yourself along"], ["^Dash$", "Quick slide"], ["Smooth \\(joystick\\)", "Walk with the stick"], ["Vehicle / cockpit", "Drive a vehicle"], ["^Arm-swing$", "Swing your arms"], ["^Presence$", "Being there"], ["^Precision$", "Exact"], ["^Accessibility$", "For everybody"], ["click a cell to set.*", "5 = I feel great · 3 = I notice something · 2 = stop"], ["stop zone.*", "stop"], ["\\(n=\\d+\\)", ""], ["^Locomotion$", "Moving"], ["^Assets & VFX$", "World and effects"], ["MUSIC · .*", "MUSIC: from everywhere"], ["ambience bed: (.*) — .*", "ambience: $1"], ["level budget.*", "how loud"], ["^Music bed", "Music"], ["^Ambience bed", "Ambience"], ["^Spot emitters", "Sounds with a place"], ["^SFX: footsteps", "Footsteps"], ["^UI sounds", "Buttons"], ["^Voice: the guide", "Voice"], ["^voices ≈.*", ""], ["^footsteps: .*", "footsteps"], ["four repeats of the loop.*", "the sound plays four times · red line = where it starts again"], ["zoom: ±.*", "close view of one join"], ["^outgoing tail", "end"], ["^incoming head", "start"], ["^what plays.*", "what you hear"], ["^audible click at every repeat", "you hear a click every time"], ["^top-down view", "seen from above"], ["^ILD \\(dB\\)", "how much louder"], ["^level difference at.*", "louder in the nearer ear"], ["^frequency$", "low tone → high tone"], ["^ITD \\(max.*", "time between the ears"], ["^source .*", "sound"], ["^head shadow", "quieter side"], ["logarithmic — selected", "what you hear"], ["^(custom|linear) \\(for comparison\\)", ""], ["^volume \\(linear\\)", "volume"], ["^listener$", "you"], ["^distance from listener.*", "distance (meters)"], ["^([\\d.]+ Hz)\\s+·\\s+c =.*", "$1"], ["^λ = (.*)", "one wave = $1"], ["^one wavelength.*", ""], ["^zoom: three cycles", "three waves, close view"], ["^SFX$", "Effects"], ["^Master$", "All together"], ["^snapshot A", "exploring"], ["^snapshot B", "guide speaks"], ["^bars = blended.*", ""], ["^dark mode — .*", "it is dark"], ["^what each ear receives", "what each ear hears"], ["^beacon pulse every.*", "faster beeps = you are closer"], ["^ears cannot tell.*", ""], ["^press “Play trial”", "press “Play a sound”"], ["^what the ears receive", "what the ears hear"], ["^running statistics.*", "your results"], ["^MAE (.*)", "you miss by $1"], ["^front/back confusions.*", ""], ["^error history.*", ""], ["Press \"Boot finished\" to begin\\.", "Press the first button."], ["^Boot$", "App starts"], ["^Title$", "Start board"], ["^MountainPass$", "Pass"], ["^Paused$", "Break"], ["^boot finished$", "ready"], ["^portal \\[.*", "found a piece"], ["^final puzzle.*", "puzzle solved"], ["^back to title$", "again"], ["^Rare$", "rarely"], ["^Occasional$", "sometimes"], ["^Frequent$", "often"], ["^Always$", "always"], ["^Priority queue$", "fix in this order"], ["^click a cell to move.*", "click a box to move the bug"], ["realm", "zone"], ["HUD text", "Text"], ["Rune palette", "Colors"], ["[Rr]une", "stone"], ["unsorted tray — .*", "drag each note into a group"], ["^UI / controls", "Buttons"], ["^Wayfinding & teleport", "Finding the way"], ["^Puzzle feedback", "Puzzle"], ["^Audio & guidance", "Sound and guide"], ["P(\\d) · st(\\d)", "Player $1"], ["^setup/consent", "get ready"], ["^practice room", "practice"], ["^tasks \\(in headset\\)", "play"], ["^questionnaires \\+ interview", "questions"], ["^reset$", "clean up"], ["^confusable: .*", "look the same"], ["Deuteranopia \\(.*\\)|Deuteranopia", "Hardly sees green"], ["Protanopia \\(.*\\)|Protanopia", "Hardly sees red"], ["Tritanopia \\(.*\\)|Tritanopia", "Hardly sees blue"], [" — as this player sees it", ": what this player sees"], ["steps: 1 headset on.*", "1 headset on · 2 meet the guide · 3 first jump · 4 first grab · 5 first use · 6 first puzzle"], ["Text panel \\+ controller diagram", "Starts with text"], ["residual probability.*", "how likely is each problem?"], ["^Fallback plan for.*", "Your plan B:"], ["^smooth demo", "all goes well"], ["[Dd]river", "player"], ["narrator", "speaker"], ["green-grey", "green-gray"]].map(function(p){return[new RegExp(p[0],"g"),p[1]]});function TRX(t){if(typeof t!=='string')return t;TRL.forEach(function(p){t=t.replace(p[0],p[1])});return t}
+(function(){var d=Notes.draw.text;Notes.draw.text=function(c,t,x,y,o){t=TRX(String(t));if(t==='')return;return d.call(Notes.draw,c,t,x,y,o)};var r=Notes.readout;Notes.readout=function(p,i){var a=r(p,i),s=a.set;a.set=function(k,v){s(k,TRX(String(v)))};return a}})();
 
-</script>
-<script>
 /* ============================ Session 1 widgets ============================ */
 Notes.widget('w-tess', w => {
   const shape = Notes.select(w.controls, { label: 'Shape', options: ['Sphere', 'Torus', 'Cylinder'], value: 'Sphere', onChange: draw });
@@ -1663,46 +925,7 @@ Notes.widget('w-normal', w => {
   c.onResize = draw; draw();
 });
 
-Notes.widget('w-texmem', w => {
-  const formats = { 'ASTC 6×6 (3.56 bpp, Quest default)': 3.556, 'ASTC 4×4 (8 bpp, highest quality)': 8, 'ASTC 8×8 (2 bpp, distant detail)': 2, 'ETC2 RGB (4 bpp)': 4, 'ETC2 RGBA (8 bpp)': 8, 'RGB24 uncompressed (24 bpp)': 24, 'RGBA32 uncompressed (32 bpp)': 32 };
-  const res = Notes.slider(w.controls, { label: 'Resolution (square)', min: 7, max: 12, step: 1, value: 11, format: v => (1 << v) + ' × ' + (1 << v) + ' px', onInput: draw });
-  const fmt = Notes.select(w.controls, { label: 'Format on Quest (Android)', options: Object.keys(formats), value: 'ASTC 6×6 (3.56 bpp, Quest default)', onChange: draw });
-  const mips = Notes.toggle(w.controls, { label: 'Generate mipmaps (+33 %)', value: true, onChange: draw });
-  const maps = Notes.slider(w.controls, { label: 'Maps per material', min: 1, max: 5, step: 1, value: 4, format: v => ['albedo only', 'albedo + normal', '+ metallic/smooth', '+ occlusion', '+ emission'][v - 1], onInput: draw });
-  const mats = Notes.slider(w.controls, { label: 'Materials at this size in the scene', min: 1, max: 150, step: 1, value: 40, onInput: draw });
-  const c = Notes.canvas(w.stage, { aspect: 0.6 });
-  const ro = Notes.readout(w.readout, { 'One texture': '', 'One material': '', 'Scene total': '' });
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx; const px = 1 << res.value; const bpp = formats[fmt.value]; const mipF = mips.value ? 4 / 3 : 1;
-    const bytes = px * px * bpp / 8 * mipF; const MB = bytes / 1048576; const matMB = MB * maps.value; const totalMB = matMB * mats.value;
-    const rawMB = px * px * 32 / 8 * mipF / 1048576;
-    // mip chain
-    const cw = Math.min(c.w * 0.40, (c.h - 100) * 0.62); const levels = res.value + 1;
-    Notes.draw.text(ctx, 'mip chain: ' + (mips.value ? levels + ' levels' : 'level 0 only') + ' (' + px + ' → 1 px)', 14, 22, { size: 12, weight: '700', color: '#1d2233' });
-    let x = 14, y = 34, s = cw;
-    for (let lvl = 0; lvl < levels && s >= 1.5; lvl++) {
-      if (lvl === 1 && !mips.value) break;
-      ctx.fillStyle = lvl % 2 ? '#dfe4fb' : '#c9d0ee'; ctx.fillRect(x, y, s, s); ctx.strokeStyle = '#3b4fd8'; ctx.strokeRect(x + .5, y + .5, s - 1, s - 1);
-      if (s > 26) Notes.draw.text(ctx, (px >> lvl) + '²', x + s / 2, y + s / 2 + 4, { size: Math.min(12, s / 3), align: 'center', color: '#1d2233', mono: true });
-      if (lvl === 0) { y += s + 6; x = 14; } else { x += s + 3; }
-      s = s / 2;
-    }
-    Notes.draw.text(ctx, mips.value ? 'all smaller levels together = ⅓ of level 0' : 'no mips: shimmering at distance', 14, c.h - 12, { size: 11, color: '#7b819a' });
-    // bars
-    const bx = c.w * 0.5, bw = c.w - bx - 20; const rows = [['this texture, ' + fmt.value.split(' (')[0], MB, '#3b4fd8'], ['same texture, RGBA32', rawMB, '#c2334d'], ['one material (' + maps.value + ' maps)', matMB, '#0f8b8d'], ['scene (' + mats.value + ' materials)', totalMB, '#b26a00']];
-    const maxV = Math.max(totalMB, 700); let ry = 50;
-    Notes.draw.text(ctx, 'memory (MB, log scale)', bx, 22, { size: 12, weight: '700', color: '#1d2233' });
-    const lg = v => Math.log10(Math.max(v, 0.01) + 1) / Math.log10(maxV + 1);
-    rows.forEach(r => { Notes.draw.text(ctx, r[0], bx, ry - 4, { size: 11, color: '#4a5169' }); ctx.fillStyle = '#eef0fd'; ctx.fillRect(bx, ry, bw, 18); ctx.fillStyle = r[2]; ctx.fillRect(bx, ry, bw * lg(r[1]), 18); Notes.draw.text(ctx, (r[1] >= 100 ? r[1].toFixed(0) : r[1].toFixed(2)) + ' MB', bx + bw - 6, ry + 13, { size: 11, align: 'right', weight: '700', color: '#1d2233', mono: true, bg: 'rgba(255,255,255,.75)' }); ry += 44; });
-    const lx = bx + bw * lg(512); ctx.strokeStyle = '#c2334d'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(lx, 34); ctx.lineTo(lx, ry - 14); ctx.stroke(); ctx.setLineDash([]);
-    Notes.draw.text(ctx, '┆ ≈ 512 MB: a comfortable ceiling for all textures in one Quest scene', bx, ry + 2, { size: 10, color: '#c2334d' });
-    Notes.live.set('texMB', MB.toFixed(2));
-    ro.set('One texture', MB.toFixed(2) + ' MB (' + px + '², ' + bpp + ' bpp' + (mips.value ? ', +mips' : '') + ') — ' + (rawMB / MB).toFixed(1) + '× smaller than uncompressed');
-    ro.set('One material', matMB.toFixed(1) + ' MB for ' + maps.value + ' map' + (maps.value > 1 ? 's' : ''));
-    ro.set('Scene total', totalMB.toFixed(0) + ' MB — ' + (totalMB > 1024 ? 'will not fit: halve Max Size or use a smaller ASTC block' : totalMB > 512 ? 'risky: expect memory pressure and long load times' : 'fine for Quest 3'));
-  }
-  c.onResize = draw; draw();
-});
+
 
 /* ============================ Session 2 widgets ============================ */
 Notes.widget('w-snap', w => {
@@ -1801,7 +1024,7 @@ Notes.widget('w-fog', w => {
     Notes.draw.text(ctx, mode.value + ' fog · ' + mood.value, 10, 18, { size: 12, weight: '700', color: '#1d2233', bg: 'rgba(255,255,255,.8)' });
     const d50 = mode.value === 'Linear' ? end.value - 0.5 * (end.value - start.value) : mode.value === 'Exponential' ? Math.LN2 / dens.value : Math.sqrt(Math.LN2) / dens.value;
     const d05 = mode.value === 'Linear' ? end.value : mode.value === 'Exponential' ? Math.log(20) / dens.value : Math.sqrt(Math.log(20)) / dens.value;
-    const series = [['Linear', d => Notes.clamp((end.value - d) / Math.max(1, end.value - start.value), 0, 1), '#b26a00'], ['Exponential', d => Math.exp(-dens.value * d), '#3b4fd8'], ['Exponential squared', d => Math.exp(-Math.pow(dens.value * d, 2)), '#0f8b8d']].map(s => ({ f: s[1], color: s[2], label: s[0] + (s[0] === mode.value ? '  ◀ active' : ''), width: s[0] === mode.value ? 3 : 1.2, dash: s[0] === mode.value ? null : [4, 3] }));
+    const series = [['Linear', d => Notes.clamp((end.value - d) / Math.max(1, end.value - start.value), 0, 1), '#b26a00'], ['Exponential', d => Math.exp(-dens.value * d), '#3b4fd8'], ['Exponential squared', d => Math.exp(-Math.pow(dens.value * d, 2)), '#0f8b8d']].filter(s => s[0] === mode.value).map(s => ({ f: s[1], color: s[2], label: s[0] + (s[0] === mode.value ? '  ◀ active' : ''), width: s[0] === mode.value ? 3 : 1.2, dash: s[0] === mode.value ? null : [4, 3] }));
     Notes.draw.plot(ctx, { x: 52, y: sh + 14, w: c.w - 70, h: c.h - sh - 52 }, { x0: 0, x1: 150, y0: 0, y1: 1, series, marks: [{ x: Math.min(150, d50), y: 0.5, label: 'f = 0.5 at ' + d50.toFixed(0) + ' m', vline: true }, { x: Math.min(150, d05), y: 0.05, label: 'f < 0.05 beyond ' + d05.toFixed(0) + ' m', color: '#7b819a', noDot: true, vline: true }], xlabel: 'distance from camera (m)', ylabel: 'visibility f', xfmt: v => v.toFixed(0), yfmt: v => v.toFixed(1) });
     Notes.live.set('fogD50', d50.toFixed(0));
     ro.set('Half visibility (f = 0.5)', d50.toFixed(0) + ' m');
@@ -1971,202 +1194,17 @@ Notes.widget('w-lod', w => {
   c.onResize = draw; draw();
 });
 
-Notes.widget('w-lightmap', w => {
-  const objs = { 'Ruin wall 6 × 3 × 0.5 m': [6, 3, 0.5], 'Forest floor tile 10 × 0.2 × 10 m': [10, 0.2, 10], 'Stone pillar 0.6 × 4 × 0.6 m': [0.6, 4, 0.6], 'Statue base 1.2 × 0.8 × 1.2 m': [1.2, 0.8, 1.2], 'Cliff piece 20 × 12 × 6 m': [20, 12, 6] };
-  const obj = Notes.select(w.controls, { label: 'Object (box approximation)', options: Object.keys(objs), value: 'Ruin wall 6 × 3 × 0.5 m', onChange: draw });
-  const res = Notes.slider(w.controls, { label: 'Lightmap Resolution', min: 2, max: 60, step: 1, value: 20, unit: 'texels/unit', help: 'Unity default 40 (PC). Quest: about 5–20.', onInput: draw });
-  const scale = Notes.slider(w.controls, { label: 'Scale In Lightmap (this object)', min: 0.1, max: 4, step: 0.1, value: 1, onInput: draw });
-  const sizes = [512, 1024, 2048];
-  const size = Notes.slider(w.controls, { label: 'Max Lightmap Size', min: 0, max: 2, step: 1, value: 1, format: v => sizes[v] + ' px', onInput: draw });
-  const count = Notes.slider(w.controls, { label: 'Objects like this in the scene', min: 1, max: 300, step: 1, value: 40, onInput: draw });
-  const c = Notes.canvas(w.stage, { aspect: 0.6 });
-  const ro = Notes.readout(w.readout, { 'Surface area': '', 'Texels for this object': '', 'Lightmaps needed': '', 'Bake time & memory (relative)': '' });
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx; const [a, b, d] = objs[obj.value]; const area = 2 * (a * b + b * d + d * a);
-    const eff = res.value * scale.value; const texels = area * eff * eff; const side = Math.sqrt(texels); const S = sizes[size.value];
-    const cap = S * S * 0.7;                              // ~70 % packing efficiency with padding
-    let perMap = Math.max(0, Math.floor(cap / texels));
-    const texelCm = 100 / eff;
-    // atlas on the left
-    const A = Math.min(c.h - 60, c.w * 0.5); const ax = 14, ay = 36;
-    ctx.fillStyle = '#f4f5f9'; ctx.fillRect(ax, ay, A, A); ctx.strokeStyle = '#1d2233'; ctx.strokeRect(ax + .5, ay + .5, A - 1, A - 1);
-    const cs = Math.min(A, side / S * A / Math.sqrt(0.7)); let placed = 0, px = ax + 2, py = ay + 2;
-    if (cs >= 1.5 && cs <= A) perMap = Math.pow(Math.floor((A - 4) / cs), 2);
-    const maps = perMap > 0 ? Math.ceil(count.value / perMap) : count.value;
-    if (cs >= 1.5) while (placed < count.value && py + cs <= ay + A) { ctx.fillStyle = placed % 2 ? '#c9d0ee' : '#a9b4e6'; ctx.fillRect(px, py, cs - 1, cs - 1); placed++; px += cs; if (px + cs > ax + A) { px = ax + 2; py += cs; } }
-    Notes.draw.text(ctx, 'one ' + S + '² lightmap · ' + Math.min(placed, count.value) + ' of ' + count.value + ' charts fit', ax, 24, { size: 12, weight: '700', color: '#1d2233' });
-    if (cs < 1.5) Notes.draw.text(ctx, 'charts too small to draw (' + perMap.toLocaleString() + ' fit)', ax + A / 2, ay + A / 2, { size: 11, align: 'center', color: '#7b819a' });
-    if (texels > cap) Notes.draw.text(ctx, 'one object exceeds a whole lightmap!', ax + A / 2, ay + A / 2, { size: 12, align: 'center', weight: '700', color: '#c2334d', bg: '#fff' });
-    // 1 m patch on the right
-    const rx = ax + A + 30, rw = c.w - rx - 14, P = Math.min(rw, A * 0.62); const ry = ay;
-    Notes.draw.text(ctx, '1 m × 1 m of surface at ' + eff.toFixed(1) + ' texels/unit', rx, 24, { size: 12, weight: '700', color: '#1d2233' });
-    ctx.fillStyle = '#fff5e0'; ctx.fillRect(rx, ry, P, P); ctx.strokeStyle = '#b26a00'; ctx.lineWidth = 1; const n = Math.min(60, Math.max(1, Math.round(eff)));
-    for (let i = 0; i <= n; i++) { const t = i / n * P; ctx.beginPath(); ctx.moveTo(rx + t, ry); ctx.lineTo(rx + t, ry + P); ctx.moveTo(rx, ry + t); ctx.lineTo(rx + P, ry + t); ctx.stroke(); }
-    ctx.strokeStyle = '#1d2233'; ctx.strokeRect(rx + .5, ry + .5, P - 1, P - 1);
-    Notes.draw.text(ctx, 'texel = ' + texelCm.toFixed(1) + ' cm — the smallest shadow detail the bake can hold', rx, ry + P + 16, { size: 11, color: '#4a5169' });
-    Notes.draw.text(ctx, eff < 6 ? 'coarse: soft blobs, fine for distant cliffs' : eff < 25 ? 'typical Quest range for walls and floors' : 'PC-class detail: bake time and memory climb fast', rx, ry + P + 32, { size: 11, color: eff < 25 ? '#2f8f4e' : '#c2334d', weight: '600' });
-    const relBake = Math.pow(eff / 10, 2); const memMB = maps * S * S * 1 / 1048576;   // ≈ 1 byte/texel compressed
-    Notes.live.set('lmTexels', Math.round(texels).toLocaleString());
-    ro.set('Surface area', area.toFixed(1) + ' m²');
-    ro.set('Texels for this object', Math.round(texels).toLocaleString() + ' (≈ ' + side.toFixed(0) + ' × ' + side.toFixed(0) + ') = ' + (texels / (S * S) * 100).toFixed(1) + '% of one ' + S + '² lightmap');
-    ro.set('Lightmaps needed', maps + ' × ' + S + '² for ' + count.value + ' objects (' + perMap.toLocaleString() + ' per map) ≈ ' + memMB.toFixed(1) + ' MB compressed');
-    ro.set('Bake time & memory (relative)', relBake.toFixed(2) + '× a 10 texels/unit bake — ' + (relBake > 4 ? 'lower the resolution; raise Scale In Lightmap only on hero surfaces' : 'reasonable'));
-  }
-  c.onResize = draw; draw();
-});
 
-Notes.widget('w-batch', w => {
-  const trees = Notes.slider(w.controls, { label: 'Trees (2 materials: bark, leaves)', min: 0, max: 400, step: 1, value: 200, onInput: draw });
-  const rocks = Notes.slider(w.controls, { label: 'Rocks (4 meshes, 1 material)', min: 0, max: 300, step: 1, value: 120, onInput: draw });
-  const ruins = Notes.slider(w.controls, { label: 'Ruin kit pieces (6 meshes, 1 atlas material)', min: 0, max: 200, step: 1, value: 80, onInput: draw });
-  const props = Notes.slider(w.controls, { label: 'Unique dynamic props', min: 0, max: 100, step: 1, value: 25, onInput: draw });
-  const sb = Notes.toggle(w.controls, { label: 'Static batching (Batching Static flag)', value: false, onChange: draw });
-  const gi = Notes.toggle(w.controls, { label: 'GPU instancing (RenderMeshInstanced / Terrain)', value: false, onChange: draw });
-  const srp = Notes.toggle(w.controls, { label: 'SRP Batcher (URP default)', value: true, onChange: draw });
-  const c = Notes.canvas(w.stage, { aspect: 0.46 });
-  const ro = Notes.readout(w.readout, { 'Draw calls': '', 'Render-thread CPU estimate': '', 'Static batching memory': '', 'Verdict': '' });
-  const V = { tree: 1800, rock: 350, ruin: 2400, prop: 900 };
-  function calc() {
-    const none = { trees: trees.value * 2, rocks: rocks.value, ruins: ruins.value, props: props.value };
-    const cur = Object.assign({}, none);
-    if (sb.value) { cur.trees = trees.value ? 2 * Math.ceil(trees.value / Math.floor(64000 / V.tree)) : 0; cur.rocks = rocks.value ? Math.ceil(rocks.value / Math.floor(64000 / V.rock)) : 0; cur.ruins = ruins.value ? Math.ceil(ruins.value / Math.floor(64000 / V.ruin)) : 0; }
-    else if (gi.value) { cur.trees = Math.min(trees.value, 3) * 2; cur.rocks = Math.min(rocks.value, 4); cur.ruins = Math.min(ruins.value, 6); }
-    const sum = o => o.trees + o.rocks + o.ruins + o.props;
-    const perDraw = srp.value ? 0.012 : 0.035;              // ms per draw, illustrative
-    const mem = sb.value ? (trees.value * V.tree + rocks.value * V.rock + ruins.value * V.ruin) * 32 / 1048576 : 0;
-    return { none, cur, total0: sum(none), total: sum(cur), ms0: sum(none) * 0.035, ms: sum(cur) * perDraw, mem };
-  }
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx; const R = calc();
-    const cats = [['trees', '#2f8f4e'], ['rocks', '#7b819a'], ['ruins', '#b26a00'], ['props', '#5b3fa8']];
-    const maxV = Math.max(R.total0, 300) * 1.05; const x0 = 150, bw = c.w - x0 - 130;
-    const rows = [['no batching', R.none, R.total0], ['your settings', R.cur, R.total]];
-    rows.forEach(([lab, o, tot], i) => { const y = 40 + i * 64; Notes.draw.text(ctx, lab, x0 - 10, y + 17, { size: 12, align: 'right', weight: '700', color: '#1d2233' }); let x = x0; cats.forEach(([k, col]) => { const ww = o[k] / maxV * bw; ctx.fillStyle = col; ctx.fillRect(x, y, ww, 26); if (ww > 34) Notes.draw.text(ctx, o[k], x + ww / 2, y + 17, { size: 10.5, align: 'center', color: '#fff', weight: '700' }); x += ww; }); Notes.draw.text(ctx, tot + ' draw calls', x + 8, y + 17, { size: 12, weight: '700', color: '#1d2233', mono: true }); });
-    const gx = x0 + 200 / maxV * bw; ctx.strokeStyle = '#c2334d'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(gx, 30); ctx.lineTo(gx, 170); ctx.stroke(); ctx.setLineDash([]);
-    Notes.draw.text(ctx, '≈ 200: a common Quest comfort line (low hundreds)', gx, 26, { size: 10, align: 'center', color: '#c2334d', bg: '#fff' });
-    let lx = x0; cats.forEach(([k, col]) => { ctx.fillStyle = col; ctx.fillRect(lx, 178, 12, 12); Notes.draw.text(ctx, k, lx + 16, 188, { size: 11, color: '#4a5169' }); lx += 80; });
-    // CPU time bars
-    const cy = 215; const budget = 13.9; const mx = Math.max(R.ms0, budget) * 1.05;
-    [['nothing batched, no SRP', R.ms0, '#9aa0b8'], ['your settings', R.ms, R.ms > budget * 0.6 ? '#c2334d' : '#3b4fd8']].forEach(([lab, ms, col], i) => { const y = cy + i * 40; Notes.draw.text(ctx, lab, x0 - 10, y + 13, { size: 11, align: 'right', color: '#4a5169' }); ctx.fillStyle = '#eef0fd'; ctx.fillRect(x0, y, bw, 18); ctx.fillStyle = col; ctx.fillRect(x0, y, Math.min(bw, ms / mx * bw), 18); Notes.draw.text(ctx, ms.toFixed(1) + ' ms', x0 + Math.min(bw, ms / mx * bw) + 6, y + 13, { size: 11, weight: '700', mono: true, color: '#1d2233' }); });
-    const bx = x0 + budget / mx * bw; if (bx < x0 + bw) { ctx.strokeStyle = '#c2334d'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(bx, cy - 8); ctx.lineTo(bx, cy + 60); ctx.stroke(); ctx.setLineDash([]); Notes.draw.text(ctx, '13.9 ms whole-frame budget', bx + 4, cy - 12, { size: 10, color: '#c2334d' }); }
-    Notes.draw.text(ctx, 'render-thread time spent issuing draws (illustrative: 0.035 ms per draw, 0.012 ms with SRP Batcher)', x0, c.h - 8, { size: 10, color: '#7b819a' });
-    ro.set('Draw calls', R.total + ' (from ' + R.total0 + ' without batching) — ' + (R.total0 ? Math.round((1 - R.total / R.total0) * 100) : 0) + '% fewer');
-    ro.set('Render-thread CPU estimate', R.ms.toFixed(1) + ' ms of a 13.9 ms frame' + (srp.value ? ' (SRP Batcher makes each draw cheap; count unchanged by it)' : ' — turn the SRP Batcher back on'));
-    ro.set('Static batching memory', sb.value ? '+' + R.mem.toFixed(1) + ' MB of duplicated vertex data' : 'none (static batching off)');
-    ro.set('Verdict', R.total > 600 ? 'CPU-bound territory: share materials, mark static, bake occlusion' : R.total > 250 ? 'borderline — fine if scripts are light' : 'comfortable; look at the GPU side next');
-  }
-  c.onResize = draw; draw();
-});
+
+
 
 /* ============================ Session 4 widgets ============================ */
-Notes.widget('w-compare', w => {
-  const data = [
-    { n: 'Oak tree (40 instances)', tB: 240, tA: 48, dB: 80, dA: 6, gB: 3.4, gA: 1.0, fix: 'LOD Group + billboard, shared bark/leaf materials' },
-    { n: 'Ruin kit (60 pieces)', tB: 90, tA: 60, dB: 60, dA: 5, gB: 1.6, gA: 0.7, fix: 'atlas material, Batching Static, occlusion bake' },
-    { n: 'Hero statue', tB: 250, tA: 30, dB: 4, dA: 2, gB: 1.2, gA: 0.4, fix: 'decimate 240k→30k, 4K→1K ASTC textures, normal map' }
-  ];
-  let cur = 0;
-  const sel = Notes.select(w.controls, { label: 'Object being edited', options: data.map(o => o.n), value: data[0].n, onChange: v => { cur = data.findIndex(o => o.n === v); load(); draw(); } });
-  const tB = Notes.slider(w.controls, { label: 'Triangles before (k)', min: 1, max: 600, step: 1, value: 0, onInput: v => { data[cur].tB = v; draw(); } });
-  const tA = Notes.slider(w.controls, { label: 'Triangles after (k)', min: 1, max: 600, step: 1, value: 0, onInput: v => { data[cur].tA = v; draw(); } });
-  const dB = Notes.slider(w.controls, { label: 'Draw calls before', min: 1, max: 300, step: 1, value: 0, onInput: v => { data[cur].dB = v; draw(); } });
-  const dA = Notes.slider(w.controls, { label: 'Draw calls after', min: 1, max: 300, step: 1, value: 0, onInput: v => { data[cur].dA = v; draw(); } });
-  const gB = Notes.slider(w.controls, { label: 'Frame-time share before (ms)', min: 0, max: 8, step: 0.1, value: 0, onInput: v => { data[cur].gB = v; draw(); } });
-  const gA = Notes.slider(w.controls, { label: 'Frame-time share after (ms)', min: 0, max: 8, step: 0.1, value: 0, onInput: v => { data[cur].gA = v; draw(); } });
-  const base = Notes.slider(w.controls, { label: 'Rest of the frame (ms)', min: 2, max: 14, step: 0.1, value: 7.5, onInput: draw });
-  const hz = Notes.select(w.controls, { label: 'Target refresh', options: ['72 Hz', '90 Hz', '120 Hz'], value: '72 Hz', onChange: draw });
-  function load() { const o = data[cur]; tB.value = o.tB; tA.value = o.tA; dB.value = o.dB; dA.value = o.dA; gB.value = o.gB; gA.value = o.gA; }
-  load();
-  const c = Notes.canvas(w.stage, { aspect: 0.5 });
-  const ro = Notes.readout(w.readout, { 'Totals': '', 'Estimated frame time': '', 'Verdict': '', 'Draft sentence': '' });
-  const pct = (b, a) => b ? ((a - b) / b * 100) : 0;
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx; const refresh = parseInt(hz.value, 10); const budget = 1000 / refresh;
-    const tw = c.w * 0.62; const cols = [0, 0.34, 0.56, 0.78].map(f => 12 + f * tw); const rowH = 34; let y = 30;
-    ['Object', 'Triangles (k)', 'Draw calls', 'Frame share (ms)'].forEach((h, i) => Notes.draw.text(ctx, h, cols[i], y, { size: 11.5, weight: '700', color: '#2a3aa6' }));
-    ctx.strokeStyle = '#e3e6ef'; ctx.beginPath(); ctx.moveTo(12, y + 8); ctx.lineTo(tw, y + 8); ctx.stroke();
-    const cell = (x, yy, b, a, d) => { const p = pct(b, a); Notes.draw.text(ctx, b.toFixed(d) + ' → ' + a.toFixed(d), x, yy, { size: 11.5, mono: true, color: '#1d2233' }); Notes.draw.text(ctx, (p > 0 ? '+' : '') + p.toFixed(0) + '%', x, yy + 13, { size: 10.5, weight: '700', color: p < 0 ? '#2f8f4e' : p > 0 ? '#c2334d' : '#7b819a' }); };
-    let T = { tB: 0, tA: 0, dB: 0, dA: 0, gB: 0, gA: 0 };
-    data.forEach((o, i) => { y += rowH + 8; const yy = y; if (i === cur) { ctx.fillStyle = '#eef0fd'; ctx.fillRect(8, yy - 14, tw - 8, rowH + 4); } Notes.draw.text(ctx, o.n, cols[0], yy, { size: 11.5, weight: '600', color: '#1d2233' }); Notes.draw.text(ctx, o.fix, cols[0], yy + 13, { size: 9.5, color: '#7b819a' }); cell(cols[1], yy, o.tB, o.tA, 0); cell(cols[2], yy, o.dB, o.dA, 0); cell(cols[3], yy, o.gB, o.gA, 1); Object.keys(T).forEach(k => T[k] += o[k]); });
-    y += rowH + 8; ctx.strokeStyle = '#cfd4e3'; ctx.beginPath(); ctx.moveTo(12, y - 14); ctx.lineTo(tw, y - 14); ctx.stroke();
-    Notes.draw.text(ctx, 'Total (3 objects)', cols[0], y, { size: 11.5, weight: '700' }); cell(cols[1], y, T.tB, T.tA, 0); cell(cols[2], y, T.dB, T.dA, 0); cell(cols[3], y, T.gB, T.gA, 1);
-    // bars on the right
-    const bx = tw + 30, bw = c.w - bx - 16; const msB = base.value + T.gB, msA = base.value + T.gA; const mx = Math.max(msB, budget) * 1.15;
-    Notes.draw.text(ctx, 'frame time (ms) vs ' + budget.toFixed(1) + ' ms budget at ' + refresh + ' Hz', bx, 30, { size: 11.5, weight: '700', color: '#2a3aa6' });
-    [['before', msB, '#c2334d'], ['after', msA, msA <= budget ? '#2f8f4e' : '#b26a00']].forEach(([lab, ms, col], i) => { const yy = 60 + i * 70; Notes.draw.text(ctx, lab, bx, yy - 6, { size: 11, color: '#4a5169' }); ctx.fillStyle = '#eef0fd'; ctx.fillRect(bx, yy, bw, 26); ctx.fillStyle = '#d5d8e4'; ctx.fillRect(bx, yy, base.value / mx * bw, 26); ctx.fillStyle = col; ctx.fillRect(bx + base.value / mx * bw, yy, (ms - base.value) / mx * bw, 26); Notes.draw.text(ctx, ms.toFixed(1) + ' ms → ' + Math.min(refresh, 1000 / ms).toFixed(0) + ' fps', bx + bw - 6, yy + 18, { size: 11.5, align: 'right', weight: '700', mono: true, color: '#1d2233', bg: 'rgba(255,255,255,.8)' }); });
-    const lx = bx + budget / mx * bw; ctx.strokeStyle = '#c2334d'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(lx, 48); ctx.lineTo(lx, 200); ctx.stroke(); ctx.setLineDash([]);
-    Notes.draw.text(ctx, 'budget', lx, 212, { size: 10, align: 'center', color: '#c2334d' });
-    Notes.draw.text(ctx, 'grey = rest of the frame · colour = these three objects', bx, c.h - 10, { size: 10, color: '#7b819a' });
-    ro.set('Totals', 'tris ' + T.tB + 'k → ' + T.tA + 'k (' + pct(T.tB, T.tA).toFixed(0) + '%) · draws ' + T.dB + ' → ' + T.dA + ' (' + pct(T.dB, T.dA).toFixed(0) + '%) · ms ' + T.gB.toFixed(1) + ' → ' + T.gA.toFixed(1));
-    ro.set('Estimated frame time', msB.toFixed(1) + ' ms → ' + msA.toFixed(1) + ' ms (' + pct(msB, msA).toFixed(0) + '%); on device a missed budget shows as stale frames, not a smooth lower fps');
-    ro.set('Verdict', msA <= budget * 0.85 ? 'under budget with headroom for Topic 4 UI and Topic 6 audio' : msA <= budget ? 'just inside budget — thermal throttling will push it over; keep going' : 'still over budget: the rest of the frame (' + base.value.toFixed(1) + ' ms) is now the problem — profile it');
-    const o = data[cur];
-    ro.set('Draft sentence', '“' + o.n + ': ' + o.fix + ' reduced triangles by ' + Math.abs(pct(o.tB, o.tA)).toFixed(0) + '% and draw calls by ' + Math.abs(pct(o.dB, o.dA)).toFixed(0) + '%, cutting its frame-time share from ' + o.gB.toFixed(1) + ' to ' + o.gA.toFixed(1) + ' ms on Quest 3 at ' + refresh + ' Hz over the same 20 s path.”');
-  }
-  c.onResize = draw; draw();
-});
 
-Notes.widget('w-budget', w => {
-  const hz = Notes.select(w.controls, { label: 'Refresh rate', options: ['72 Hz', '90 Hz', '120 Hz'], value: '72 Hz', onChange: draw });
-  const cpu = [['Scripts & gameplay', 2.0, 8], ['Physics', 0.8, 5], ['Rendering: culling + draw submission', 3.5, 10], ['Other (animation, audio, GC)', 0.7, 4]].map(([l, v, m]) => ({ l, s: Notes.slider(w.controls, { label: 'CPU · ' + l, min: 0, max: m, step: 0.1, value: v, unit: 'ms', onInput: draw }) }));
-  const gpu = [['Vertex work (triangles)', 2.5, 8], ['Fragment work (fill, overdraw, shaders)', 5.5, 12], ['Post-processing & compositor', 1.2, 4]].map(([l, v, m]) => ({ l, s: Notes.slider(w.controls, { label: 'GPU · ' + l, min: 0, max: m, step: 0.1, value: v, unit: 'ms', onInput: draw }) }));
-  const c = Notes.canvas(w.stage, { aspect: 0.5 });
-  const ro = Notes.readout(w.readout, { 'CPU / GPU totals': '', 'Bound by': '', 'Headroom': '', 'First thing to try': '' });
-  const colsC = ['#3b4fd8', '#5b3fa8', '#0f8b8d', '#9aa0b8'], colsG = ['#b26a00', '#c2334d', '#7b819a'];
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx; const budget = 1000 / parseInt(hz.value, 10);
-    const cT = cpu.reduce((s, o) => s + o.s.value, 0), gT = gpu.reduce((s, o) => s + o.s.value, 0); const frame = Math.max(cT, gT);
-    const mx = Math.max(cT, gT, budget) * 1.12; const x0 = 70, bw = c.w - x0 - 20;
-    const bar = (items, cols, y, label, tot) => { Notes.draw.text(ctx, label, x0 - 10, y + 22, { size: 13, align: 'right', weight: '700', color: '#1d2233' }); let x = x0; items.forEach((o, i) => { const ww = o.s.value / mx * bw; ctx.fillStyle = cols[i]; ctx.fillRect(x, y, ww, 34); if (ww > 44) Notes.draw.text(ctx, o.s.value.toFixed(1), x + ww / 2, y + 21, { size: 11, align: 'center', color: '#fff', weight: '700', mono: true }); x += ww; }); Notes.draw.text(ctx, tot.toFixed(1) + ' ms', x + 8, y + 22, { size: 12, weight: '700', mono: true, color: tot > budget ? '#c2334d' : '#1d2233' }); };
-    bar(cpu, colsC, 40, 'CPU', cT); bar(gpu, colsG, 110, 'GPU', gT);
-    const bx = x0 + budget / mx * bw; ctx.strokeStyle = '#c2334d'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(bx, 24); ctx.lineTo(bx, 156); ctx.stroke(); ctx.setLineDash([]);
-    Notes.draw.text(ctx, budget.toFixed(1) + ' ms budget', bx, 18, { size: 11, align: 'center', weight: '700', color: '#c2334d', bg: '#fff' });
-    let ly = 178, lx = x0; const leg = (items, cols) => items.forEach((o, i) => { ctx.fillStyle = cols[i]; ctx.fillRect(lx, ly, 11, 11); Notes.draw.text(ctx, o.l, lx + 15, ly + 10, { size: 10.5, color: '#4a5169' }); lx += 15 + o.l.length * 6.1 + 18; if (lx > c.w - 200) { lx = x0; ly += 18; } });
-    leg(cpu, colsC); lx = x0; ly += 18; leg(gpu, colsG);
-    Notes.draw.text(ctx, 'frame ≈ max(CPU, GPU) because the two pipelines overlap; the shorter side is invisible until it becomes the longer one', x0, c.h - 8, { size: 10.5, color: '#7b819a' });
-    const bound = cT > gT ? 'CPU' : 'GPU'; const gap = Math.abs(cT - gT);
-    const big = (bound === 'CPU' ? cpu : gpu).slice().sort((a, b) => b.s.value - a.s.value)[0].l;
-    const advice = { 'Scripts & gameplay': 'profile Update loops: cache components, avoid per-frame allocations and Find calls', 'Physics': 'fewer mesh colliders, simpler shapes, lower Fixed Timestep rate', 'Rendering: culling + draw submission': 'cut draw calls: shared materials, static batching, SRP Batcher, occlusion culling', 'Other (animation, audio, GC)': 'fewer animators, pooled objects, no string concatenation per frame', 'Vertex work (triangles)': 'LOD Groups, billboards, shorter far plane, decimate hero meshes', 'Fragment work (fill, overdraw, shaders)': 'lower render scale, fewer transparent layers, Simple Lit for filler, bake lights', 'Post-processing & compositor': 'disable post-processing on Quest (no bloom/AO), MSAA 4× at most' }[big];
-    Notes.live.set('budgetMs', frame.toFixed(1));
-    ro.set('CPU / GPU totals', cT.toFixed(1) + ' ms / ' + gT.toFixed(1) + ' ms → frame ≈ ' + frame.toFixed(1) + ' ms');
-    ro.set('Bound by', bound + ' (leads by ' + gap.toFixed(1) + ' ms)' + (gap < 1 ? ' — nearly balanced: improvements on either side will show' : ' — work on the ' + (bound === 'CPU' ? 'GPU' : 'CPU') + ' changes nothing until this gap closes'));
-    ro.set('Headroom', frame <= budget ? (budget - frame).toFixed(1) + ' ms spare (' + Math.round((budget - frame) / budget * 100) + '%)' + ((budget - frame) / budget < 0.2 ? ' — too little for heat and hitches' : '') : 'over by ' + (frame - budget).toFixed(1) + ' ms: stale frames every frame');
-    ro.set('First thing to try', big + ' is the largest ' + bound + ' item → ' + advice);
-  }
-  c.onResize = draw; draw();
-});
+
+
 
 Notes.widget('w-cards', w => {
-  const cards = [
-    [1, 'Immersion vs presence — which one do you control?', 'Immersion: objective, measurable system property (FOV, Hz, tracking, audio). Presence: the user\'s subjective sense of being there. You control immersion to earn presence.'],
-    [1, 'What is motion-to-photon latency and the threshold that matters?', 'Delay from head motion to the updated image reaching the eyes. About 20 ms is where most users stop noticing; error = angular velocity × latency.'],
-    [1, 'Frame budgets on Quest 3 at 72 / 90 / 120 Hz?', '13.9 ms / 11.1 ms / 8.3 ms per frame, both eyes, on a mobile GPU.'],
-    [1, '3DoF vs 6DoF tracking', '3DoF: rotation only (pitch, yaw, roll) from an IMU. 6DoF: rotation plus position — lean, crouch, walk. Quest 3 is 6DoF via inside-out camera SLAM plus IMU.'],
-    [1, 'Unity\'s coordinate system and unit', 'Left-handed, Y up, Z forward; 1 unit = 1 metre. In VR the player\'s body is the ruler, so scale errors are obvious.'],
-    [1, 'What is the vergence–accommodation conflict and the design rule it implies?', 'Eyes converge on a virtual object at one distance but focus on the lens\'s fixed plane. Keep sustained-attention content (UI, text) about 1–3 m away.'],
-    [2, 'What is the XR Origin and which part may your code move?', 'The rig: root (you move this), Camera Offset, Main Camera (driven by the headset), controllers. Tracking Origin Mode = Floor.'],
-    [2, 'OpenXR — what is it and why build against it?', 'A Khronos standard API between apps and XR runtimes. One build talks to Meta\'s runtime on Quest and to PC runtimes; vendor features are opt-in extensions.'],
-    [2, 'Interactor vs interactable in the XR Interaction Toolkit', 'Interactors (ray, direct, poke, gaze) live on the player and initiate actions; interactables (grab, socket, UI) live on objects and respond. Managed by the XR Interaction Manager.'],
-    [2, 'Key Android build settings for a Quest 3 build', 'Android platform, ARM64, IL2CPP scripting backend, Linear color space, URP, OpenXR with Meta Quest Support; Build Profiles ▸ Build and Run over USB with Developer Mode on.'],
-    [2, 'Teleport vs smooth locomotion — comfort reasoning', 'Teleport avoids vection (no continuous optic flow) so it is the comfort default; smooth movement is more immersive but needs vignette/snap turn options. Offer both.'],
-    [2, 'What is the XR Device Simulator for?', 'Faking a headset and controllers with mouse and keyboard so you iterate on desktop; remove or disable it before building to the headset.'],
-    [3, 'Mesh, vertex, triangle — and the Quest 3 triangle guideline', 'A mesh is a shell of triangles defined by vertices (position + normal + UV). Guideline: about 750k–1M triangles in view per frame.'],
-    [3, 'Name the PBR maps used by URP Lit and where smoothness lives', 'Base (albedo), Metallic (smoothness in alpha), Normal, Occlusion (G), Emission. Smoothness = 1 − roughness.'],
-    [3, 'What does a normal map change and what can it not change?', 'Per-pixel shading (diffuse and specular) on flat geometry. It cannot change the silhouette or cast real shadows.'],
-    [3, 'Texture memory formula and the Quest compression format', 'bytes = w × h × bpp / 8, × 1.33 with mipmaps. ASTC on Quest: 6×6 ≈ 3.6 bpp is the usual choice; RGBA32 is 32 bpp.'],
-    [3, 'Why mipmaps in VR?', 'Pre-shrunk copies avoid shimmering when a texture is seen from far away; every surface is seen at many distances in VR. Cost: +33 % memory.'],
-    [3, 'Three fog modes in Unity', 'Linear (start/end), Exponential (e^−density·d), Exponential Squared (e^−(density·d)²). Fog hides the far plane, softens pop-in, unifies assets.'],
-    [3, 'Light types and which are real-time on Quest', 'Directional (sun), point, spot, area (baked only). Recipe: one mixed directional light with shadows; everything else baked.'],
-    [3, 'Baked vs real-time vs mixed lighting', 'Baked: computed once into lightmaps/probes, free at runtime, includes GI. Real-time: per frame, reacts to movement, no bounce. Mixed: baked for static, real-time for dynamic (Shadowmask bakes static shadows).'],
-    [3, 'Light probe vs reflection probe', 'Light probes store baked diffuse light at points for dynamic objects. Reflection probes store cubemaps for specular reflections.'],
-    [3, 'Frustum culling vs occlusion culling', 'Frustum: skip what is outside the camera\'s view pyramid — automatic. Occlusion: skip what is hidden behind occluders — requires a bake and Occluder/Occludee Static flags.'],
-    [3, 'What does an LOD Group compare against its thresholds?', 'Screen-relative height: the fraction of screen height the object\'s bounds occupy ≈ h · bias / (2 d tan(fov/2)). Cross-fade blends levels to hide the pop.'],
-    [3, 'What is a draw call and why is it a CPU cost?', 'One command to draw a mesh with a material. Each has fixed CPU setup cost regardless of triangle count; thousands per frame make you CPU-bound.'],
-    [3, 'Static batching, GPU instancing, SRP Batcher — one line each', 'Static batching: merge static meshes sharing a material at build time (memory cost). Instancing: many copies of one mesh+material in one call. SRP Batcher: cheaper per-draw setup via persistent GPU buffers; count unchanged.'],
-    [3, 'What is overdraw and what causes it most in environments?', 'Shading the same pixel multiple times per frame; transparent and alpha-tested foliage layers are the main cause. Check with the Rendering Debugger overdraw view.'],
-    [3, 'CPU-bound vs GPU-bound: how do you tell?', 'Profiler: main thread waiting in Gfx.WaitForPresent → GPU-bound. Long Camera.Render/RenderLoop on the render thread with a GPU finishing early → CPU-bound. Frame ≈ max(CPU, GPU).'],
-    [3, 'Elements of a controlled before/after comparison', 'Same device, build type, refresh rate, camera path, duration; one change at a time; report counts (tris, batches) and frame time (mean and p95) with Δ%; state the visual cost.']
-  ];
+  const cards = [[1, "What is the difference between immersion and presence?", "Immersion is what the equipment does. Presence is the feeling in your head that you are really there."], [1, "What is the difference between 3DoF and 6DoF?", "3DoF: the headset notices that you turn your head. 6DoF: it also notices that you lean, crouch and walk. The Quest 3 has 6DoF."], [1, "What are VR, AR and MR?", "VR replaces the real world. AR adds digital things to it. In MR the digital things also react to the real room."], [1, "How long is one Unity unit in VR?", "One meter."], [1, "What is a component?", "A part that you add to an object to give it an ability, for example a Rigidbody that lets it fall."], [1, "You change a value while the game is playing. What happens when you stop?", "The change is lost. Stop first, then change."], [1, "What does Time.deltaTime do?", "It is the time since the last picture. With it, things move at the same speed on every computer."], [2, "How many FPS does the Quest need at least?", "72. That leaves about 14 milliseconds for each picture."], [2, "What is an interactor, and what is an interactable?", "The interactor is the hand that acts. The interactable is the object that reacts."], [2, "Which component lets a player pick up an object?", "XR Grab Interactable. The object also needs a collider."], [2, "What is a variable?", "A box with a name and a value, for example piecesNeeded = 3."], [2, "What does an if do in a script?", "It asks a question. The next steps run only when the answer is yes."], [2, "What is a build?", "Your game packed into one file (an APK) that the headset can run."], [2, "How do you lead a player's eyes without moving the camera?", "With light, sound, movement and strong colors."], [3, "What is a mesh?", "The shape of a 3D model. It is made of many small triangles."], [3, "What does a normal map do?", "It makes a flat surface look rough. It does not add triangles."], [3, "What is a prefab?", "A saved object. Change it once, and every copy changes."], [3, "What does LOD mean?", "Level of detail: far things are drawn with fewer triangles, or not at all."], [3, "What is occlusion culling?", "Things that are hidden behind other things are not drawn."], [3, "What is lightmapping?", "Light and shadow are painted into textures once, before the game starts."], [3, "Which objects must not be Static?", "Everything that moves, such as doors and things that players grab."], [3, "What are the rules for a fair before and after test?", "Same place, change only one thing, write down both numbers."]];
   let deck = cards.slice(), idx = 0, flipped = false;
   const filter = Notes.select(w.controls, { label: 'Deck', options: ['All topics', 'Topic 1', 'Topic 2', 'Topic 3'], value: 'All topics', onChange: v => { deck = v === 'All topics' ? cards.slice() : cards.filter(k => 'Topic ' + k[0] === v); idx = 0; flipped = false; draw(); } });
   Notes.button(w.controls, { label: '← Previous', onClick: () => { idx = (idx - 1 + deck.length) % deck.length; flipped = false; draw(); } });
@@ -2193,6 +1231,12 @@ Notes.widget('w-cards', w => {
   c.pointer((t) => { if (t === 'down') { flipped = !flipped; draw(); } });
   c.onResize = draw; draw();
 });
-</script>
-</body>
-</html>
+
+window.addEventListener('load',function(){setTimeout(function(){var S={"w-tess": [{"Segments around": "Segments", "Smooth shading": "Smooth surface", "Show wireframe": "Show the triangles", "Copies": ""}, {}], "w-normal": [{"Light azimuth": "Light left or right", "Light elevation": "Light up or down", "Normal map strength": "How deep the bumps look", "Smoothness": "How shiny", "Apply normal map": "Use the normal map"}, {}], "w-sun": [{"Sun elevation": "Height of the sun", "Sun direction": "Direction of the sun", "Color temperature": "Color: low is warm, high is cold", "Intensity": "Brightness"}, {"Directional Light rotation": "Type this rotation in Unity", "Mood": "Mood"}], "w-fog": [{"Fog mode": "", "Linear": "", "Density": "Fog Amount", "Fog color": "Mood"}, {}], "w-snap": [{"Snap to grid": "Snap", "Grid increment": "Size of one step", "Reset": "Start again", "Auto-align": "Fix all", "Add wall": "Add a wall"}, {"Off-grid pieces": "Walls that do not fit", "Gaps under 25 cm": "Gaps"}], "w-lod": [{"Camera distance": "Your distance", "Tree height": "", "LOD": "", "Culled": "", "Cross-fade": ""}, {"Triangles drawn": "Triangles drawn"}], "w-occl": [{"Camera yaw": "Turn the player", "Horizontal FOV": "", "Occlusion culling data": "Occlusion culling is on"}, {}], "w-cards": [{"Deck": "Topic"}, {"Card": "Card"}]};Object.keys(S).forEach(function(id){var w=document.getElementById(id);if(!w)return;var C=S[id][0],R=S[id][1];
+[].forEach.call(w.querySelector('.controls,[data-controls]').children,function(c){var t=c.textContent.trim(),k=Object.keys(C).filter(function(x){return t.indexOf(x)===0}).sort(function(a,b){return b.length-a.length})[0];if(k===undefined)return;if(!C[k]){c.style.display='none';return}
+var n=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),x;while(x=n.nextNode()){if(x.nodeValue.trim()){x.nodeValue=(c.querySelector('input[type=checkbox]')?' ':'')+C[k];break}}});
+[].forEach.call(w.querySelector('.readout,[data-readout]').children,function(c){var t=c.textContent.trim(),k=Object.keys(R).filter(function(x){return t.indexOf(x)===0})[0];if(k===undefined){c.style.display='none';return}
+var n=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),x;while(x=n.nextNode()){if(x.nodeValue.trim()){x.nodeValue=R[k]+': ';break}}});
+var r=w.querySelector('.readout,[data-readout]');if(!Object.keys(R).length)r.style.display='none';
+[].forEach.call(w.querySelectorAll('.controls .hint,.controls small'),function(h){h.style.display='none'});
+[].forEach.call(w.querySelectorAll('option'),function(o){if(!o.hasAttribute('value'))o.value=o.textContent;var v=o.value;o.textContent=TRX(o.textContent);o.value=v})})},0)});</script></body></html>

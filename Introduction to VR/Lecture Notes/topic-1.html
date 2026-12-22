@@ -1231,7 +1231,6 @@ Notes.widget('w-plan', w => {
     c.clear('#fff'); const ctx = c.ctx; const x0 = 170, x1 = c.w - 16, top = 34, rowH = (c.h - top - 34) / ms.length;
     const wx = wk => x0 + (wk - 1) / 15 * (x1 - x0);
     for (let wk = 1; wk <= 15; wk++) { ctx.fillStyle = wk % 2 ? '#fafbfe' : '#fff'; ctx.fillRect(wx(wk), top, (x1 - x0) / 15, c.h - top - 34); Notes.draw.text(ctx, 'W' + wk, wx(wk + .5), 14, { size: 10, align: 'center', color: '#7b819a', mono: true }); }
-    ctx.fillStyle = 'rgba(178,106,0,.10)'; ctx.fillRect(wx(9.98), top, wx(10.02) - wx(9.98), c.h - top - 34);
     const tw = today.value;
     ms.forEach((m, i) => {
       const y = top + i * rowH + 8, h = rowH - 16; const a = wx(m[1]), b = wx(m[2] + 1);
@@ -1243,7 +1242,7 @@ Notes.widget('w-plan', w => {
     });
     const tx = wx(tw); ctx.strokeStyle = '#c2334d'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(tx, top - 4); ctx.lineTo(tx, c.h - 34); ctx.stroke(); ctx.setLineDash([]);
     Notes.draw.text(ctx, 'today', tx, top - 8, { size: 11, align: 'center', color: '#c2334d', weight: '700', bg: '#fff' });
-    Notes.draw.text(ctx, 'Exam 1 end of W6 · spring break between W9 and W10 · Exam 2 end of W15', c.w / 2, c.h - 2, { size: 10, align: 'center', color: '#7b819a' });
+    Notes.draw.text(ctx, 'Exam 1 end of W6 · Exam 2 end of W15', c.w / 2, c.h - 2, { size: 10, align: 'center', color: '#7b819a' });
     const cap = team.value * hrs.value * 2, need = est.value * 2;
     ro.set('Time your team has per milestone', cap + ' h  (' + team.value + ' × ' + hrs.value + ' h × 2 weeks)');
     ro.set('Your guess × 2 (new things take longer)', need + ' h');

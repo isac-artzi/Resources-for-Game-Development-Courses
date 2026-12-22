@@ -1,11 +1,6 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Topic 6 · VR Audio and Sound Design — Introduction to VR Lecture Notes</title>
-<style>
-/* Introduction to VR lecture notes — shared stylesheet (light mode, self-contained) */
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 6 · VR Audio and Sound Design — Introduction to VR</title><style>/* Lecture notes — shared stylesheet (light mode, self-contained) */
 :root {
   --bg: #fbfbfd;
   --paper: #ffffff;
@@ -286,838 +281,174 @@ figcaption { font-size: .86rem; color: var(--ink-3); margin-top: .4rem; text-ali
   .session { display: block !important; page-break-before: always; }
   .widget { break-inside: avoid; }
 }
-
-</style>
-</head>
-<body>
-<header class="site-header"><div class="inner">
-  <div class="crumbs"><a href="index.html">Introduction to VR · Virtual Reality &amp; Game Development</a><span>›</span><span>Topic 6</span></div>
-  <div class="title-row"><h1>VR Audio and Sound Design</h1><span class="topic-tag">Weeks 11–12 · 4 class sessions</span></div>
-  <nav class="tabs" role="tablist" aria-label="Class sessions"></nav>
-</div></header>
-
-<main>
-
-<!-- ===================================================== SESSION 1 -->
-<section class="session" data-tab="Week 11 · Tuesday" data-sub="How we hear space">
-<div class="session-head">
-  <div class="kicker">Session 1 of 4 · Week 11, Tuesday</div>
-  <h2>How we hear space</h2>
-  <p class="lede">Close your eyes in a forest and you still know where the stream is, how far the bird is, and whether the wind is coming from behind you. Today we take apart <em>how</em> — pressure waves, two ears, one head, a pair of oddly shaped pinnae — because every spatial audio setting you will touch in Unity on Thursday is an imitation of something in this session.</p>
-</div>
-
-<div class="topic-intro">
-  <div class="box objectives">
-    <h4>Topic 6 learning objectives</h4>
-    <p>By the end of Week 12 you will be able to:</p>
-    <ol>
-      <li>Integrate audio to enhance gameplay.</li>
-      <li>Conduct user testing to gather feedback on the audio experience.</li>
-    </ol>
-    <p><strong>Today's slice:</strong> the perceptual foundations behind objective 1. You cannot choose a rolloff curve, a reverb, or a spatializer sensibly until you know what the ear is actually measuring — and Milestone 6 asks you to build a mode in which the player navigates Elaria by sound alone.</p>
-  </div>
-  <div class="box agenda">
-    <h4>Today's 105 minutes</h4>
-    <table>
-      <tr><td>0–10</td><td>Why audio is half of presence; Milestone 6 walkthrough</td></tr>
-      <tr><td>10–35</td><td>Sound as a wave: frequency, amplitude, decibels, wavelength</td></tr>
-      <tr><td>35–65</td><td>Localization: ITD, ILD, the pinna, HRTF, the cone of confusion</td></tr>
-      <tr><td>65–80</td><td>Distance cues and the precedence effect</td></tr>
-      <tr><td>80–100</td><td>In-class activity: blindfold localization test with a real speaker</td></tr>
-      <tr><td>100–105</td><td>Wrap-up, reading for Thursday</td></tr>
-    </table>
-  </div>
-</div>
-
-<div class="callout note"><span class="label">Sound in these notes</span>
-<p>Several boxes in this topic can <em>play</em> what they draw, synthesized live in your browser — no audio files, nothing downloaded. Browsers refuse to start audio without a click, so each of those boxes has an <span class="ui">Enable sound</span> button; press it once per page load. Use headphones: the spatial demos depend on each ear receiving a different signal, and every widget still teaches its idea with sound off. Keep the volume moderate; you are about to learn why.</p></div>
-
-<h2>1. Why VR audio matters — for presence and for gameplay</h2>
-<p>Vision in a headset covers roughly 110° of the world in front of you. Hearing covers all 360°, in the dark, around corners, and while you are looking at something else. That asymmetry is why audio does two distinct jobs in a VR game. For <strong>presence</strong>, a space that sounds like the place it looks like is accepted by the brain as real far more readily than a silent one — a forest with birdsong and wind is a forest; a silent forest is a screenshot you are standing in. For <strong>gameplay</strong>, audio is your only channel for <em>attention</em> (a sound behind the player turns their head), <em>off-screen events</em> (the rockfall you did not see), and <em>feedback</em> (the click that confirms a grab, the chord that confirms a puzzle). Sound also arrives with much lower latency than a visual effect can be noticed, so the “feel” of an interaction is largely built by its sound.</p>
-<p>The reading for this week (Popp &amp; Murphy, 2024) frames a tension you will meet in your own project: acoustic <dfn title="The degree to which the sound of a virtual space matches what the space looks like — a stone hall that reverberates like a stone hall.">congruency</dfn>, where the reverberation matches the visible room, can fight speech <dfn title="How much of spoken speech a listener can correctly understand; long reverberation and background noise reduce it.">intelligibility</dfn>, because the same long reverb that makes ancient ruins sound like ruins smears the mysterious guide's words. The paper asked players which they preferred when the two conflict; read it to find out which way their participants leaned and whether it depended on the space, and come to class with a view on which matters more in <em>your</em> ruins.</p>
-
-<div class="callout project"><span class="label">Course project connection · Milestone 6</span>
-<p><strong>Sound Design</strong> is due at the end of Week 12: a background music loop per environment, layered ambience, sound effects for every action and interaction, spatial audio through a spatializer (Meta XR Audio SDK, Unity's built-in spatializer, or Steam Audio), a round of audio testing with iteration, and a <strong>dark mode</strong> in which the world goes completely black and the player must navigate, act, and orient by sound alone. Plus the “Sound Design” section of your GDD and a demonstration video. You may use royalty-free libraries; nobody expects you to compose. Everything in these four sessions points at that list.</p></div>
-
-<h2>2. Sound as a wave</h2>
-<p>A <dfn title="A traveling disturbance in air pressure: molecules are alternately compressed and rarefied, and that pattern moves outward from the source at the speed of sound.">sound wave</dfn> is a pattern of tiny pressure changes moving through the air. Nothing travels except the pattern; the air molecules only jiggle. Four numbers describe it, and each one maps onto a control in Unity.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Frequency (pitch)</h4><p>How many pressure cycles pass per second, in hertz (Hz). Humans hear roughly 20 Hz to 20 kHz (less at the top as we age). Frequency is perceived as <em>pitch</em>: doubling it raises the pitch an octave. Unity's <span class="ui">Pitch</span> field is a playback-speed multiplier, so 2.0 plays an octave up and twice as fast.</p><div class="why"><b>Why it matters:</b> localization cues depend on frequency; a bass drone and a bird chirp are located by different mechanisms.</div></div>
-  <div class="concept"><h4>Amplitude (loudness)</h4><p>The size of the pressure swing. Larger amplitude is heard as <em>louder</em>, but the ear responds logarithmically: ten times the pressure sounds roughly “twice as loud”. Unity's <span class="ui">Volume</span> field (0–1) scales amplitude linearly, which is why 0.5 sounds only slightly quieter than 1.0.</p></div>
-  <div class="concept"><h4>Decibel (dB)</h4><p>A logarithmic ratio: <span class="math">L = 20 log<sub>10</sub>(p / p<sub>ref</sub>)</span>. Halving the amplitude is −6 dB; a tenth is −20 dB; +10 dB is roughly “twice as loud”. <strong>dB SPL</strong> uses the threshold of hearing (20 µPa) as the reference: a quiet room is about 30 dB SPL, conversation 60, a busy street 80, and prolonged listening above about 85 dB SPL damages hearing. <strong>dBFS</strong> (full scale) measures digital signals relative to the loudest sample a file can hold, so it is always ≤ 0.</p><div class="why"><b>Why it matters:</b> mixers, meters, and rolloff are all in dB. Learn to think in −6 dB steps.</div></div>
-  <div class="concept"><h4>Wavelength</h4><p>The physical distance between successive pressure peaks: <span class="math">λ = c / f</span>. At 100 Hz a wavelength is 3.4 m; at 1 kHz, 34 cm; at 10 kHz, 3.4 cm. Whether a wave bends around an obstacle or is blocked by it depends on how the obstacle compares with λ.</p><div class="why"><b>Why it matters:</b> your head is about 17.5 cm wide. Frequencies whose wavelength is smaller than that are shadowed by it; longer ones wrap around. That single fact splits localization in two.</div></div>
-  <div class="concept"><h4>Speed of sound</h4><p>About <strong>343 m/s</strong> in air at 20 °C (it rises about 0.6 m/s per degree). Sound takes roughly 3 ms to cross a metre and 29 ms to cross 10 m — slow enough that the two ears receive it at measurably different times, and slow enough that echoes from a wall 10 m away arrive a perceptible 58 ms later.</p></div>
-  <div class="concept"><h4>Timbre and spectrum</h4><p>Real sounds are many frequencies at once; the mix of them is the <em>spectrum</em>, and we hear it as timbre — why a flute and a violin at the same pitch sound different. Filters (Thursday) reshape the spectrum, and the pinna (below) does the same thing to encode direction.</p></div>
-</div>
-
-<div class="eq"><span class="lbl">wavelength from frequency (c ≈ 343 m/s at 20 °C)</span><i>λ</i> = <span class="frac"><span class="num"><i>c</i></span><span class="den"><i>f</i></span></span> = <span class="live" data-live="lam">—</span></div>
-
-<div class="widget" id="w-wave">
-  <div class="widget-head"><strong>Wavelength to scale</strong><span>Sweep the frequency. The wave is drawn to scale against a 1.7 m person and a 17.5 cm head; the inset zooms in to three cycles. With sound on, you hear the tone you are looking at.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<div class="callout comfort"><span class="label">Hearing safety, in and out of the headset</span>
-<p>Quest 3's built-in speakers sit close to the ears and many players add headphones. A loud stinger at −0 dBFS through headphones can exceed 100 dB SPL. Never ship a mix whose loudest event is a surprise; Session 3 gives you loudness targets and Session 4 gives you a meter. The same discipline applies in the lab today.</p></div>
-
-<h2>3. Localization: how two ears find a direction</h2>
-<p><dfn title="The perceptual process of determining where a sound comes from: its horizontal direction (azimuth), vertical direction (elevation), and distance.">Localization</dfn> is the brain's estimate of a sound's direction and distance. It is built from three families of cues that arrive together in every sound you hear. The first two compare the two ears (<em>binaural</em> cues) and only give you left–right; the third is measured within each ear (<em>monaural</em>) and supplies up–down and front–back.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Interaural time difference (ITD)</h4><p>A sound from the right reaches the right ear first. The delay is at most about <strong>0.65 ms</strong> for a source directly to the side — tiny, but the auditory brainstem resolves differences of about 10 µs. ITD dominates localization for frequencies below about 1.5 kHz, where the wave is long enough for the brain to compare phase between ears without ambiguity.</p><div class="why"><b>Why it matters:</b> low-frequency sounds (drones, footsteps) are located by timing; a spatializer that delays one channel correctly does most of the work for them.</div></div>
-  <div class="concept"><h4>Interaural level difference (ILD)</h4><p>A sound from the right is <em>louder</em> in the right ear, because the head blocks the path to the left ear. The difference grows with frequency: negligible below 500 Hz, several dB around 2 kHz, up to 20 dB above 5 kHz. ILD dominates above about 1.5 kHz, exactly where ITD becomes ambiguous — the two cues hand over to each other (the <em>duplex theory</em>).</p></div>
-  <div class="concept"><h4>Head shadow</h4><p>The acoustic “shade” the head casts. A wave much longer than the head (bass) bends around it almost unaffected; a wave shorter than the head (treble) is largely blocked. Head shadow is the physical cause of ILD, and it is why a sound with no high frequencies is hard to place left–right by loudness alone.</p></div>
-  <div class="concept"><h4>Pinna and spectral cues</h4><p>The outer ear (<em>pinna</em>) is a small, asymmetric horn. Sound reflecting off its folds interferes with the direct sound and carves direction-dependent notches and peaks into the spectrum above about 4 kHz. Your brain has learned your own pinnae's fingerprint, so those spectral shapes tell it <em>elevation</em> and <em>front versus back</em> — things ITD and ILD cannot.</p><div class="why"><b>Why it matters:</b> sounds without high-frequency content cannot be placed vertically or front/back. Give important cues some treble.</div></div>
-  <div class="concept"><h4>Head-related transfer function (HRTF)</h4><p>A measured description of everything the head, torso, and pinnae do to a sound arriving from a given direction: the ITD, the ILD, and the spectral notches, as a pair of filters (one per ear) for each direction. Play a mono sound through the pair for “30° left, 10° up” and, on headphones, it appears to come from there. Spatializers ship a generic HRTF averaged over many heads; a personalized one works better but is rarely available.</p></div>
-  <div class="concept"><h4>Binaural audio</h4><p>Two-channel audio meant for headphones in which each channel carries what the corresponding <em>ear</em> would receive — recorded with a dummy head or synthesized with an HRTF. Ordinary stereo, by contrast, is meant for loudspeakers and only pans between them. All headset spatializers output binaural audio.</p></div>
-  <div class="concept"><h4>Cone of confusion</h4><p>For any ITD/ILD pair there is a whole cone of directions — front, back, above, below at the same angle from the ear axis — that produce it. A source 30° front-right and one 30° back-right are binaurally identical. Only spectral cues and <em>head movement</em> break the tie: turn your head 20° and the front source's ITD shrinks while the back source's grows. Headsets track the head, so VR audio resolves the cone almost for free — as long as the spatializer updates fast.</p><div class="why"><b>Why it matters:</b> front/back confusions will be your most common error in Thursday-Week-12's localization test.</div></div>
-  <div class="concept"><h4>Spatial audio</h4><p>Any technique that gives sounds a believable position in 3D relative to the listener's head, updated as the head moves. In practice: an HRTF-based spatializer plus distance and room modelling. “3D sound” in Unity without a spatializer is only panning plus rolloff — left–right and near–far, no front/back, no up/down.</p></div>
-  <div class="concept"><h4>Ambisonics (mention)</h4><p>A way to record or render a full sphere of sound around a point as a small set of channels (first order: 4), which can be rotated with the head and then decoded to binaural. Used for 360° video and for baked ambience beds. Unity can play ambisonic clips through an ambisonic decoder plugin; for Realm of Legends, point-source spatialization plus stereo beds is enough.</p></div>
-</div>
-
-<div class="eq"><span class="lbl">Woodworth's ITD model (spherical head of radius <i>r</i> ≈ 8.75 cm, azimuth <i>θ</i> in radians)</span>ITD = <span class="frac"><span class="num"><i>r</i></span><span class="den"><i>c</i></span></span>(<i>θ</i> + sin <i>θ</i>) = <span class="live" data-live="itd">—</span></div>
-<p>At 90° the formula gives (0.0875 / 343) × (1.571 + 1) ≈ 0.66 ms. Everything left–right that a spatializer does at low frequency is a delay smaller than that. Explore the two binaural cues together below, and switch on the “twin” to see the cone of confusion.</p>
-
-<div class="widget" id="w-itd">
-  <div class="widget-head"><strong>ITD and ILD explorer</strong><span>Move the source around the head. Left: top-down geometry. Right: how the level difference grows with frequency. With sound on, hear a click from that direction through your browser's HRTF — then its front/back twin.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<div class="quiz">
-  <p class="q">A student places a low 80 Hz “ominous drone” behind the player as a warning that the mysterious guide has appeared. Playtesters keep turning the wrong way. Why?</p>
-  <label data-why="Louder does not help: the problem is the direction is ambiguous, not weak."><input type="radio"> The drone is too quiet; raise its volume.</label>
-  <label data-correct data-why="Correct. An 80 Hz tone has a 4.3 m wavelength: no head shadow (no ILD) and no pinna cues (no front/back or elevation). Only ITD is available, and it is identical for front and back — the cone of confusion. Add a higher-frequency component (a breathy whisper, a chime) so the pinna and ILD can place it, and let head movement do the rest."><input type="radio"> At 80 Hz there are no spectral or level cues, so front and back are indistinguishable; add high-frequency content to the sound.</label>
-  <label data-why="Spatializers do not invent cues the source does not contain; a pure low tone carries no high-frequency information for the HRTF to shape."><input type="radio"> The spatializer is broken; switch plugins.</label>
-</div>
-
-<h2>4. Distance: how far away is it?</h2>
-<p>Direction has dedicated hardware in the brain; distance does not. We estimate it from several unreliable <dfn title="The set of acoustic properties that change with source distance: loudness, direct-to-reverberant ratio, high-frequency loss, and the timing of early reflections — combined with familiarity with the sound.">distance cues</dfn>, each of which a game can control. Notice that most of them require the player to already know what the sound “should” sound like — a familiar footstep can be judged; an alien hum cannot.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Loudness and the inverse-square law</h4><p>From a small source in open air, sound <em>intensity</em> falls with the square of distance, so pressure falls in proportion to distance: <strong>−6 dB for every doubling</strong>. This is the strongest distance cue for familiar sounds and the one Unity's rolloff curves model (Thursday).</p></div>
-  <div class="concept"><h4>Direct-to-reverberant ratio</h4><p>Indoors, the direct sound gets quieter with distance but the diffuse reverberation from all the walls stays roughly constant. The ratio between them therefore falls as the source recedes; beyond the room's <em>critical distance</em> the reverb is louder than the direct sound. The brain reads a low ratio as “far away” even at the same overall level — the most reliable indoor distance cue.</p><div class="why"><b>Why it matters:</b> a reverb zone that adds room sound to distant sources makes the ruins feel deep; the same reverb on the player's own footsteps makes them feel far from their own feet.</div></div>
-  <div class="concept"><h4>Air absorption</h4><p>Air is slightly viscous, and high frequencies lose energy to it: roughly 0.1 dB per metre at 8 kHz, a few hundredths at 2–4 kHz, almost nothing at 1 kHz. A distant waterfall is a dull roar; the same waterfall up close hisses. Sounds that arrive dull read as far, which is why a low-pass filter is the cheapest way to push a sound into the distance.</p></div>
-  <div class="concept"><h4>Initial time delay gap</h4><p>The time between the direct sound and the first strong reflection. Near a source in a large room the gap is long (tens of ms); far from it, or in a small room, the gap shrinks. It contributes to the sense of both distance and room size, and it is why the mountain pass (few, late echoes) and the ruins (many, early echoes) feel so different.</p></div>
-  <div class="concept"><h4>Precedence effect</h4><p>When the same sound arrives twice within about 1–40 ms — direct, then reflected — the brain locates it by the <em>first</em> arrival and fuses the second into it (also called the Haas effect). Beyond roughly 40–50 ms the second arrival is heard as a separate echo. This is why you can localize a voice in a reverberant hall, and why a reverb that starts too late sounds like a canyon.</p><div class="why"><b>Why it matters:</b> pre-delay in a reverb, and the spacing of emitter copies, must respect this window or the position falls apart.</div></div>
-  <div class="concept"><h4>Familiarity</h4><p>Not an acoustic cue but a precondition for the others: the brain compares what it hears against a memory of the sound at a known distance. Use recognizable sources — birds, water, footsteps, a bell — for anything the player must judge the distance of, especially in dark mode.</p></div>
-</div>
-
-<div class="eq"><span class="lbl">level change of the direct sound with distance (relative to 1 m)</span><i>ΔL</i> = −20 log<sub>10</sub><span class="rm">(</span><span class="frac"><span class="num"><i>d</i></span><span class="den">1 m</span></span><span class="rm">)</span> = <span class="live" data-live="dlevel">—</span></div>
-
-<div class="widget" id="w-distance">
-  <div class="widget-head"><strong>Distance cues simulator</strong><span>Slide the source away from the listener and pick a space. The plot shows how the direct level, the reverberant level, and an 8 kHz component change. With sound on, hear a burst at that distance in that room.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<div class="callout tip"><span class="label">Design consequence</span>
-<p>Distance in VR audio is a <em>bundle</em>: quieter, duller, and more reverberant together. If you only lower the volume, the sound reads as a nearer, quieter source — a whisper at arm's length, not a shout across the valley. Thursday's rolloff curve handles loudness; a reverb zone handles the ratio; the spatializer or a low-pass filter handles air. Use all three for anything more than 10 m away.</p></div>
-
-<h2>5. Putting the cues to work: a design vocabulary</h2>
-<p>Before Thursday's Unity session, translate today's physics into the words you will use in the GDD. An <dfn title="A sound whose purpose is to inform the player: confirm an action, signal an event, or draw attention somewhere.">audio cue</dfn> is any sound designed to inform rather than to decorate. It works only if the player can (1) notice it, (2) place it, and (3) interpret it. Noticing needs level and contrast with the ambience; placing needs high-frequency content and a spatialized source; interpreting needs familiarity or training. When you design the dark mode, you will write a cue for every action the player can take and every hazard they can meet, and check each against those three tests.</p>
-
-<div class="callout unity"><span class="label">In-class activity slot (≈20 min)</span>
-<p>No headset today. In groups of three, one person sits blindfolded in the middle of the room while a second plays a short sound from a phone at eight positions around them (front, back, left, right, and the diagonals, all at about 2 m); the third records where the listener points. Repeat with the listener allowed to turn their head after the first listen. Tally errors and front/back confusions, then open the <span class="ui">Week11-HearingSpace</span> starter project from the course GitHub and run the <span class="ui">CueLab</span> scene on desktop: it plays the same eight positions through the built-in spatializer with the XR Device Simulator. Post a 30-second screencast plus three bullets (what you did, what works, what doesn't) to this week's Padlet, including your group's mean error in degrees.</p></div>
-
-<div class="box next"><h4>Before Thursday</h4>
-<ul>
-  <li>Read <em>XR Development with Unity</em>, Chapter 7 (adding sound and visual effects) — at least the sections on the AudioListener, the AudioSource, and the Audio Mixer. Thursday is hands-on with those components.</li>
-  <li>Start the Popp &amp; Murphy (2024) paper on speech intelligibility versus congruency; finish it before Week 12, Tuesday.</li>
-  <li>Collect candidate sounds: from a royalty-free library, pull one music loop, three ambience beds, and five sound effects that fit one of your environments. Note the license for each in a text file inside <code>Assets/Audio</code>.</li>
-</ul></div>
-</section>
-
-<!-- ===================================================== SESSION 2 -->
-<section class="session" data-tab="Week 11 · Thursday" data-sub="Unity's audio system">
-<div class="session-head">
-  <div class="kicker">Session 2 of 4 · Week 11, Thursday</div>
-  <h2>Unity's audio system</h2>
-  <p class="lede">Everything Tuesday described — direction, distance, room — is a handful of components and settings in Unity. Today we map each perceptual cue to the field that controls it, get the numbers right (rolloff, Doppler, buffer sizes), and write the three scripts every VR project needs: a one-shot on interaction, footsteps by surface, and occlusion.</p>
-</div>
-
-<div class="box agenda">
-  <h4>Today's 105 minutes</h4>
-  <table>
-    <tr><td>0–10</td><td>Recap: ITD/ILD/HRTF, distance cues; questions from Chapter 7</td></tr>
-    <tr><td>10–35</td><td>AudioListener, AudioSource, spatial blend, rolloff and min/max distance</td></tr>
-    <tr><td>35–50</td><td>Doppler, priority, spread; importing clips without wasting memory</td></tr>
-    <tr><td>50–70</td><td>The Audio Mixer: groups, effects, snapshots, ducking; reverb zones; occlusion</td></tr>
-    <tr><td>70–80</td><td>Spatializer plugins on Quest 3; performance and latency</td></tr>
-    <tr><td>80–100</td><td>In-class activity: wire up grab sounds, footsteps, and occlusion</td></tr>
-    <tr><td>100–105</td><td>Wrap-up, reading for Tuesday</td></tr>
-  </table>
-</div>
-
-<h2>1. One listener, many sources</h2>
-<p>Unity's audio model is simple: exactly one <dfn title="The component that represents the player's ears. Unity mixes every AudioSource relative to its position and orientation. There must be exactly one enabled AudioListener in a scene.">AudioListener</dfn> hears the scene, and any number of <dfn title="The component that plays an AudioClip from a GameObject's position, with per-source volume, pitch, spatial blend, rolloff, and effects.">AudioSource</dfn> components emit into it. In a VR project the listener lives on the <strong>Main Camera inside the XR Origin</strong> — it must be on the object the headset moves, or sounds will spatialize relative to the wrong point. The XR Origin prefab already has it there; the most common audio bug in student projects is a second AudioListener left on a stray camera (Unity warns “There are 2 audio listeners in the scene”, and spatialization silently breaks).</p>
-
-<div class="concepts">
-  <div class="concept"><h4>AudioClip</h4><p>The imported sound asset: samples plus import settings (compression, load type, channels, sample rate). A clip is data; it makes no sound until an AudioSource plays it. Keep 3D sounds <strong>mono</strong>: a spatializer positions one channel, and a stereo clip forced through it is either downmixed or played unspatialized.</p></div>
-  <div class="concept"><h4>Play On Awake and Loop</h4><p><span class="ui">Play On Awake</span> starts the clip the moment the object is enabled — right for ambience beds and music, wrong for effects (they should be triggered by code). <span class="ui">Loop</span> repeats seamlessly, if the clip was prepared as a loop (Session 3).</p></div>
-  <div class="concept"><h4>Volume and Pitch</h4><p><span class="ui">Volume</span> (0–1) is a linear amplitude multiplier; 0.5 is −6 dB, 0.1 is −20 dB. <span class="ui">Pitch</span> is a playback-rate multiplier (0.5 = an octave down and twice as long). Small random pitch offsets are the cheapest way to stop repeated effects sounding mechanical.</p></div>
-  <div class="concept"><h4>Spatial blend</h4><p>The 2D↔3D dial. At <strong>0</strong> the sound is 2D: same in both ears regardless of position, no rolloff — correct for music and UI. At <strong>1</strong> it is fully 3D: positioned, attenuated by distance, spatialized. Values between mix the two; use 1 for anything in the world, 0 for anything in the player's head, and almost nothing in between.</p><div class="why"><b>Why it matters:</b> a 3D music track is the second most common student bug: it gets quieter as the player walks away from an invisible point.</div></div>
-  <div class="concept"><h4>Priority</h4><p>0 (most important) to 256 (least). When more sounds play than the voice limit allows, Unity silences the lowest-priority ones first. Give music and voice 0–32, gameplay-critical cues 64, ambience 128, and cosmetic detail 200+.</p></div>
-  <div class="concept"><h4>Spread</h4><p>How much a 3D source is spread across the two ears (0° = a point, 180° = everywhere). A waterfall or wind should have a large spread so it does not sound like a point in the air; a bell should have none. Spatializer plugins often replace this with their own source-size control.</p></div>
-  <div class="concept"><h4>Doppler Level</h4><p>Scales how strongly the source's <em>velocity</em> relative to the listener bends its pitch (Section 3). 0 disables it; 1 is physically realistic and the default. Disable it on anything the player carries or teleports with, or a teleport will produce a pitch chirp.</p></div>
-  <div class="concept"><h4>Bypass Effects / Reverb Zones</h4><p>Per-source switches that exclude the source from mixer effects, listener effects, or reverb zones. Use “bypass reverb zones” for UI and music so a stone hall's echo never lands on the menu click.</p></div>
-</div>
-
-<h2>2. Rolloff: turning distance into volume</h2>
-<p>A 3D source's volume is computed from its distance to the listener through a <dfn title="The curve that maps listener distance to an AudioSource's volume. Unity offers Logarithmic, Linear, and Custom rolloff.">rolloff</dfn> curve bounded by two distances. <dfn title="Min Distance: within this radius the source plays at full volume; it is the 'size' of the source. Max Distance: beyond this the curve stops changing — logarithmic rolloff holds its value there, linear rolloff has reached zero.">Min Distance</dfn> is the radius within which the sound is at full volume — effectively the size of the source; <strong>Max Distance</strong> is where the curve stops changing. What happens between them depends on the mode:</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Logarithmic rolloff</h4><p>Unity's default and the physical one: volume = <span class="math">minDistance / distance</span>, clamped to 1 inside the min radius. That is amplitude falling in proportion to distance, i.e. −6 dB per doubling — the inverse-square law expressed in pressure. Important quirk: the curve <em>never reaches zero</em>. Past Max Distance it simply holds at min/max, so a source with min 1 m and max 20 m is still at 5% (−26 dB) a kilometre away and still costs a voice.</p><div class="why"><b>Why it matters:</b> set Max Distance thoughtfully and let priority or a script stop far sources; otherwise every emitter in Elaria plays forever.</div></div>
-  <div class="concept"><h4>Linear rolloff</h4><p>Volume falls in a straight line from 1 at Min Distance to 0 at Max Distance. Not physical, but predictable and it <em>does</em> reach silence — good for small effects with a deliberate radius (a buzzing insect, a UI panel's hum) and for anything that must be inaudible outside a room.</p></div>
-  <div class="concept"><h4>Custom rolloff</h4><p>You draw the curve in the Inspector. Typical uses: a plateau that stays at full volume across a whole clearing and then falls fast (a stream), or a curve that reaches zero at a wall. If you hand-draw curves, keep a note of why in the GDD; the next teammate cannot read your intent off a curve.</p></div>
-  <div class="concept"><h4>Inverse-square law</h4><p>Intensity from a point source spreads over a sphere whose area grows with <i>r</i><sup>2</sup>, so intensity ∝ 1/<i>r</i><sup>2</sup> and pressure amplitude ∝ 1/<i>r</i>. Logarithmic rolloff is this law; the −6 dB per doubling figure comes straight from it.</p></div>
-</div>
-
-<div class="eq"><span class="lbl">Unity logarithmic rolloff (Min ≤ <i>d</i> ≤ Max)</span>volume(<i>d</i>) = <span class="frac"><span class="num">minDistance</span><span class="den"><i>d</i></span></span> = <span class="live" data-live="rollv">—</span></div>
-
-<div class="widget" id="w-rolloff">
-  <div class="widget-head"><strong>Rolloff curve plotter</strong><span>Set Min and Max Distance, choose the mode, and walk the listener along the axis. The marker is the volume Unity will use. With sound on, a drone follows the marker.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<div class="callout tip"><span class="label">Choosing numbers for Elaria</span>
-<p>Min Distance is the source's physical size: 0.3 m for a torch crackle, 1 m for a person, 5 m for a stream, 20 m for a waterfall. Max Distance is the radius of the <em>space</em> the sound belongs to: about the size of the clearing or hall, so that the far end is still audible but a neighbouring area is not. Then listen from the far end of the area and adjust volume, not distances.</p></div>
-
-<h2>3. The Doppler effect</h2>
-<p>When a source moves towards you its wavefronts arrive compressed and the pitch rises; moving away, they stretch and the pitch falls. This is the <dfn title="The change in perceived frequency of a sound when the source and listener move relative to each other: higher when approaching, lower when receding.">Doppler effect</dfn>. For a source moving at speed <i>v<sub>s</sub></i> whose velocity makes an angle <i>φ</i> with the line to the listener:</p>
-<div class="eq"><span class="lbl">Doppler shift, moving source, stationary listener</span><i>f′</i> = <i>f</i> · <span class="frac"><span class="num"><i>c</i></span><span class="den"><i>c</i> − <i>v<sub>s</sub></i> cos <i>φ</i></span></span> = <span class="live" data-live="dopp">—</span></div>
-<p>Unity computes this per frame from the source's and listener's velocities, multiplies the effect by the source's <span class="ui">Doppler Level</span> and the project-wide <span class="ui">Doppler Factor</span> (<span class="ui">Project Settings ▸ Audio</span>), and bends the pitch accordingly. In a fantasy adventure you will rarely want it except for a thrown object, a swooping creature, or a falling rock — and you will want to <em>disable</em> it on sources that teleport with the player.</p>
-
-<div class="widget" id="w-doppler">
-  <div class="widget-head"><strong>Doppler shift visualizer</strong><span>A source flies past the listener. Wavefronts bunch up ahead and stretch behind; the plot shows the pitch the listener hears through the pass. With sound on, hear it.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<h2>4. Importing clips without wasting the Quest's memory</h2>
-<p>Standalone Quest 3 has limited RAM and a mobile CPU, and audio is an easy place to waste both. Every clip's import settings (select it in the Project window) make a trade between memory, CPU, and load time:</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Compression format</h4><p><strong>Vorbis</strong> (default): good quality at about a tenth of the size, moderately expensive to decode; use for music and long ambience. <strong>ADPCM</strong>: about 3.5:1, very cheap to decode, slightly noisy; ideal for short, frequently played effects (footsteps, impacts). <strong>PCM</strong>: uncompressed, zero decode cost, large; only for tiny clips that must be sample-accurate.</p></div>
-  <div class="concept"><h4>Load type</h4><p><strong>Decompress On Load</strong>: fully unpacked into RAM at load — fastest to play, most memory; for short effects. <strong>Compressed In Memory</strong>: stays compressed, decoded while playing — small, some CPU; for medium clips. <strong>Streaming</strong>: read from storage in chunks — almost no RAM, some I/O; for music and long beds (a 3-minute stereo loop decompressed would be about 30 MB).</p><div class="why"><b>Why it matters:</b> three environments × music + beds decompressed on load can exceed 100 MB of RAM on Quest before a single texture is counted.</div></div>
-  <div class="concept"><h4>Force To Mono</h4><p>Downmixes a stereo clip to one channel at import. Turn it on for <em>every</em> 3D sound: halves memory and gives the spatializer the single channel it needs. Leave it off only for 2D music and stereo ambience beds.</p></div>
-  <div class="concept"><h4>Sample rate</h4><p><span class="ui">Preserve</span>, <span class="ui">Optimize</span>, or <span class="ui">Override</span>. Footsteps and rumbles carry nothing above 8–10 kHz; overriding them to 22,050 Hz halves their size with no audible loss. Keep bright effects (chimes, birds) at 44.1/48 kHz so the pinna cues survive.</p></div>
-  <div class="concept"><h4>Load In Background / Preload</h4><p>Load the clip asynchronously and decide whether it is preloaded with the scene. Preload the sounds the player will hear in the first ten seconds; background-load the rest to shorten scene transitions.</p></div>
-</div>
-
-<h2>5. The Audio Mixer: one place for levels, effects, and moods</h2>
-<p>Individual source volumes do not scale. The <dfn title="Unity's mixing console asset (Window ▸ Audio ▸ Audio Mixer): a tree of groups, each with a volume, effects, and routing, plus snapshots and exposed parameters that scripts can drive.">Audio Mixer</dfn> gives you a console: sources are routed to <dfn title="A channel in the Audio Mixer that many AudioSources can be routed to; it has its own volume, pitch, and effect chain and feeds a parent group.">mixer groups</dfn> (Music, Ambience, SFX, UI, Voice), each group has its own fader and effect chain, and groups feed a Master. Set every AudioSource's <span class="ui">Output</span> field to a group; a source with no group is a source you cannot control later.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Snapshot</h4><p>A saved state of every fader and effect parameter in the mixer. Create <em>Exploring</em>, <em>Dialogue</em>, <em>Combat</em>, <em>Paused</em>, <em>Dark mode</em>; then <code>snapshot.TransitionTo(seconds)</code> crossfades all of them at once. Snapshots are how music and ambience change mood between the forest and the ruins without a single script touching a volume.</p></div>
-  <div class="concept"><h4>Ducking</h4><p>Automatically lowering one group when another is active — classically, music dips while the guide speaks. Unity implements it with a <span class="ui">Send</span> on the Voice group feeding a <span class="ui">Duck Volume</span> effect on the Music group: when the voice level crosses the threshold, music drops by the set amount and recovers on release. The manual alternative is a “Dialogue” snapshot; ducking is better because it follows the actual speech.</p><div class="why"><b>Why it matters:</b> this is the intelligibility half of Popp &amp; Murphy: the guide must be understood, so everything else yields.</div></div>
-  <div class="concept"><h4>Exposed parameter</h4><p>Right-click any mixer parameter ▸ <span class="ui">Expose</span>, name it (“MusicVol”), and scripts can set it with <code>mixer.SetFloat("MusicVol", dB)</code>. This is how the options menu's volume sliders work. Remember: mixer values are in <strong>decibels</strong> (−80 to +20), sliders are linear — convert.</p></div>
-  <div class="concept"><h4>Reverb</h4><p>The persistence of sound in a space as it reflects off surfaces — thousands of reflections merging into a tail that decays over the <em>RT60</em> (the time to fall 60 dB): 0.3 s in a bedroom, 2 s in a stone hall, 6 s in a cathedral. Reverb is the single strongest cue for “what kind of space am I in”, and the strongest threat to intelligibility.</p></div>
-  <div class="concept"><h4>Reverb zone</h4><p>A component (<span class="ui">Audio Reverb Zone</span>) with an inner and outer radius and a preset (Cave, Stone Corridor, Forest, Mountains…). Sources inside the outer radius get the preset's reverb, blending in across the shell. Place one per environment; make the ruins' zone long and the mountain pass' short with sparse late echoes. Sources can opt out with <span class="ui">Bypass Reverb Zones</span>.</p></div>
-  <div class="concept"><h4>Occlusion</h4><p>Reduction and dulling of a sound when geometry blocks the path between source and listener. Unity's core audio has no occlusion; the spatializer plugins add raycast-based versions, and a simple one can be written in a dozen lines (below). Without it, a fire crackles just as brightly through a metre of stone.</p></div>
-  <div class="concept"><h4>Low-pass filter</h4><p>A filter that lets frequencies below a cutoff pass and attenuates those above it. Unity has an <span class="ui">Audio Low Pass Filter</span> component per source and a <span class="ui">Lowpass</span> effect per mixer group. A cutoff sliding from 22 kHz down to 800 Hz is the universal “muffled” sound: behind a wall, under water, far away, or when the player is stunned.</p></div>
-  <div class="concept"><h4>Spatializer</h4><p>A plugin that replaces Unity's simple panning of 3D sources with HRTF-based binaural rendering, usually with its own distance, occlusion, and room models. Selected once in <span class="ui">Project Settings ▸ Audio ▸ Spatializer Plugin</span>, then enabled per source with <span class="ui">Spatialize</span>. Options: the <strong>Meta XR Audio SDK</strong> (best match for Quest, includes room acoustics), Unity's built-in spatializer, and <strong>Steam Audio</strong> (geometry-aware, heavier). Pick one for the whole project; they do not mix.</p></div>
-</div>
-
-<div class="widget" id="w-mixer">
-  <div class="widget-head"><strong>Mixer snapshot blender</strong><span>Two snapshots — the player exploring, and the guide speaking — each with its own group levels. Drag the transition to blend, exactly as <code>TransitionTo()</code> does. With sound on, four synthetic layers follow the faders.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<div class="code" data-title="MusicVolume.cs — driving an exposed mixer parameter from a UI slider"><pre><code class="lang-csharp">using UnityEngine;
-using UnityEngine.Audio;
-
-/// Wire a 0–1 UI slider to the Music group's volume.
-/// In the mixer: right-click the Music group's Volume ▸ Expose ▸ rename to "MusicVol".
-public class MusicVolume : MonoBehaviour
-{
-    [SerializeField] private AudioMixer mixer;
-
-    public void SetMusic(float linear01)
-    {
-        // Sliders are linear; mixer faders are decibels. Convert, and never take log10 of zero:
-        // 1.0 → 0 dB, 0.5 → −6 dB, 0.1 → −20 dB, 0.0001 → −80 dB (silence).
-        float dB = 20f * Mathf.Log10(Mathf.Max(linear01, 0.0001f));
-        mixer.SetFloat("MusicVol", dB);
-    }
-}</code></pre></div>
-
-<h2>6. Three scripts every VR project needs</h2>
-<p>The mixer and the Inspector handle the static picture. Three behaviours have to be code: a sound that happens <em>where</em> an interaction happens, footsteps that match the ground, and occlusion. Read them for the ideas; you will type them in during the activity.</p>
-
-<div class="code" data-title="GrabSound.cs — a 3D one-shot where the player grabs"><pre><code class="lang-csharp">using UnityEngine;
-using UnityEngine.XR.Interaction.Toolkit;
-using UnityEngine.XR.Interaction.Toolkit.Interactables;
-
-/// Plays a spatialized one-shot from the object the player just grabbed.
-/// Attach next to an XRGrabInteractable; assign a short MONO clip.
-[RequireComponent(typeof(AudioSource))]
-public class GrabSound : MonoBehaviour
-{
-    [SerializeField] private AudioClip grabClip;
-    [SerializeField, Range(0f, 1f)] private float volume = 0.8f;
-    private AudioSource source;
-
-    void Awake()
-    {
-        source = GetComponent&lt;AudioSource&gt;();
-        source.playOnAwake = false;
-        source.spatialBlend = 1f;                         // fully 3D: position, rolloff, spatializer
-        source.rolloffMode = AudioRolloffMode.Logarithmic;
-        source.minDistance = 0.5f;                        // full volume within half a metre
-        source.maxDistance = 20f;                         // stops attenuating past 20 m
-        source.dopplerLevel = 0f;                         // a carried object must not chirp
-        GetComponent&lt;XRGrabInteractable&gt;().selectEntered.AddListener(OnGrab);
-    }
-
-    void OnGrab(SelectEnterEventArgs args)
-    {
-        // PlayOneShot layers over anything already playing on this source and never
-        // restarts it — right for short, overlapping effects. A pinch of pitch variation
-        // keeps the tenth grab from sounding like a sample.
-        source.pitch = Random.Range(0.95f, 1.05f);
-        source.PlayOneShot(grabClip, volume);
-    }
-}</code></pre></div>
-
-<p>Two notes. <code>AudioSource.PlayClipAtPoint(clip, position)</code> exists for sounds with no object to live on (an impact at a raycast hit), but it spawns a temporary source with default settings — no mixer group, no spatializer — so prefer a small pool of your own sources for anything you care about. And the grab event above comes from the XR Interaction Toolkit; the same pattern works for <code>selectExited</code> (release), <code>hoverEntered</code> (a soft tick as the hand nears), and socket <code>selectEntered</code> (the satisfying “it fits” sound of a puzzle piece).</p>
-
-<div class="code" data-title="SurfaceFootsteps.cs — footsteps chosen by the ground under the player"><pre><code class="lang-csharp">using UnityEngine;
-
-/// Plays a footstep matching the surface under the player's head.
-/// Call Step() from your locomotion code every stride (or on a timer while moving).
-public class SurfaceFootsteps : MonoBehaviour
-{
-    [System.Serializable] public class Surface { public string tag; public AudioClip[] clips; }
-
-    [SerializeField] private Surface[] surfaces;   // tags: "Grass", "Snow", "Stone" …
-    [SerializeField] private AudioClip[] fallback;
-    [SerializeField] private AudioSource feet;     // 3D source parented under the camera, at floor height
-    [SerializeField] private LayerMask ground = ~0;
-    private int last = -1;
-
-    public void Step()
-    {
-        AudioClip[] set = fallback;
-        // Look straight down from the head; whatever the ray hits is what we stand on.
-        if (Physics.Raycast(Camera.main.transform.position, Vector3.down, out RaycastHit hit, 2.5f, ground))
-            foreach (var s in surfaces)
-                if (hit.collider.CompareTag(s.tag)) { set = s.clips; break; }
-        if (set == null || set.Length == 0) return;
-
-        // Round-robin without an immediate repeat, plus a little pitch spread (Session 3).
-        int i; do { i = Random.Range(0, set.Length); } while (set.Length &gt; 1 &amp;&amp; i == last);
-        last = i;
-        feet.pitch = Random.Range(0.94f, 1.06f);
-        feet.PlayOneShot(set[i]);
-    }
-}</code></pre></div>
-
-<div class="code" data-title="OcclusionLowPass.cs — raycast occlusion with an eased low-pass filter"><pre><code class="lang-csharp">using UnityEngine;
-
-/// If geometry blocks the line from this source to the listener, dull and quieten the sound.
-/// Add an Audio Low Pass Filter component next to the AudioSource.
-[RequireComponent(typeof(AudioSource), typeof(AudioLowPassFilter))]
-public class OcclusionLowPass : MonoBehaviour
-{
-    [SerializeField] private LayerMask occluders;         // walls and rocks — NOT the player layer
-    [SerializeField] private float openCutoff = 22000f;   // Hz: filter effectively off
-    [SerializeField] private float blockedCutoff = 800f;  // Hz: muffled through stone
-    [SerializeField] private float blockedVolume = 0.5f;
-    [SerializeField] private float checkInterval = 0.1f;  // 10 rays per second per source is plenty
-
-    private AudioSource source; private AudioLowPassFilter lpf; private Transform ear;
-    private float targetCutoff, targetVolume, timer;
-
-    void Start()
-    {
-        source = GetComponent&lt;AudioSource&gt;(); lpf = GetComponent&lt;AudioLowPassFilter&gt;();
-        ear = FindFirstObjectByType&lt;AudioListener&gt;().transform;
-        targetCutoff = openCutoff; targetVolume = source.volume;
-    }
-
-    void Update()
-    {
-        timer += Time.deltaTime;
-        if (timer &gt;= checkInterval)
-        {
-            timer = 0f;
-            Vector3 toEar = ear.position - transform.position;
-            bool blocked = Physics.Raycast(transform.position, toEar.normalized, toEar.magnitude, occluders);
-            targetCutoff = blocked ? blockedCutoff : openCutoff;
-            targetVolume = blocked ? blockedVolume : 1f;
-        }
-        // Ease, never snap: a sudden change of tone is itself a distracting sound event.
-        lpf.cutoffFrequency = Mathf.Lerp(lpf.cutoffFrequency, targetCutoff, 8f * Time.deltaTime);
-        source.volume = Mathf.Lerp(source.volume, targetVolume, 8f * Time.deltaTime);
-    }
-}</code></pre></div>
-
-<h2>7. Performance: voices, buffers, latency</h2>
-<div class="concepts">
-  <div class="concept"><h4>Voice count</h4><p>Each playing AudioSource is a <em>voice</em> the CPU must mix. <span class="ui">Project Settings ▸ Audio</span> sets <span class="ui">Max Real Voices</span> (default 32 — audible) and <span class="ui">Max Virtual Voices</span> (default 512 — tracked but silent). Exceed the real limit and the lowest-priority, quietest sources go virtual. Spatialized voices cost several times a plain one on a mobile CPU; budget about 16–24 spatialized voices on Quest 3.</p></div>
-  <div class="concept"><h4>DSP buffer size</h4><p>Audio is computed in blocks. <span class="ui">Best Latency</span> (256 samples ≈ 5 ms at 48 kHz), <span class="ui">Good Latency</span> (512 ≈ 11 ms), <span class="ui">Best Performance</span> (1024 ≈ 21 ms). Smaller buffers mean quicker response and more CPU interrupts; on Quest, start at Good Latency and only drop if interaction sounds feel late.</p></div>
-  <div class="concept"><h4>Audio latency</h4><p>The delay from <code>Play()</code> to sound at the ear: a few DSP buffers plus the operating system's output path — typically 20–50 ms on a standalone headset. Anything under about 30 ms feels simultaneous with a grab; beyond 100 ms the sound feels like a consequence rather than the event. Do not add coroutine delays before interaction sounds.</p></div>
-  <div class="concept"><h4>Profiler ▸ Audio</h4><p>The Unity Profiler's Audio module shows playing/total voices, DSP CPU %, and memory. Watch it while walking through all three environments with the headset on; if DSP CPU exceeds about 10% on Quest, reduce spatialized voices or streaming clips.</p></div>
-</div>
-
-<div class="quiz">
-  <p class="q">A stream emitter uses logarithmic rolloff with Min Distance 1 m and Max Distance 15 m. At the far end of the mountain pass, 200 m away, the player still faintly hears it. Which explanation and fix are right?</p>
-  <label data-why="Priority only matters when the voice limit is hit; the stream is audible because of the rolloff curve, not because it won a voice contest."><input type="radio"> The source's priority is too high; set it to 256.</label>
-  <label data-correct data-why="Correct. Logarithmic rolloff holds at minDistance/maxDistance = 1/15 ≈ −23.5 dB beyond Max Distance; it never reaches silence. Either use a custom curve that ends at zero, switch to linear for this source, or have a script stop the source when the player leaves the area (which also frees the voice)."><input type="radio"> Logarithmic rolloff never reaches zero — beyond Max Distance it holds at 1/15; use a curve that ends at zero or stop the source when the player leaves the area.</label>
-  <label data-why="Spatial blend 0 would make it a 2D sound heard equally everywhere — louder, not quieter, at 200 m."><input type="radio"> Spatial Blend should be 0 for environmental sounds.</label>
-</div>
-
-<div class="callout project"><span class="label">Course project connection</span>
-<p>Today's settings decide most of your GDD's Sound Design table. For each environment, write one row per sound: clip, mixer group, spatial blend, rolloff mode, min/max distance, priority, and load type. The mixer itself gets five groups (Music, Ambience, SFX, UI, Voice) and at least four snapshots (Forest, Mountain, Ruins, Dark mode). The occlusion script goes on every emitter inside the ruins; the footstep script hooks into the locomotion you built in Topic 5.</p></div>
-
-<div class="callout unity"><span class="label">In-class activity slot (≈25 min)</span>
-<p>From the GitHub starter project <span class="ui">Week11-UnityAudio</span>: open the <span class="ui">RuinsCorridor</span> scene, confirm the only AudioListener is on the XR Origin's camera, and route the six existing sources to the provided mixer groups. Add <code>GrabSound.cs</code> to the artifact, <code>SurfaceFootsteps.cs</code> to the XR Origin (the scene has Stone and Grass tags), and <code>OcclusionLowPass.cs</code> to the torch behind the wall. Test on desktop with the XR Device Simulator, then <span class="ui">Build and Run</span> on a Quest 3 and listen with the headset speakers. Post a 30–60 s screencast with audio plus three bullets to this week's Padlet.</p></div>
-
-<div class="box next"><h4>Before Tuesday</h4>
-<ul>
-  <li>Finish <em>XR Development with Unity</em>, Chapter 7, including the Audio Mixer and snapshot sections.</li>
-  <li>Finish reading Popp &amp; Murphy (2024). Write two sentences: in your ruins, would you favour congruent acoustics or intelligibility for the guide's dialogue, and how would you get both?</li>
-  <li>Import your collected sounds into the team project with correct import settings (mono, compression, load type) and route them to mixer groups. Tuesday we build the soundscape.</li>
-</ul></div>
-</section>
-
-<!-- ===================================================== SESSION 3 -->
-<section class="session" data-tab="Week 12 · Tuesday" data-sub="Designing the soundscape">
-<div class="session-head">
-  <div class="kicker">Session 3 of 4 · Week 12, Tuesday</div>
-  <h2>Designing the soundscape</h2>
-  <p class="lede">A forest is not one sound; it is six layers that never quite repeat. Today we design the soundscape of each Elarian environment layer by layer, learn the craft that keeps loops seamless and effects from sounding mechanical, set loudness targets for headsets, and design the dark mode — a level the player must finish with their eyes closed.</p>
-</div>
-
-<div class="box agenda">
-  <h4>Today's 105 minutes</h4>
-  <table>
-    <tr><td>0–10</td><td>Recap; the Popp &amp; Murphy discussion: congruency vs intelligibility</td></tr>
-    <tr><td>10–35</td><td>Layers of a soundscape; per-environment sound profiles</td></tr>
-    <tr><td>35–55</td><td>Craft: seamless loops, crossfades, randomization, transitions</td></tr>
-    <tr><td>55–70</td><td>Feedback sounds, diegetic vs non-diegetic, mixing for headsets</td></tr>
-    <tr><td>70–85</td><td>Designing dark mode: beacons, echoes, safety, accessibility</td></tr>
-    <tr><td>85–100</td><td>In-class activity: build one environment's soundscape</td></tr>
-    <tr><td>100–105</td><td>Wrap-up, reading for Thursday</td></tr>
-  </table>
-</div>
-
-<h2>1. The layers</h2>
-<p>Professional game audio is built in <dfn title="Composing a soundscape from several independent, simultaneously playing categories of sound — music, ambience beds, spot emitters, effects, UI, voice — each with its own mixer group and rules.">layers</dfn>: independent streams with different jobs, different mixer groups, and different rules for spatialization. When a scene feels flat, it is almost always because a layer is missing; when it feels cluttered, two layers are fighting for the same frequencies or the same attention.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Background music</h4><p>A composed loop (typically 1–3 minutes) that sets mood. 2D, streamed, its own mixer group, one loop per environment, changed by crossfade or snapshot at transitions. Music is <em>non-diegetic</em>: the hero cannot hear it, so it must never carry gameplay information the player needs to locate.</p></div>
-  <div class="concept"><h4>Ambient sound (bed)</h4><p>A long, low-variation stereo loop that establishes the space: wind in leaves, a distant valley, a hall's air. 2D or very wide 3D, always playing, fairly quiet (−20 to −30 dB below the loudest effects). The bed's job is to make silence impossible.</p></div>
-  <div class="concept"><h4>Spot ambience (emitters)</h4><p>Positioned 3D loops or randomly triggered one-shots that give the bed detail and direction: a stream <em>there</em>, a bird <em>in that tree</em>, a drip <em>down that corridor</em>. Emitters are what the player can walk towards; they are the skeleton of dark mode.</p></div>
-  <div class="concept"><h4>Sound effect (SFX)</h4><p>A short sound caused by an event: footsteps, grabs, impacts, a chest opening, a spell. 3D, mono, ADPCM, decompressed on load, played through <code>PlayOneShot</code> with variation. Effects are where most of the <em>feel</em> of your game lives.</p></div>
-  <div class="concept"><h4>UI sound</h4><p>Clicks, hovers, confirms, errors for menus and HUD. 2D, quiet, short, consistent — the same family of sounds throughout the game. UI sounds bypass reverb zones so a menu never echoes.</p></div>
-  <div class="concept"><h4>Voice</h4><p>The guide and NPCs. Spatialized from the speaker's mouth (3D, spatial blend 1, but a gentle rolloff so lines are never lost), routed to a Voice group that ducks Music and Ambience. Subtitles are not optional in VR — they are an accessibility requirement and an intelligibility backstop.</p></div>
-</div>
-
-<h3>A sound profile per environment</h3>
-<p>Write one before you open a single audio file. A profile is the list of layers with two or three concrete sounds each, plus the mood word the music must deliver:</p>
-<div class="table-wrap"><table>
-  <tr><th>Environment</th><th>Ambience bed</th><th>Spot emitters</th><th>Signature SFX</th><th>Music mood</th></tr>
-  <tr><td><strong>Enchanted forest</strong></td><td>Wind through leaves, a soft insect hum, distant birdsong</td><td>Birds in specific trees (randomized), a stream, a rustle when something moves in the undergrowth</td><td>Soft footsteps on moss and leaf litter, a chime when a collectible is near</td><td>Wonder — light, tonal, open</td></tr>
-  <tr><td><strong>Mountain pass</strong></td><td>Wind gusts with slow swells, a thin high whistle, near-silence between gusts</td><td>Distant rockfall (rare, low, far), a creaking rope bridge, an eagle</td><td>Snow crunch and gravel underfoot, breath in cold air, a rumble before a hazard</td><td>Awe and threat — sparse, low, long notes</td></tr>
-  <tr><td><strong>Ancient ruins</strong></td><td>A low stone drone, air moving through corridors, faint distant water</td><td>Drips (randomized, each with reverb), a torch's crackle, whispers near inscriptions</td><td>Echoing footsteps on stone, grinding mechanisms, a deep resonant chord for a solved puzzle</td><td>Mystery — modal, slow, with space between phrases</td></tr>
-</table></div>
-
+</style></head><body>
+<header class="site-header"><div class="inner"><div class="crumbs"><a href="index.html">Introduction to VR</a><span>›</span><span>Topic 6</span></div>
+<div class="title-row"><h1>VR Audio and Sound Design</h1><span class="topic-tag">Weeks 11–12 · 4 class sessions</span></div><nav class="tabs" role="tablist" aria-label="Class sessions"></nav></div></header>
+<main><section class="session" data-tab="Week 11 · Tuesday" data-sub="The sound of a place"><div class="session-head"><div class="kicker">Session 1 of 4 · Week 11, Tuesday</div><h2>Close your eyes. Where are you?</h2><p class="lede">Your world looks good, but it is silent. Sound is half of the feeling of being there, and it costs almost no speed.</p></div><div class="topic-intro"><div class="box objectives"><h4>Topic 6 learning objectives</h4><ol><li>Add sound that makes your game better: music, sounds of a place, and sounds for actions.</li><li>Test your sound with people and improve it.</li></ol></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>One minute of listening</td></tr><tr><td>10–25</td><td>Layers of sound</td></tr><tr><td>25–40</td><td>Loops and files</td></tr><tr><td>40–95</td><td>Activity: Hear the Place</td></tr><tr><td>95–105</td><td>What to do before Thursday</td></tr></table></div></div><h2>1. Four layers of sound</h2>
+
+<div class="concepts"><div class="concept"><h4>Ambience</h4><p>The sound of the place: wind, birds, drops of water. It comes from everywhere and never stops.</p></div><div class="concept"><h4>Music</h4><p>It carries the feeling. In VR it should be quiet.</p></div><div class="concept"><h4>Effects</h4><p>Short sounds that answer an action: a click, a door, a stone.</p></div><div class="concept"><h4>Voice</h4><p>The guide speaks. Everything else becomes quieter.</p></div></div>
 <div class="widget" id="w-soundscape">
-  <div class="widget-head"><strong>Soundscape builder</strong><span>Choose an environment and switch layers on and off. The map shows what is 2D (everywhere) and what is a positioned emitter; the stack shows the level budget. With sound on, each layer is synthesized live — listen to what each one adds.</span></div>
+  <div class="widget-head"><strong>Build the sound of a place</strong><span>Choose a place and switch the layers on and off. Turn on the sound and hear what each one adds.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
-
-<h2>2. Craft: loops, crossfades, and variation</h2>
-<p>Three techniques separate a soundscape that players stop noticing (good) from one they start noticing (bad).</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Loop</h4><p>A clip whose end joins its beginning without an audible seam, so it can play forever. A <em>seamless</em> loop needs the waveform's value and slope to match at the join, and the content to be similar on both sides (no birdsong that stops dead). Most library ambiences are already loops; anything you trim yourself is not, until you make it one.</p></div>
-  <div class="concept"><h4>Zero crossing</h4><p>An instant where the waveform passes through zero. Cutting a clip at zero crossings (with the same slope direction at both ends) removes the instantaneous jump that the ear hears as a <em>click</em>. Every audio editor has a “snap to zero crossing” option; use it for every cut.</p></div>
-  <div class="concept"><h4>Crossfade</h4><p>Overlapping the end of one sound with the start of another while one fades out and the other fades in. For loops, overlap the tail with the head (50–500 ms); for transitions between environments, 2–5 seconds. Use an <strong>equal-power</strong> curve (sine/cosine gains) rather than linear, or the middle of the fade dips in loudness.</p></div>
-  <div class="concept"><h4>Randomization</h4><p>Small random changes on each play — pitch ±3–6%, volume ±2 dB, a slight delay — so that ten identical footstep clips are heard as ten footsteps rather than one recording. The ear is superb at recognizing an exact repeat; it is poor at noticing a 4% pitch change.</p></div>
-  <div class="concept"><h4>Round-robin</h4><p>Cycling or randomly choosing among several recorded variations of the same event (four footsteps on stone, three drips) and never playing the same one twice in a row. Combined with pitch randomization, four variations feel infinite.</p></div>
-  <div class="concept"><h4>Music transition</h4><p>Changing tracks between environments without a jarring cut: either a mixer snapshot per environment (each with its own Music sub-group playing continuously and faded up or down), or two AudioSources crossfading over a few seconds at a trigger volume. Both keep the beat from stopping; the snapshot approach also retunes ambience and reverb in the same move.</p></div>
-</div>
-
-<div class="eq"><span class="lbl">equal-power crossfade gains for fade position <i>x</i> from 0 to 1</span><i>g</i><sub>out</sub> = cos<span class="rm">(</span><span class="frac"><span class="num">π<i>x</i></span><span class="den">2</span></span><span class="rm">)</span>, <i>g</i><sub>in</sub> = sin<span class="rm">(</span><span class="frac"><span class="num">π<i>x</i></span><span class="den">2</span></span><span class="rm">)</span>, so <i>g</i><sub>out</sub><sup>2</sup> + <i>g</i><sub>in</sub><sup>2</sup> = 1 at every point</div>
+<h2>2. Loops</h2>
+<p>A sound for a place is often only 10 to 30 seconds long. It plays again and again. This is called a <strong>loop</strong>. A bad loop has a click where the end meets the start. Players notice it quickly.</p>
 
 <div class="widget" id="w-loop">
-  <div class="widget-head"><strong>Loop join and crossfade</strong><span>A one-second tone whose end does not line up with its start. Watch the join with no overlap (a click), with zero-crossing trimming, and with an equal-power crossfade. With sound on, play four repeats and listen for the seam.</span></div>
+  <div class="widget-head"><strong>A loop without a click</strong><span>Listen to the join. Then let the end and the start overlap a little, and the click is gone.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
+<h2>3. In Unity</h2>
 
-<div class="code" data-title="SfxVariation.cs — one-shots with pitch, level, and round-robin variation"><pre><code class="lang-csharp">using UnityEngine;
+<div class="concepts"><div class="concept"><h4>Audio Clip</h4><p>The sound file.</p></div><div class="concept"><h4>Audio Source</h4><p>The loudspeaker. You put it on an object and give it a clip.</p></div><div class="concept"><h4>Audio Listener</h4><p>The ears. It sits on the player's camera. A scene may have only one.</p></div></div>
+<div class="callout tip"><span class="label">Where do free sounds come from?</span><p>Freesound and Pixabay have thousands. Look at the license, and write the name of the author in your list.</p></div>
+<div class="quiz"><p class="q">You want the wind to be heard in the whole mountain pass, always the same. Which layer is it?</p><label data-why="Effects are short and answer an action."><input type="radio"> An effect</label><label data-correct data-why="Correct. It belongs to the place and comes from everywhere."><input type="radio"> Ambience</label><label data-why="Wind is a sound of the world, not a song."><input type="radio"> Music</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-6-1.html">Activity 6.1: Hear the Place</a>. You give every zone its own sound, add quiet music, and replace one sound with your own.</p></div>
+<div class="box next"><h4>Before Thursday</h4><ul>
+<li>Read the first half of Chapter 7 of <em>XR Development with Unity</em>.</li>
+<li>Read the start of the article by Popp and Murphy (2024) about sound and speech in VR.</li>
+<li>Collect five free sounds that fit your game.</li>
+</ul>
+</div></section><section class="session" data-tab="Week 11 · Thursday" data-sub="Sound in space"><div class="session-head"><div class="kicker">Session 2 of 4 · Week 11, Thursday</div><h2>Your ears know the direction</h2><p class="lede">Snap your fingers next to a friend who has closed eyes. The friend can point at the sound at once. VR can do the same.</p></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>Play your best sound</td></tr><tr><td>10–25</td><td>How ears find a direction</td></tr><tr><td>25–40</td><td>Near and far</td></tr><tr><td>40–95</td><td>Activity: A Sound That Has a Place</td></tr><tr><td>95–105</td><td>What to do before Tuesday</td></tr></table></div><h2>1. How do two ears find a direction?</h2>
+<p>A sound from the right reaches your right ear a tiny moment <strong>earlier</strong>, and it is a little <strong>louder</strong> there. Your brain uses both clues, without thinking.</p>
 
-/// Plays one of several variations of an effect with small random pitch and level changes.
-/// Drop it on any object; call Play() from an interaction event, an animation event, or code.
-[RequireComponent(typeof(AudioSource))]
-public class SfxVariation : MonoBehaviour
-{
-    [SerializeField] private AudioClip[] variations;         // 3–5 takes of the same event
-    [SerializeField, Range(0f, 0.12f)] private float pitchSpread = 0.05f;   // ±5%
-    [SerializeField, Range(0f, 6f)] private float levelSpreadDb = 2f;       // ±2 dB
-    [SerializeField] private float minInterval = 0.05f;      // ignore re-triggers faster than this
-
-    private AudioSource src; private int last = -1; private float lastTime = -10f;
-
-    void Awake() { src = GetComponent&lt;AudioSource&gt;(); src.playOnAwake = false; }
-
-    public void Play()
-    {
-        if (variations == null || variations.Length == 0) return;
-        if (Time.time - lastTime &lt; minInterval) return;     // physics can fire OnCollisionEnter 3× in a frame
-        lastTime = Time.time;
-
-        int i = Random.Range(0, variations.Length);
-        if (variations.Length &gt; 1 &amp;&amp; i == last) i = (i + 1) % variations.Length;   // never the same twice
-        last = i;
-
-        src.pitch = 1f + Random.Range(-pitchSpread, pitchSpread);
-        float dB = Random.Range(-levelSpreadDb, levelSpreadDb);
-        src.PlayOneShot(variations[i], Mathf.Pow(10f, dB / 20f));   // dB → linear scale
-    }
-}</code></pre></div>
-
-<div class="code" data-title="AmbienceZone.cs — crossfading ambience and music between environments"><pre><code class="lang-csharp">using System.Collections;
-using UnityEngine;
-using UnityEngine.Audio;
-
-/// One per environment, on a trigger volume covering the area. Entering fades this zone's
-/// ambience bed in, the previous zone's out, and asks the mixer for this zone's snapshot.
-public class AmbienceZone : MonoBehaviour
-{
-    [SerializeField] private AudioSource bed;                  // 2D, loop = true, Play On Awake off
-    [SerializeField] private AudioMixerSnapshot snapshot;      // Forest / Mountain / Ruins
-    [SerializeField] private float fadeSeconds = 3f;
-    [SerializeField, Range(0f, 1f)] private float bedVolume = 0.6f;
-    private static AmbienceZone current;
-
-    void OnTriggerEnter(Collider other)
-    {
-        if (!other.CompareTag("Player") || current == this) return;
-        if (current != null) current.StartCoroutine(current.Fade(0f, stopAtEnd: true));
-        current = this;
-        if (!bed.isPlaying) { bed.volume = 0f; bed.Play(); }
-        StartCoroutine(Fade(bedVolume, stopAtEnd: false));
-        snapshot.TransitionTo(fadeSeconds);                    // music groups and reverb follow
-    }
-
-    IEnumerator Fade(float to, bool stopAtEnd)
-    {
-        float from = bed.volume, t = 0f;
-        while (t &lt; fadeSeconds)
-        {
-            t += Time.deltaTime;
-            float x = Mathf.Clamp01(t / fadeSeconds);
-            // Equal-power: sin for the incoming bed, cos for the outgoing one.
-            float g = to &gt; from ? Mathf.Sin(x * Mathf.PI * 0.5f) : Mathf.Cos(x * Mathf.PI * 0.5f);
-            bed.volume = Mathf.Max(from, to) * g;
-            yield return null;
-        }
-        bed.volume = to;
-        if (stopAtEnd) bed.Stop();                             // frees the voice
-    }
-}</code></pre></div>
-
-<h2>3. Feedback, diegesis, and mixing for a headset</h2>
-<div class="concepts">
-  <div class="concept"><h4>Audio as interaction feedback</h4><p>Every player action gets a sound at the moment it happens: hover (a faint tick), grab (a contact sound of the object's material), release/place (a thud or click), socket fit (a positive chime), puzzle success (a resolving chord), failure (a short, low, non-punishing tone). In VR there is no haptic “click” of a mouse; sound is the click.</p></div>
-  <div class="concept"><h4>Diegetic sound</h4><p>Sound that exists inside the world — the hero could hear it: footsteps, the stream, the guide's voice, a bell. Diegetic sounds are 3D and obey rolloff, reverb, and occlusion. <em>Non-diegetic</em> sound exists only for the player: music, UI, a narrator. Non-diegetic sounds are 2D and bypass room effects. Deciding which a sound is settles most of its settings.</p></div>
-  <div class="concept"><h4>Loudness and LUFS</h4><p><strong>Loudness</strong> is perceived level over time, measured in <strong>LUFS</strong> (loudness units relative to full scale), which weights frequencies the way the ear does and averages over the programme. Streaming and console guidelines land around −16 to −18 LUFS for a whole game mix on headphones; music beds and ambience sit 10–20 LU below the effects that must cut through. A free loudness meter plugin in your audio editor will show LUFS; Unity itself only shows peak.</p></div>
-  <div class="concept"><h4>Headroom</h4><p>The gap between your loudest peak and 0 dBFS. Keep about 3–6 dB of headroom in individual clips and at least 1 dB at the mixer's Master (true peak ≤ −1 dBTP), because several sounds will coincide in ways you did not test, and because Vorbis decoding can overshoot slightly.</p></div>
-  <div class="concept"><h4>Clipping</h4><p>What happens when a signal exceeds 0 dBFS: the peaks are flattened, adding harsh distortion that sounds like crackle or fuzz. It happens when too many sources sum at once — five footsteps, a chord, and a gust. A limiter effect on the Master group catches it; not needing the limiter is better.</p></div>
-  <div class="concept"><h4>Dynamic range on a headset</h4><p>The difference between the quietest and loudest sounds. Cinema mixes use a huge range; a headset in a shared room cannot — quiet cues vanish under a fan and loud stingers hurt. Aim for a moderate range (about 20–25 dB between ambience beds and the loudest effect) and let spatial cues, not sheer level, carry importance.</p></div>
+<div class="widget" id="w-itd">
+  <div class="widget-head"><strong>Which ear hears it first?</strong><span>Move the sound around the head. Watch which ear hears it first. With headphones you can also hear it.</span></div>
+  <div class="widget-body">
+    <div class="controls" data-controls></div>
+    <div class="stage" data-stage></div>
+    <div class="readout" data-readout></div>
+  </div>
 </div>
+<p>When the sound is exactly in front or behind, both ears hear the same. Then people turn the head a little, and at once they know. That is why sound works so well in VR: the player <strong>can</strong> turn the head.</p>
 
-<div class="quiz">
-  <p class="q">In the ruins, a teammate spatializes the background music from a hidden emitter “so it echoes like the hall.” Players say the music “gets weird” when they turn around. What went wrong?</p>
-  <label data-correct data-why="Correct. Music is non-diegetic: nobody in Elaria is playing it, so it must not have a position. Spatializing it makes it pan and duck as the head turns, which the brain reads as a physical object following the player. Keep music 2D (spatial blend 0), bypass reverb zones, and give the hall its echo through the ambience and effects instead."><input type="radio"> Music is non-diegetic and should be 2D; spatializing it makes it move with head turns and fight the rest of the mix.</label>
-  <label data-why="Rolloff would change level with distance, but the complaint is about turning, which is panning — the spatialization itself."><input type="radio"> The emitter's rolloff is too steep.</label>
-  <label data-why="Priority affects which sources are silenced under load, not how a source pans with head rotation."><input type="radio"> The music's priority should be 0.</label>
+<div class="concepts"><div class="concept"><h4>2D sound</h4><p>The same in both ears, from everywhere. Good for music.</p></div><div class="concept"><h4>3D or spatial sound</h4><p>It has a place. When you turn, it moves around you.</p></div></div>
+<p>In Unity one slider decides: <strong>Spatial Blend</strong>. 0 is 2D, 1 is 3D.</p>
+<h2>2. Near and far</h2>
+<p>Sounds become quieter when you walk away. In Unity you choose how.</p>
+
+<div class="widget" id="w-rolloff">
+  <div class="widget-head"><strong>Louder and quieter</strong><span>Move the listener away. Change Min and Max Distance and look at the curve.</span></div>
+  <div class="widget-body">
+    <div class="controls" data-controls></div>
+    <div class="stage" data-stage></div>
+    <div class="readout" data-readout></div>
+  </div>
 </div>
+<div class="concepts"><div class="concept"><h4>Min Distance</h4><p>Up to here the sound is at full volume.</p></div><div class="concept"><h4>Max Distance</h4><p>From here on it does not get any quieter, or it is gone.</p></div></div>
+<div class="callout project"><span class="label">Use sound as a signpost</span><p>Put a soft sound near each artifact piece. Players will walk to it, and no arrow is needed.</p></div>
+<div class="quiz"><p class="q">A campfire sounds the same everywhere in the forest. What is wrong?</p><label data-why="The volume is not the problem."><input type="radio"> The file is too loud</label><label data-correct data-why="Correct. Then the sound has no place. Set it to 1."><input type="radio"> Spatial Blend is 0</label><label data-why="One is right."><input type="radio"> The scene has only one listener</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-6-2.html">Activity 6.2: A Sound That Has a Place</a>. You place three sounds in your world and test if people can point at them with closed eyes.</p></div>
+<div class="box next"><h4>Before Tuesday</h4><ul>
+<li>Finish Chapter 7 of <em>XR Development with Unity</em>.</li>
+<li>Finish the article by Popp and Murphy. When is it more important to understand the words than to have a realistic sound?</li>
+<li>Make a list of all actions in your game that need a sound.</li>
+</ul>
+</div></section><section class="session" data-tab="Week 12 · Tuesday" data-sub="Sounds that answer"><div class="session-head"><div class="kicker">Session 3 of 4 · Week 12, Tuesday</div><h2>Click, clack, hooray!</h2><p class="lede">A button without a sound feels broken. Today every important action gets an answer.</p></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>Show your list of actions</td></tr><tr><td>10–25</td><td>Sounds that tell something</td></tr><tr><td>25–40</td><td>Balance</td></tr><tr><td>40–95</td><td>Activity: Sounds That Answer</td></tr><tr><td>95–105</td><td>What to do before Thursday</td></tr></table></div><h2>1. A sound says something</h2>
 
-<h2>4. Dark mode: designing for ears only</h2>
-<p>Milestone 6 asks for a mode in which the environment turns completely dark and the player must navigate, act, and orient using sound alone. This is not a gimmick: it is the audio equivalent of a mock view — if the game is playable with the screen off, the soundscape is doing its job. It is also, exactly, designing for players who cannot see the scene, which makes it an <strong>accessibility</strong> feature. <dfn title="Wayfinding and interaction guided by non-visual cues — here, spatialized sound: beacons at goals, sounds at hazards, and confirmation sounds for actions.">Nonvisual navigation</dfn> has a small set of well-understood patterns:</p>
+<div class="concepts"><div class="concept"><h4>Yes!</h4><p>Short, bright, going up. For a piece that you found.</p></div><div class="concept"><h4>I heard you.</h4><p>A small click. For a button.</p></div><div class="concept"><h4>Not this one.</h4><p>Low and soft. Not angry, or the player loses courage.</p></div><div class="concept"><h4>Something changed.</h4><p>Deep and longer. For a heavy door.</p></div></div>
+<p>Good sounds feel right for the <strong>material</strong>. Stone sounds different from wood or metal.</p>
+<h2>2. High and low tones</h2>
 
-<div class="concepts">
-  <div class="concept"><h4>Audio beacon</h4><p>A spatialized, repeating sound placed at the goal. The player turns until it is centred (ITD and ILD both zero), walks towards it, and hears it get louder, less reverberant, and — if you design it so — faster and higher in pitch. The repetition rate is the most legible distance code: it changes fastest near the goal, where precision matters.</p></div>
-  <div class="concept"><h4>Spatialized goal and hazard sounds</h4><p>Every interactable in dark mode needs a sound that plays on its own: the chest hums, the lever ticks, the pit breathes cold air. Hazards get low, rough textures; goals get tonal, pleasant ones. The player learns the vocabulary in the first minute if it is consistent.</p></div>
-  <div class="concept"><h4>Echolocation-like feedback</h4><p>A player-triggered “ping” (a controller button) that plays a short click and returns the room's reverb — long in a hall, short near a wall, nothing in the open. With a real spatializer's room model or a simple raycast that scales a reverb send, it gives the player an active way to probe space.</p></div>
-  <div class="concept"><h4>Footstep confirmation</h4><p>In the dark, footsteps are the only proof that locomotion worked. Play one per stride of smooth locomotion and one on teleport arrival, with the surface material, so the player knows they moved <em>and</em> what onto.</p></div>
-  <div class="concept"><h4>Walls announce themselves</h4><p>Safety first: a soft, close, directional sound when the player is within arm's reach of a wall or a drop (a low hum from the wall's direction, wind from a ledge), and a bump sound with a short haptic pulse on contact. Never let a blind player fall silently.</p></div>
-  <div class="concept"><h4>Orientation anchors</h4><p>Two or three permanent, distinct emitters far apart (the stream to the west, the bell tower to the north) act as a compass. Players who lose the beacon can re-orient by the anchors, exactly as we do in a real forest.</p></div>
+<div class="widget" id="w-wave">
+  <div class="widget-head"><strong>High and low tones</strong><span>Change the tone. High tones have short waves, low tones have long ones. High tones are easier to find in space.</span></div>
+  <div class="widget-body">
+    <div class="controls" data-controls></div>
+    <div class="stage" data-stage></div>
+    <div class="readout" data-readout></div>
+  </div>
 </div>
+<p>This is why a bell is a better signpost than a deep hum.</p>
+<h2>3. What is loud, and what is quiet?</h2>
+<p>When everything is loud, nothing is important. Start with these numbers, then listen:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Sound</th>
+<th>Volume</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Voice of the guide</td>
+<td>1.0</td>
+</tr>
+<tr class="even">
+<td>Effects</td>
+<td>0.7</td>
+</tr>
+<tr class="odd">
+<td>Sound of the place</td>
+<td>0.4</td>
+</tr>
+<tr class="even">
+<td>Music</td>
+<td>0.2</td>
+</tr>
+</tbody>
+</table></div>
 
-<div class="eq"><span class="lbl">beacon interval from distance (near 0.15 s, far 1.6 s, quadratic so the rate changes most when close)</span><i>T</i>(<i>d</i>) = <i>T</i><sub>near</sub> + (<i>T</i><sub>far</sub> − <i>T</i><sub>near</sub>) · <span class="rm">(</span><i>d</i> / <i>d</i><sub>far</sub><span class="rm">)</span><sup>2</sup> = <span class="live" data-live="beacon">—</span></div>
+<div class="widget" id="w-mixer">
+  <div class="widget-head"><strong>Make room for the voice</strong><span>One side is the player who explores, the other is the guide who speaks. Move the slider and see how music and place become quieter for the voice.</span></div>
+  <div class="widget-body">
+    <div class="controls" data-controls></div>
+    <div class="stage" data-stage></div>
+    <div class="readout" data-readout></div>
+  </div>
+</div>
+<h2>4. Play a sound with one line of code</h2>
+<div class="code" data-lang="csharp" data-title="C#"><pre><code>AudioSource.PlayClipAtPoint(wrongSound, transform.position);</code></pre></div>
+<p>Read it from left to right: play this <strong>clip</strong> at this <strong>place</strong>. In the activity you add this line to the puzzle script by yourself.</p>
 
+<div class="quiz"><p class="q">Which sound fits a wrong stone in the puzzle?</p><label data-why="It feels like a punishment. Players may stop trying."><input type="radio"> A loud alarm</label><label data-correct data-why="Correct. The player understands and tries again."><input type="radio"> A short, low, soft tone</label><label data-why="Then the player learns nothing."><input type="radio"> The same sound as for a right stone</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-6-3.html">Activity 6.3: Sounds That Answer</a>. You add effects, change two sounds, and write your first two lines in a script.</p></div>
+<div class="box next"><h4>Before Thursday</h4><ul>
+<li>Every action on your list has a sound.</li>
+<li>Bring headphones. Half of the class will play in the dark.</li>
+</ul>
+</div></section><section class="session" data-tab="Week 12 · Thursday" data-sub="Playing in the dark"><div class="session-head"><div class="kicker">Session 4 of 4 · Week 12, Thursday</div><h2>A game for your ears</h2><p class="lede">Today you switch off the light. The player has to find the way only by listening.</p></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>Prepare the headsets</td></tr><tr><td>10–25</td><td>How to lead with sound</td></tr><tr><td>25–90</td><td>Activity: Find Your Way in the Dark</td></tr><tr><td>90–100</td><td>What we learned</td></tr><tr><td>100–105</td><td>Your assignment</td></tr></table></div><h2>1. Why a dark mode?</h2>
+<p>The assignment asks for a part of the game that works without a picture. It is a strong test of your sound. It is also a small window into another life: many people play games, and use computers, without seeing the screen.</p>
+<h2>2. How to lead with sound</h2>
+
+<div class="concepts"><div class="concept"><h4>One at a time</h4><p>Two loud sounds at the same moment confuse people.</p></div><div class="concept"><h4>Different voices</h4><p>Each sound has its own tone, so the player knows where to go next.</p></div><div class="concept"><h4>Short pauses</h4><p>Sounds with small breaks are easier to find than one long tone.</p></div><div class="concept"><h4>A clear end</h4><p>When the player arrives, something nice happens.</p></div></div>
 <div class="widget" id="w-beacon">
-  <div class="widget-head"><strong>Beacon navigation, eyes closed</strong><span>Find the invisible goal using only the ear meters and pulse rate — turn until left and right match, step forward, repeat. With sound on, the beacon is spatialized through the browser's HRTF. Time yourself; then reveal the goal and see your path.</span></div>
+  <div class="widget-head"><strong>Find the goal in the dark</strong><span>Turn on the sound and put on headphones. Find the goal only by listening, then look at the way you took.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
-
-<div class="code" data-title="AudioBeacon.cs — a goal ping whose rate and pitch rise as the player approaches"><pre><code class="lang-csharp">using UnityEngine;
-
-/// A spatialized ping repeating faster and higher as the player nears. Attach to the goal;
-/// the AudioSource must be 3D (spatial blend 1), mono, spatialized, with gentle rolloff.
-[RequireComponent(typeof(AudioSource))]
-public class AudioBeacon : MonoBehaviour
-{
-    [SerializeField] private AudioClip ping;
-    [SerializeField] private float farInterval = 1.6f;    // seconds between pings at farDistance and beyond
-    [SerializeField] private float nearInterval = 0.15f;  // seconds between pings at the goal
-    [SerializeField] private float farDistance = 15f;
-    [SerializeField] private float arriveDistance = 0.8f;
-    public bool active = true;
-
-    private AudioSource src; private Transform ear; private float nextTime;
-
-    void Start() { src = GetComponent&lt;AudioSource&gt;(); ear = Camera.main.transform; }
-
-    void Update()
-    {
-        if (!active || Time.time &lt; nextTime) return;
-        float d = Vector3.Distance(ear.position, transform.position);
-        float t = Mathf.Clamp01(d / farDistance);                        // 0 = here, 1 = far
-        float interval = Mathf.Lerp(nearInterval, farInterval, t * t);  // quadratic: rate changes most when close
-        src.pitch = Mathf.Lerp(1.3f, 1f, t);                            // pitch is a second, redundant cue
-        src.PlayOneShot(ping);
-        nextTime = Time.time + interval;
-        if (d &lt; arriveDistance) { active = false; /* raise your "goal reached" event here */ }
-    }
-}</code></pre></div>
-
-<div class="callout warn"><span class="label">Dark mode checklist for the GDD</span>
-<ul>
-  <li>A beacon on the current objective, and a way to re-trigger it.</li>
-  <li>A self-announcing sound on every interactable and hazard within the dark area.</li>
-  <li>Footstep confirmation for every locomotion step, including teleport arrival.</li>
-  <li>Wall and edge warnings within 1 m, plus a contact bump with haptics.</li>
-  <li>Two or three orientation anchors, and a guide line (“the stream is on your left”) when the player is idle for 15 s.</li>
-  <li>An exit: a clear, always-audible way to end dark mode.</li>
-</ul></div>
-
-<div class="callout project"><span class="label">Course project connection</span>
-<p>Choose <em>one</em> area for dark mode — a corridor in the ruins with a lever and a door is enough — and design it on paper first: a table with columns <em>object</em>, <em>sound</em>, <em>when it plays</em>, <em>spatial settings</em>. Then build it with the beacon script, the zone crossfader, and the variation player. Test it with your eyes closed before you test it with the screen off; if you cannot do it, neither can a player.</p></div>
-
-<div class="callout unity"><span class="label">In-class activity slot (≈25 min)</span>
-<p>From the GitHub starter project <span class="ui">Week12-Soundscape</span>: open the <span class="ui">ForestClearing</span> scene, which has a mixer with five groups and three snapshots but no sounds. Add a 2D music loop and ambience bed with Play On Awake, place three spot emitters (birds with <code>SfxVariation.cs</code> on a random timer, a stream, a rustle), attach <code>AmbienceZone.cs</code> to the two provided trigger volumes, and put <code>AudioBeacon.cs</code> on the collectible. Toggle the <span class="ui">DarkMode</span> object (it disables rendering) and try to reach the collectible. Test on desktop first, then on a Quest 3. Post a 30–60 s screencast with audio plus three bullets to this week's Padlet.</p></div>
-
-<div class="box next"><h4>Before Thursday</h4>
-<ul>
-  <li>Re-read the “Methods” and “Results” sections of Popp &amp; Murphy (2024) and note how they measured preference and intelligibility. Thursday we design your own test the same way.</li>
-  <li>Have a playable build with sound for at least one environment on a Quest 3. Thursday's activity is a live audio test with another team.</li>
-  <li>Draft the GDD “Sound Design” section: layer table per environment, mixer diagram, dark mode table.</li>
-</ul></div>
-</section>
-
-<!-- ===================================================== SESSION 4 -->
-<section class="session" data-tab="Week 12 · Thursday" data-sub="Testing the audio experience">
-<div class="session-head">
-  <div class="kicker">Session 4 of 4 · Week 12, Thursday</div>
-  <h2>Testing the audio experience</h2>
-  <p class="lede">You cannot hear your own soundscape any more; you have listened to it for two weeks. Today we borrow other people's ears in a disciplined way: what to measure, how to run a short protocol that produces numbers rather than opinions, how to read those numbers, and how to turn them into the last round of changes before Milestone 6 is due.</p>
-</div>
-
-<div class="box agenda">
-  <h4>Today's 105 minutes</h4>
-  <table>
-    <tr><td>0–10</td><td>Recap; what “tested” means for objective 2</td></tr>
-    <tr><td>10–30</td><td>What to test: localization, intelligibility, congruency, annoyance, comfort, dark-mode completability</td></tr>
-    <tr><td>30–50</td><td>Protocols: localization error, blind A/B, Likert items, task time</td></tr>
-    <tr><td>50–65</td><td>Analyzing: mean absolute error, confusions, the sign test, headroom</td></tr>
-    <tr><td>65–95</td><td>In-class activity: cross-team audio test with the protocol sheet</td></tr>
-    <tr><td>95–105</td><td>Iteration checklist, GDD write-up, Exam 2 pointers</td></tr>
-  </table>
-</div>
-
-<h2>1. What to test</h2>
-<p><dfn title="Structured observation of real players using your build to answer specific questions, with measurements you decided on in advance. For audio: can they locate, understand, tolerate, and complete?">User testing</dfn> for audio answers five questions, and each question has a measurement that fits in a 20-minute session with one tester:</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Localization accuracy</h4><p><em>Can players tell where a sound is?</em> Play a spatialized sound from a hidden position; the tester points at it with the controller; you record the angle between the pointer and the true direction — the <strong>localization error</strong> in degrees. Ten trials per tester. Good HRTF rendering with head tracking gives means around 10–20°; without spatialization (plain panning) expect 30°+ and many front/back confusions.</p></div>
-  <div class="concept"><h4>Front/back confusion</h4><p>A trial in which the tester points to the mirror direction across the ear axis (source at 30° front-right, pointed at 30° back-right). Count them separately from angular error: they have one cause (missing spectral cues or slow head-tracking updates) and one fix (brighter cues, a real spatializer, letting the tester turn their head).</p></div>
-  <div class="concept"><h4>Intelligibility</h4><p><em>Can players understand the guide?</em> Play three short lines in the reverberant ruins and ask the tester to repeat each; score the words correct (a crude speech-reception test). Below about 90% words, duck harder, shorten the reverb on the Voice group, or add pre-delay.</p></div>
-  <div class="concept"><h4>Congruency</h4><p><em>Does the space sound like it looks?</em> A rating item (“the sound of this hall matched its appearance”, 1–5), and a blind <strong>A/B comparison</strong> between the congruent reverb and a drier version — the exact trade Popp &amp; Murphy studied. Record the preference and the reason.</p></div>
-  <div class="concept"><h4>Annoyance and repetition</h4><p><em>What do players notice, and hate, after ten minutes?</em> Ask them to name any sound that repeated, looped audibly, or grated. A single named sound is a bug report; the same sound named by two testers is a priority.</p></div>
-  <div class="concept"><h4>Loudness comfort</h4><p><em>Is anything too loud or too quiet?</em> A rating item plus the meter: log the peak dBFS of the loudest event during the session and whether any tester flinched or removed the headset. Any flinch means a stinger is 6 dB too hot.</p></div>
-  <div class="concept"><h4>Dark-mode completability</h4><p><em>Can a player finish the dark area by sound alone?</em> Time from entering dark mode to reaching the goal, number of wall contacts, and whether they gave up. Three testers who finish in under two minutes with fewer than three contacts is a pass.</p></div>
-</div>
-
-<h2>2. Protocols that produce numbers</h2>
-<p>An audio test session has four parts and a sheet. (1) <strong>Localization:</strong> ten trials at random azimuths, controller pointing, error recorded per trial; five with the head fixed, five with head turns allowed. (2) <strong>Blind A/B:</strong> two versions of the same scene differ in one thing (reverb length, music level, beacon sound); the tester does not know which is which, hears both in random order, and picks one. Repeat with each tester; the tally goes into a sign test. (3) <strong>Likert items:</strong> five statements rated 1–5 — spatial believability, intelligibility, congruency, comfort, annoyance. (4) <strong>Dark-mode task:</strong> time, wall contacts, completion. The whole protocol takes 20 minutes; six testers give you numbers you can act on.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>A/B test (blind)</h4><p>A comparison of two versions differing in one variable, presented in random order without labels. Blind because testers otherwise prefer whatever they are told is “new”. Record the preference and one sentence of reason; the reasons tell you what to change, the tally tells you whether to trust the reasons.</p></div>
-  <div class="concept"><h4>Likert item</h4><p>A statement rated on a symmetric scale (1 strongly disagree … 5 strongly agree). Report the median and the spread, not just the mean; a 3.0 that is all 3s and a 3.0 that is half 1s and half 5s are different findings. Keep items short and single-barrelled (“the music fitted the forest”, not “the music fitted and was not too loud”).</p></div>
-  <div class="concept"><h4>Task time and completion</h4><p>The most honest usability numbers: how long, and did they finish. For dark mode, also record the path (a screencast from the headset) so you can see <em>where</em> the player got lost — that is where a beacon or anchor is missing.</p></div>
-  <div class="concept"><h4>Mean absolute localization error</h4><p>The average of the unsigned angular errors over all trials: <span class="math">MAE = (1/<i>n</i>) Σ |θ̂<sub>i</sub> − θ<sub>i</sub>|</span>, using the smaller of the two arcs between the angles. Report MAE with and without head turns, and the confusion count separately.</p></div>
-  <div class="concept"><h4>Sign test</h4><p>The simplest significance test for a preference tally: if testers had no real preference, each pick is a coin flip, so the chance of a split at least as lopsided as yours is a binomial tail probability. With 9 of 12 preferring A the two-sided <i>p</i> is about 0.15 — suggestive, not conclusive; 11 of 12 gives about 0.006. Ties (no preference) are dropped from <i>n</i>.</p></div>
-</div>
-
-<div class="eq"><span class="lbl">mean absolute localization error over <i>n</i> trials</span>MAE = <span class="frac"><span class="num">1</span><span class="den"><i>n</i></span></span> Σ<sub><i>i</i></sub> |θ̂<sub><i>i</i></sub> − θ<sub><i>i</i></sub>| = <span class="live" data-live="mae">—</span></div>
-
 <div class="widget" id="w-localize">
-  <div class="widget-head"><strong>Localization test simulator</strong><span>Press “Play trial”: a sound plays from a hidden direction (with sound on, through the browser's HRTF; with sound off, you see only the ITD and ILD your ears would receive). Click on the ring where you think it is. Try a trial with a head turn and watch the front/back confusions vanish.</span></div>
+  <div class="widget-head"><strong>Where is the sound?</strong><span>A sound comes from a hidden direction. Click where you think it is. Then try it again and turn your head.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
+<h2>3. Test your sound</h2>
+<p>Ask two people. Write down three numbers: how long they needed, how often they went the wrong way, and the points from the test sheet. Then change <strong>one</strong> thing and test again.</p>
 
-<div class="code" data-title="LocalizationTrial.cs — a pointing test that logs angular error"><pre><code class="lang-csharp">using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.InputSystem;
-
-/// Localization test: play a ping from a random direction around the head, then record
-/// the angle between where the tester points and where the sound really was.
-public class LocalizationTrial : MonoBehaviour
-{
-    [SerializeField] private AudioSource ping;              // 3D, mono, spatialized, short clip
-    [SerializeField] private Transform pointer;             // right controller transform
-    [SerializeField] private InputActionReference confirm;  // e.g. the A button
-    [SerializeField] private float radius = 3f;
-    private bool waiting; private readonly List&lt;float&gt; errors = new();
-
-    public void StartTrial()                                 // bind to a UI button or the B button
-    {
-        Transform head = Camera.main.transform;
-        Vector3 forward = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
-        Vector3 dir = Quaternion.AngleAxis(Random.Range(0f, 360f), Vector3.up) * forward;
-        ping.transform.position = head.position + dir * radius;   // same height as the ears
-        ping.Play();
-        waiting = true;
-    }
-
-    void Update()
-    {
-        if (!waiting || !confirm.action.WasPressedThisFrame()) return;
-        Vector3 toSource = Vector3.ProjectOnPlane(ping.transform.position - Camera.main.transform.position, Vector3.up);
-        Vector3 pointed  = Vector3.ProjectOnPlane(pointer.forward, Vector3.up);
-        float error = Vector3.Angle(pointed, toSource);      // 0–180°, the smaller arc
-        errors.Add(error); waiting = false;
-
-        float sum = 0f; foreach (float e in errors) sum += e;
-        Debug.Log($"trial {errors.Count}: error {error:F1}°, mean {sum / errors.Count:F1}°");
-        // Export the list to CSV at the end of the session; it goes in the GDD's test appendix.
-    }
-}</code></pre></div>
-
-<h2>3. Reading the numbers</h2>
-<p>Numbers from six testers are noisy; the point is not statistical certainty but a defensible decision. Three habits: compare against a <em>baseline</em> (spatializer on versus off, dark mode with versus without wall warnings), look at the <em>distribution</em> as well as the average, and let a single strong reason from a tester outweigh a weak tally. The sign test below tells you how much to trust a preference split.</p>
-
-<div class="eq"><span class="lbl">two-sided sign test, <i>n</i> non-tied testers, <i>k</i> = the larger count</span><i>p</i> = 2 · Σ<sub><i>j</i> ≥ <i>k</i></sub> <span class="rm">(</span><sup><i>n</i></sup><sub><i>j</i></sub><span class="rm">)</span> · 0.5<sup><i>n</i></sup> = <span class="live" data-live="pval">—</span></div>
-
-<div class="widget" id="w-abtest">
-  <div class="widget-head"><strong>A/B preference tally and sign test</strong><span>Enter how many testers preferred each version. The right-hand chart is the coin-flip distribution for that many testers; the shaded tails are the outcomes at least as lopsided as yours.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<h2>4. Levels: the meter you should have had all along</h2>
-<p>Most “too loud” and “can't hear it” feedback is a mixing problem you can see before any tester arrives. Peak level tells you whether you are clipping; average (RMS, or properly LUFS) level tells you how loud it <em>feels</em>. Build the habit of watching both while the whole soundscape plays, especially at moments when layers coincide.</p>
-
-<div class="widget" id="w-loudness">
-  <div class="widget-head"><strong>Loudness and headroom meter</strong><span>Three layers sum into one signal. Push the faders and watch peak, average level, and the clipping indicator; the shaded bands are the targets. With sound on, you hear the clipping the moment the red appears.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<h2>5. Iterate, document, and prepare for Exam 2</h2>
-<p>Testing without changing anything is theatre. After the session, walk this checklist with your findings, make the changes, and re-test the two most important ones with a fresh tester if you can.</p>
-<ul class="checklist">
-  <li><strong>Levels:</strong> any flinch → the event is 6 dB too hot; any “couldn't hear” → raise it or cut what masked it. Re-check the master peak stays below −1 dBFS.</li>
-  <li><strong>Rolloff:</strong> sources heard where they should not be → shorter Max Distance or a curve that reaches zero; sources lost too early → larger Min Distance.</li>
-  <li><strong>Occlusion:</strong> anything heard bright through a wall → occlusion script or plugin occlusion on that emitter.</li>
-  <li><strong>Localization:</strong> MAE above 25° or several confusions → check the spatializer is enabled on the source, the clip is mono with high-frequency content, and the AudioListener is on the camera.</li>
-  <li><strong>Variation:</strong> any sound named as repetitive → add takes and pitch spread, or lengthen the loop.</li>
-  <li><strong>Intelligibility:</strong> words missed → duck more, shorten the reverb send on Voice, add subtitles if missing.</li>
-  <li><strong>Dark mode:</strong> lost players → add an anchor or an idle hint; wall contacts → earlier, louder warnings.</li>
+<div class="callout comfort"><span class="label">Safe in the dark</span><p>Clear the room. Stay next to the player. Tell the player before it gets dark, and how to stop.</p></div>
+<div class="quiz"><p class="q">In the dark, players turn in circles and do not find the first beacon. What do you change first?</p><label data-why="Now three sounds fight with each other."><input type="radio"> Play all three beacons louder</label><label data-correct data-why="Correct. One clear, high sound is easy to find."><input type="radio"> Make the sound of the place quieter, and the first beacon brighter in tone</label><label data-why="Then you do not test your sound."><input type="radio"> Turn the light on again</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-6-4.html">Activity 6.4: Find Your Way in the Dark</a>. You build the dark mode, test it with two people, and improve it.</p></div>
+<div class="box next"><h4>Before Topic 7</h4><ul>
+<li>Hand in the assignment for Topic 6, <em>Sound Design</em>: the build, the test results, and your own video.</li>
+<li>Look at Chapter 9 of <em>XR Development with Unity</em>.</li>
+<li>Make a list of everything your game already has, and of everything that does not work yet.</li>
 </ul>
-
-<div class="quiz">
-  <p class="q">Your localization test gives a mean error of 14° with the head fixed but 6 of 30 trials are front/back confusions; with head turns allowed, confusions drop to 0. What should you conclude and do?</p>
-  <label data-why="A 14° mean is good; the spatializer is working. The confusions are the expected cone-of-confusion ambiguity, not a rendering failure."><input type="radio"> The spatializer is broken; replace it.</label>
-  <label data-correct data-why="Correct. Static binaural cues cannot resolve front from back; head movement does, and your headset provides it for free. Make sure important cues persist or repeat long enough for a head turn (beacons should pulse, not ping once), and give them high-frequency content so the pinna cues help too."><input type="radio"> Rendering is fine; front/back needs head movement, so make critical cues repeat long enough for the player to turn, and keep high-frequency content in them.</label>
-  <label data-why="Louder cues do not add the spectral or dynamic information needed to tell front from back."><input type="radio"> Raise the volume of all cues by 6 dB.</label>
-</div>
-
-<div class="callout project"><span class="label">Course project connection · finishing Milestone 6</span>
-<p>The GDD “Sound Design” section is due with the build at the end of this week. It should contain: the layer table per environment; the mixer diagram (groups, snapshots, ducking); the dark-mode table; the test protocol sheet and its results (MAE, confusions, A/B tallies with <i>p</i>-values, Likert medians, dark-mode times); and a short “what we changed because of testing” list. Your individual video demonstrates one environment with sound, the dark mode, and one change you made after testing. Testing that leads to a change is the whole of objective 2.</p></div>
-
-<details class="more"><summary>Exam 2 pointers: audio concepts you should be able to explain</summary>
-<ul>
-  <li>Frequency, amplitude, wavelength (λ = c/f), decibels (−6 dB per halving of amplitude, −6 dB per doubling of distance).</li>
-  <li>ITD, ILD, head shadow, pinna/spectral cues, HRTF, binaural audio, the cone of confusion and why head tracking resolves it.</li>
-  <li>Distance cues: loudness, direct-to-reverberant ratio, air absorption, initial time delay gap; the precedence effect.</li>
-  <li>AudioListener (one, on the camera), AudioSource fields (spatial blend, rolloff modes and min/max distance, priority, Doppler level, spread).</li>
-  <li>Import settings: Vorbis/ADPCM/PCM, load types, force to mono, sample rate; why they matter on Quest 3.</li>
-  <li>Audio Mixer: groups, snapshots, exposed parameters (dB!), ducking; reverb zones; occlusion via low-pass; spatializer plugins.</li>
-  <li>Soundscape layers, seamless loops (zero crossings, crossfade, equal power), randomization and round-robin, diegetic vs non-diegetic.</li>
-  <li>Loudness (LUFS targets), headroom, clipping.</li>
-  <li>Audio cues, beacons, nonvisual navigation patterns, accessibility.</li>
-  <li>Test protocols: localization error and MAE, front/back confusions, blind A/B with sign test, Likert items, task time.</li>
-</ul>
-</details>
-
-<div class="callout unity"><span class="label">In-class activity slot (≈30 min)</span>
-<p>Pair with another team. Using the protocol sheet from the GitHub project <span class="ui">Week12-AudioTest</span> (it includes the <code>LocalizationTrial.cs</code> scene and a CSV logger), run one 20-minute session on <em>their</em> build with one of your teammates as the tester: ten localization trials, one blind A/B of their choosing, the five Likert items, and the dark-mode task. Swap roles. Enter both teams' numbers in the shared sheet; each team then names the two changes it will make before Sunday. Post a 30–60 s screencast of the session plus three bullets (what you tested, what worked, what you will change) to this week's Padlet.</p></div>
-
-<div class="box next"><h4>Before Topic 7 (next Tuesday)</h4>
-<ul>
-  <li>Submit the Milestone 6 CLC assignment due Sunday: the Sound Design build, the GDD section with test results, and individual videos.</li>
-  <li>Read <em>XR Development with Unity</em>, Chapter 8 (building a complete experience) in preparation for Topic 7, final integration.</li>
-  <li>Bring a list of every system built since Topic 2 and its known bugs; Topic 7 starts with an integration plan for the last three weeks.</li>
-</ul></div>
-</section>
-
-</main>
-
-<footer class="site-footer"><div class="inner"><span>Created by Isac Artzi</span><span>Introduction to VR · Topic 6 · Interactive lecture notes</span></div></footer>
-<script>
-/* Introduction to VR lecture notes — shared runtime (tabs, code, quizzes, widget helpers). No dependencies. */
+</div></section></main>
+<footer class="site-footer"><div class="inner"><span>Created by Isac Artzi</span><span>Introduction to VR · Topic 6</span></div></footer>
+<script>/* Lecture notes — shared runtime (tabs, code, quizzes, widget helpers). No dependencies. */
 (function () {
   'use strict';
   const Notes = {};
@@ -1467,9 +798,9 @@ public class LocalizationTrial : MonoBehaviour
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.Notes = Notes;
 })();
+</script><script>var TRL=[[" \\(Index / Quest Link\\)", ""], [" — Unity default is.*", ""], [" — the player is looking away.*", ""], ["— a good place for a menu", "· a good place for a menu"], ["comfortable for sustained use", "comfortable"], ["participants fit.*", "players fit. Use more headsets."], ["ready — turn and step.*", "turn, listen, and take a step"], ["glow radius = predicted saliency.*", "bigger glow = stronger pull. The dashed line shows the first look"], [" \\(110° FOV\\)", ""], ["brazier", "fire"], ["pedestal \\(target\\)", "pedestal"], ["as designed", "as they are"], ["muted & stilled", "quiet and still"], ["both toned down", "both weaker"], ["GPU budget \\(relative, log scale\\)", "Power of the GPU"], ["Resolution \\(Mpx per eye\\)", "Sharpness (million points)"], ["Max refresh rate", "Pictures per second"], ["Horizontal field of view", "How wide you can see"], ["Tracking \\(0 none.*\\)", "Follows your movement"], ["Input richness \\(.*\\)", "Ways to touch things"], ["Freedom \\(no cable, no set-up\\)", "Freedom (no cable)"], ["Affordability \\(longer = cheaper\\)", "Price (longer = cheaper)"], ["fully untethered", "no cable"], ["ctrl \\+ fingers \\+ haptics", "fingers, vibration"], [" \\(standalone\\)", ""], ["6DoF \\+ room", "head, hands and room"], ["shard \\(Grab Interactable\\)", "stone (you can grab it)"], ["UI panel \\(world-space canvas\\)", "panel with buttons"], ["stone wall \\(no interactable\\)", "wall (does not react)"], ["floor \\(Teleportation Area\\)", "floor (you can land here)"], ["valid teleport destination.*", "You can jump there. Let go of the stick."], ["Every stage passes: the APK is running in XR on the headset", "Everything works. The game runs on the headset."], ["checks are tested in pipeline order.*", "Fix the first red box. Then build again."], ["^nothing — go measure$", "nowhere. All good!"], ["All checks pass", "Everything is fine"], ["^unchanged$", "same"], ["^modify$", "small changes"], ["^rework$", "build again"], ["^Rendering budget$", "Speed"], ["^Input & interaction$", "Touching things"], ["^Locomotion$", "Moving"], ["^UI$", "Menus and signs"], ["^Tracking & space$", "Room"], ["^Audio$", "Sound"], ["^Build & distribution$", "Build and share"], ["^Mobile / cardboard$", "Phone"], ["^WebXR$", "Web browser"], ["^Quest 3 MR mode$", "Quest 3 in MR"], ["relative to the Quest 3 build.*", "compared with your Quest 3 build"], ["^hover a cell$", "move the mouse over a box"], ["frames \\(24 refresh intervals shown\\)", "24 pictures in a row"], ["vsync every", "one picture every"], ["work bars start at.*", "blue = new picture · red = the old picture again"], ["frame time per frame \\(max of CPU, GPU\\)", "time for each picture"], ["(\\d+) of (\\d+) frames late.*", "$1 of $2"], ["^[\\d.]+ \\+ .*(ms|MPx).*$", ""], ["^pixels shaded.*", ""], ["→ every vsync", "→ in time"], ["^frame ([\\d.]+ ms)", "time for one picture: $1"], ["flat normals: every facet shows", ""], ["smooth normals: .*", ""], ["drag to orbit", "drag to turn"], ["Albedo only — flat normal.*", "Color only"], ["Same 2 triangles \\+ normal map", "Color + normal map"], ["The normal map itself.*", "The normal map"], ["Normal map OFF.*", "Normal map is off"], ["light from azimuth.*", "The light moves, the wall stays flat. All three have 2 triangles."], ["sun is behind you.*", ""], ["sun is outside the view", ""], ["Directional Light: Rotation X.*", ""], ["sun elevation (\\S+) · .*", "sun at $1"], ["^Exponential fog · ", ""], ["^f = 0\\.5 at (.*)", "half visible at $1"], ["^f < 0\\.05 beyond (.*)", "gone after $1"], ["^visibility f$", "visibility"], ["^Exponential.*", ""], ["^Linear$", ""], ["top-down · grid.*", "seen from above"], ["red outline = off-grid.*", "red line = does not fit · red area = a gap"], [" — each is a potential seam", ""], [" — invisible in the Scene view, obvious in the headset", " (you see them in the headset)"], ["^camera view · .*", ""], ["LOD Group bar.*", "full detail → simple → gone"], ["^LOD0 · ([\\d,]+) tris", "near: $1"], ["^LOD1 · ([\\d,]+)", "middle: $1"], ["^LOD2 · ([\\d,]+)", "far: $1"], ["^culled$", "gone"], ["of screen height", "of the picture"], ["triangles drawn vs distance", "triangles"], ["^([\\d,]+) of ([\\d,]+) — .*", "$1 of $2"], ["drag the camera · .*", "drag the player · dark blocks are walls"], ["outside frustum.*", "not in view: not drawn"], ["inside frustum but occluded.*", "behind a wall: left out"], ["occluded but still drawn.*", "behind a wall, but drawn: wasted"], ["top-down · azimuth", "seen from above"], ["side · elevation", "seen from the side"], ["±30° comfortable.*", ""], ["\\+15°/−20° comfortable.*", ""], ["resting gaze.*", "eyes at rest"], ["simulated headset pixels.*", "what the headset shows"], ["what the display can spend.*", ""], ["arcminutes", "size for the eye"], ["minimum for short labels", "only for single words"], ["comfortable body text", "easy to read"], ["headings, glanceable", "titles"], ["^illegible", "too small"], ["^readable$", "can be read"], ["Wrist panel grid", "Panel on the wrist"], ["small canvas on the wrist.*", "press it with the other hand"], ["Belt / holster slots", "Belt"], ["physical sockets.*", "reach down and grab"], ["Over-the-shoulder backpack", "Backpack"], ["reach behind the shoulder.*", "reach behind your shoulder"], ["Floating grid menu \\(lazy follow\\)", "Floating menu"], ["a panel at 1\\.5 m.*", "a panel in the air"], ["Physical shelf / pedestals in the world", "Shelf in the world"], ["items live as objects.*", "things stay in one place"], ["^Discoverability", "Easy to find"], ["^Capacity", "Space for many things"], ["^Immersion$", "Feels real"], ["^Seated-friendly", "Good when you sit"], ["^One-handed$", "Good with one hand"], ["^Speed to reach", "Quick"], ["^precision$", "exact"], ["^Fine$", "small"], ["^Medium$", "middle"], ["^Coarse$", "big"], ["Ray to a UI panel — or bring it closer", "Point at a panel"], ["Move the player closer first", "Walk closer first"], ["Ray: point and select", "Point"], ["Point, select, pull to hand", "Point and pull"], ["Direct grab", "Grab with the hand"], ["Poke the button", "Press with a finger"], ["commanded \\(SendHapticImpulse\\)", "what you ask for"], ["what the motor actually does", "what the hand feels"], ["^amplitude", "strength"], [" — right for .*", ""], ["BLOCKER — FIX NOW AT ANY FREQUENCY", "FIX NOW, ALWAYS"], ["LOG AND MOVE ON", "WRITE DOWN"], ["BATCH INTO NEXT ITERATION", "FIX LATER"], ["^severity.*", "how bad?"], ["^blocker$|^Blocker$", "very bad"], ["^major$|^Major$", "bad"], ["^minor$|^Minor$", "small"], ["^cosmetic$|^Cosmetic$", "only looks"], ["frequency — share of.*", "how many testers had the problem"], ["^frequency →.*", "how often?"], ["drag dots to re-rate", "drag the dots"], ["^θ = .*", ""], ["reticle: valid", "you can land here"], ["reticle: .*", "you cannot land here"], ["chasm \\(no teleport area\\)", "hole: no landing"], [" — valid teleport", ": good"], ["standing at A — aiming", "standing at A"], ["teleport applied", "jump"], ["screen darkness over time.*", "how dark the picture is"], ["constant velocity — .*", "even speed: easier for the body"], ["^accelerating.*|^decelerating.*", "the speed changes: hard for the body"], ["grey wedge = .*", "blue = what the player sees · green dots = still in view"], ["heading (\\S+)\\s+·\\s+(\\d+) snaps?", "$2 steps"], ["^(\\d+) × (\\d+°) = (\\d+°).*", "$1 steps of $2"], ["aperture", "opening"], ["Room-scale walking", "Walk for real"], ["Teleport \\(\\+ blink\\)", "Teleport"], ["Grab-and-pull", "Pull yourself along"], ["^Dash$", "Quick slide"], ["Smooth \\(joystick\\)", "Walk with the stick"], ["Vehicle / cockpit", "Drive a vehicle"], ["^Arm-swing$", "Swing your arms"], ["^Presence$", "Being there"], ["^Precision$", "Exact"], ["^Accessibility$", "For everybody"], ["click a cell to set.*", "5 = I feel great · 3 = I notice something · 2 = stop"], ["stop zone.*", "stop"], ["\\(n=\\d+\\)", ""], ["^Locomotion$", "Moving"], ["^Assets & VFX$", "World and effects"], ["MUSIC · .*", "MUSIC: from everywhere"], ["ambience bed: (.*) — .*", "ambience: $1"], ["level budget.*", "how loud"], ["^Music bed", "Music"], ["^Ambience bed", "Ambience"], ["^Spot emitters", "Sounds with a place"], ["^SFX: footsteps", "Footsteps"], ["^UI sounds", "Buttons"], ["^Voice: the guide", "Voice"], ["^voices ≈.*", ""], ["^footsteps: .*", "footsteps"], ["four repeats of the loop.*", "the sound plays four times · red line = where it starts again"], ["zoom: ±.*", "close view of one join"], ["^outgoing tail", "end"], ["^incoming head", "start"], ["^what plays.*", "what you hear"], ["^audible click at every repeat", "you hear a click every time"], ["^top-down view", "seen from above"], ["^ILD \\(dB\\)", "how much louder"], ["^level difference at.*", "louder in the nearer ear"], ["^frequency$", "low tone → high tone"], ["^ITD \\(max.*", "time between the ears"], ["^source .*", "sound"], ["^head shadow", "quieter side"], ["logarithmic — selected", "what you hear"], ["^(custom|linear) \\(for comparison\\)", ""], ["^volume \\(linear\\)", "volume"], ["^listener$", "you"], ["^distance from listener.*", "distance (meters)"], ["^([\\d.]+ Hz)\\s+·\\s+c =.*", "$1"], ["^λ = (.*)", "one wave = $1"], ["^one wavelength.*", ""], ["^zoom: three cycles", "three waves, close view"], ["^SFX$", "Effects"], ["^Master$", "All together"], ["^snapshot A", "exploring"], ["^snapshot B", "guide speaks"], ["^bars = blended.*", ""], ["^dark mode — .*", "it is dark"], ["^what each ear receives", "what each ear hears"], ["^beacon pulse every.*", "faster beeps = you are closer"], ["^ears cannot tell.*", ""], ["^press “Play trial”", "press “Play a sound”"], ["^what the ears receive", "what the ears hear"], ["^running statistics.*", "your results"], ["^MAE (.*)", "you miss by $1"], ["^front/back confusions.*", ""], ["^error history.*", ""], ["Press \"Boot finished\" to begin\\.", "Press the first button."], ["^Boot$", "App starts"], ["^Title$", "Start board"], ["^MountainPass$", "Pass"], ["^Paused$", "Break"], ["^boot finished$", "ready"], ["^portal \\[.*", "found a piece"], ["^final puzzle.*", "puzzle solved"], ["^back to title$", "again"], ["^Rare$", "rarely"], ["^Occasional$", "sometimes"], ["^Frequent$", "often"], ["^Always$", "always"], ["^Priority queue$", "fix in this order"], ["^click a cell to move.*", "click a box to move the bug"], ["realm", "zone"], ["HUD text", "Text"], ["Rune palette", "Colors"], ["[Rr]une", "stone"], ["unsorted tray — .*", "drag each note into a group"], ["^UI / controls", "Buttons"], ["^Wayfinding & teleport", "Finding the way"], ["^Puzzle feedback", "Puzzle"], ["^Audio & guidance", "Sound and guide"], ["P(\\d) · st(\\d)", "Player $1"], ["^setup/consent", "get ready"], ["^practice room", "practice"], ["^tasks \\(in headset\\)", "play"], ["^questionnaires \\+ interview", "questions"], ["^reset$", "clean up"], ["^confusable: .*", "look the same"], ["Deuteranopia \\(.*\\)|Deuteranopia", "Hardly sees green"], ["Protanopia \\(.*\\)|Protanopia", "Hardly sees red"], ["Tritanopia \\(.*\\)|Tritanopia", "Hardly sees blue"], [" — as this player sees it", ": what this player sees"], ["steps: 1 headset on.*", "1 headset on · 2 meet the guide · 3 first jump · 4 first grab · 5 first use · 6 first puzzle"], ["Text panel \\+ controller diagram", "Starts with text"], ["residual probability.*", "how likely is each problem?"], ["^Fallback plan for.*", "Your plan B:"], ["^smooth demo", "all goes well"], ["[Dd]river", "player"], ["narrator", "speaker"], ["green-grey", "green-gray"]].map(function(p){return[new RegExp(p[0],"g"),p[1]]});function TRX(t){if(typeof t!=='string')return t;TRL.forEach(function(p){t=t.replace(p[0],p[1])});return t}
+(function(){var d=Notes.draw.text;Notes.draw.text=function(c,t,x,y,o){t=TRX(String(t));if(t==='')return;return d.call(Notes.draw,c,t,x,y,o)};var r=Notes.readout;Notes.readout=function(p,i){var a=r(p,i),s=a.set;a.set=function(k,v){s(k,TRX(String(v)))};return a}})();
 
-</script>
-<script>
 /* ============================ Shared Web Audio helper ============================
    The AudioContext is created only inside a click handler ("Enable sound" or any Play button).
    Every audio call is wrapped in Snd.safe(): if the context is missing, suspended, or the browser
@@ -1660,56 +991,7 @@ Notes.widget('w-itd', w => {
   c.onResize = draw; draw();
 });
 
-Notes.widget('w-distance', w => {
-  const rooms = {
-    'Open field (no reverb)': { dc: Infinity, rt: 0, h: 0 },
-    'Forest clearing (canopy, light reflections)': { dc: 12, rt: 0.6, h: 9 },
-    'Mountain pass (cliffs, sparse late echoes)': { dc: 20, rt: 1.6, h: 30 },
-    'Ancient ruins (stone hall, dense reverb)': { dc: 3, rt: 2.4, h: 6 }
-  };
-  const dist = Notes.slider(w.controls, { label: 'Source distance', min: 0.5, max: 32, step: 0.5, value: 4, unit: 'm', onInput: draw });
-  const room = Notes.select(w.controls, { label: 'Space', options: Object.keys(rooms), value: 'Ancient ruins (stone hall, dense reverb)', onChange: draw });
-  Snd.button(w.controls);
-  Notes.button(w.controls, { label: 'Play a burst at this distance', onClick: () => { if (!Snd.enable()) return; Snd.safe((ac, m) => { const d = dist.value, rm = rooms[room.value]; const dry = ac.createGain(); dry.gain.value = Math.min(1, 1 / d); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Notes.clamp(18000 / (1 + d / 12), 900, 18000); lp.connect(dry).connect(m); Snd.burst(ac, lp, { dur: 0.18, gain: 0.7 }); if (rm.rt > 0) { const rv = Snd.reverb(ac, m, rm.rt, 0.9 / rm.dc); Snd.burst(ac, rv, { dur: 0.18, gain: 0.7 }); } }); } });
-  const c = Notes.canvas(w.stage, { aspect: 0.64 });
-  const ro = Notes.readout(w.readout, { 'Direct level': '', 'Direct-to-reverberant ratio': '', 'Extra loss at 8 kHz (air)': '', 'Initial time delay gap': '' });
-  const AIR8 = 0.117; // dB per metre at 8 kHz, ~20 °C, 50% RH
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx; const W = c.w, H = c.h; const d = dist.value, rm = rooms[room.value];
-    // side view strip (vertical scale follows the room height so the ceiling is always visible)
-    const yf = H * 0.36, sx = (W - 70) / 32, lx = 30, hRef = rm.h > 0 ? rm.h : 6, vy = (yf - 30) / hRef;
-    ctx.strokeStyle = '#cfd4e3'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(10, yf); ctx.lineTo(W - 10, yf); ctx.stroke();
-    for (let m = 0; m <= 32; m += 8) { Notes.draw.text(ctx, m + ' m', lx + m * sx, yf + 13, { size: 10, align: 'center', color: '#7b819a', mono: true }); }
-    const earY = yf - 1.6 * vy, srcX = lx + d * sx, srcY = yf - 1.6 * vy;
-    // listener
-    ctx.strokeStyle = '#1d2233'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lx, yf); ctx.lineTo(lx, earY + 4); ctx.stroke(); ctx.beginPath(); ctx.arc(lx, earY - 2, Math.max(3, 0.12 * vy), 0, Math.PI * 2); ctx.stroke();
-    Notes.draw.text(ctx, 'listener', lx, yf + 24, { size: 10, align: 'center', color: '#4a5169' });
-    // ceiling / reflection
-    let itdg = null;
-    if (rm.h > 0) { const cyl = yf - rm.h * vy; ctx.setLineDash([6, 4]); ctx.strokeStyle = '#9aa0b8'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(10, cyl); ctx.lineTo(W - 10, cyl); ctx.stroke(); ctx.setLineDash([]); Notes.draw.text(ctx, (rm.h >= 20 ? 'cliff face / sky ' : rm.h >= 9 ? 'canopy ' : 'ceiling ') + rm.h + ' m', W - 12, cyl + 13, { size: 10, align: 'right', color: '#7b819a' }); const mx = (lx + srcX) / 2; ctx.strokeStyle = '#b26a00'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(srcX, srcY); ctx.lineTo(mx, cyl); ctx.lineTo(lx + 4, earY); ctx.stroke(); ctx.setLineDash([]); const refl = Math.sqrt(d * d + Math.pow(2 * (rm.h - 1.6), 2)); itdg = (refl - d) / C_SOUND * 1000; Notes.draw.text(ctx, 'first reflection (+' + itdg.toFixed(1) + ' ms)', Math.max(mx, 90), cyl - 5, { size: 10, align: 'center', color: '#b26a00', bg: 'rgba(255,255,255,.8)' }); }
-    // direct path and wavefront arcs
-    ctx.strokeStyle = '#0f8b8d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(srcX, srcY); ctx.lineTo(lx + 4, earY); ctx.stroke();
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, yf); ctx.clip(); ctx.strokeStyle = 'rgba(15,139,141,.35)'; ctx.lineWidth = 1; for (let r = 1; r <= 4; r++) { ctx.beginPath(); ctx.arc(srcX, srcY, r * 0.9 * sx, 0, Math.PI * 2); ctx.stroke(); } ctx.restore();
-    Notes.draw.dot(ctx, srcX, srcY, 6, '#c2334d'); Notes.draw.text(ctx, 'source ' + d + ' m', srcX + 10, srcY + 4, { size: 11, weight: '700', color: '#c2334d', bg: 'rgba(255,255,255,.8)' });
-    Notes.draw.text(ctx, 'side view (' + room.value.split(' (')[0].toLowerCase() + ')', 8, 14, { size: 11, weight: '700', color: '#1d2233' });
-    // plot
-    const box = { x: 58, y: yf + 40, w: W - 78, h: H - yf - 40 - 44 };
-    const lg = Math.log10(d), direct = -20 * lg, rev = isFinite(rm.dc) ? -20 * Math.log10(rm.dc) : null;
-    const series = [{ f: v => -20 * v, color: '#0f8b8d', label: 'direct sound (−6 dB per doubling)' }, { f: v => -20 * v - AIR8 * Math.pow(10, v), color: '#3b4fd8', dash: [5, 4], label: '8 kHz component, with air absorption' }];
-    if (rev !== null) series.push({ f: () => rev, color: '#b26a00', label: 'reverberant level (constant in the room)' });
-    const marks = [{ x: lg, y: direct, vline: true, color: '#c2334d', label: direct.toFixed(1) + ' dB' }];
-    if (rev !== null) marks.push({ x: Math.log10(rm.dc), y: rev, color: '#b26a00', r: 4 });
-    const P = Notes.draw.plot(ctx, box, { x0: Math.log10(0.5), x1: Math.log10(32), y0: -50, y1: 10, ticks: 6, samples: 160, xfmt: v => Notes.fmt(Math.pow(10, v), Math.pow(10, v) < 1 ? 1 : 0), yfmt: v => v.toFixed(0), xlabel: 'distance (m, log scale)', ylabel: 'dB re 1 m', series, marks });
-    if (rev !== null) Notes.draw.text(ctx, 'critical distance ' + rm.dc + ' m', P.sx(Math.log10(rm.dc)) + 8, P.sy(rev) + 16, { size: 11, color: '#b26a00', weight: '600', bg: 'rgba(255,255,255,.85)' });
-    Notes.live.set('dlevel', direct.toFixed(1) + ' dB');
-    ro.set('Direct level', direct.toFixed(1) + ' dB relative to 1 m');
-    if (rev === null) ro.set('Direct-to-reverberant ratio', 'no reverberant field outdoors — loudness and air absorption carry distance alone');
-    else { const dr = direct - rev; ro.set('Direct-to-reverberant ratio', (dr >= 0 ? '+' : '') + dr.toFixed(1) + ' dB — ' + (d > rm.dc ? 'beyond the critical distance: reverb dominates, reads as far' : 'inside the critical distance: direct dominates, reads as near')); }
-    ro.set('Extra loss at 8 kHz (air)', '−' + (AIR8 * d).toFixed(1) + ' dB' + (AIR8 * d > 2 ? ' — noticeably duller' : ' — negligible'));
-    ro.set('Initial time delay gap', itdg === null ? '— (no reflecting surface)' : itdg.toFixed(1) + ' ms' + (itdg > 40 ? ' — heard as a separate echo' : ' — fused with the direct sound (precedence effect)'));
-  }
-  c.onResize = draw; draw();
-});
+
 
 /* ============================ Session 2 widgets ============================ */
 Notes.widget('w-rolloff', w => {
@@ -1730,7 +1012,7 @@ Notes.widget('w-rolloff', w => {
     const cur = mode.value;
     const fLog = x => x <= lo ? 1 : lo / Math.min(x, hi), fLin = x => 1 - Notes.clamp((x - lo) / (hi - lo), 0, 1), fCus = x => Math.pow(1 - Notes.clamp((x - lo) / (hi - lo), 0, 1), 2);
     const all = [['Logarithmic (Unity default)', fLog, 'logarithmic'], ['Linear', fLin, 'linear'], ['Custom (example: quadratic to zero)', fCus, 'custom']];
-    const series = all.filter(a => a[0] !== cur).map(a => ({ f: a[1], color: '#cfd4e3', dash: [4, 4], name: a[2] + ' (for comparison)' }));
+    const series = all.filter(a => false).map(a => ({ f: a[1], color: '#cfd4e3', dash: [4, 4], name: a[2] + ' (for comparison)' }));
     series.push({ f: all.find(a => a[0] === cur)[1], color: '#3b4fd8', width: 2.5, name: all.find(a => a[0] === cur)[2] + ' — selected' });
     const P = Notes.draw.plot(ctx, box, { x0: 0, x1: 60, y0: 0, y1: 1.08, ticks: 6, samples: 300, xfmt: vv => vv.toFixed(0), yfmt: vv => vv.toFixed(1), xlabel: 'distance from listener (m)', ylabel: 'volume (linear)', series, marks: [{ x: lo, y: 1, vline: true, color: '#0f8b8d', noDot: true }, { x: hi, y: fLog(hi), vline: true, color: '#b26a00', noDot: true }, { x: d, y: v, color: '#c2334d', label: v.toFixed(3) + ' (' + (20 * Math.log10(Math.max(v, 1e-4))).toFixed(1) + ' dB)' }] });
     Notes.draw.text(ctx, 'Min ' + lo + ' m', P.sx(lo) + 6, box.y + box.h - 8, { size: 11, color: '#0f8b8d', weight: '700', bg: 'rgba(255,255,255,.85)' });
@@ -1749,45 +1031,7 @@ Notes.widget('w-rolloff', w => {
   c.onResize = draw; draw();
 });
 
-Notes.widget('w-doppler', w => {
-  const spd = Notes.slider(w.controls, { label: 'Source speed', min: 0, max: 60, step: 1, value: 20, unit: 'm/s', onInput: () => draw() });
-  const dc = Notes.slider(w.controls, { label: 'Closest approach', min: 1, max: 20, step: 0.5, value: 5, unit: 'm', onInput: () => draw() });
-  const f0 = Notes.slider(w.controls, { label: 'Emitted frequency', min: 200, max: 1500, step: 10, value: 440, unit: 'Hz', onInput: () => draw() });
-  const lvl = Notes.slider(w.controls, { label: 'Unity Doppler Level', min: 0, max: 5, step: 0.1, value: 1, digits: 1, onInput: () => draw() });
-  Snd.button(w.controls);
-  let voice = null;
-  playButton(w.controls, 'Hear the pass', () => Snd.safe((ac, m) => { voice = Snd.tone(ac, m, { freq: f0.value, type: 'triangle', gain: 0.12 }); }), () => { if (voice) { voice.stop(); voice = null; } });
-  const c = Notes.canvas(w.stage, { aspect: 0.58 });
-  const ro = Notes.readout(w.readout, { 'Perceived frequency now': '', 'Shift through the pass': '', 'Unity': '' });
-  const L = 50, C_VIS = 60; let x = -L, simT = 0, fronts = [], acc = 0;
-  const perceived = xs => { const r = Math.hypot(xs, dc.value); const cosPhi = -xs / r; return f0.value * C_SOUND / (C_SOUND - lvl.value * spd.value * cosPhi); };
-  c.animate((dt) => { const v = spd.value; x += v * dt; simT += dt; acc += dt; if (x > L) { x = -L; fronts = []; } if (acc > 0.12) { acc = 0; fronts.push({ x, t: simT }); } fronts = fronts.filter(fr => (simT - fr.t) * C_VIS < 90); Snd.safe(ac => { if (voice) { const r = Math.hypot(x, dc.value); voice.osc.frequency.setTargetAtTime(perceived(x), ac.currentTime, 0.02); voice.g.gain.setTargetAtTime(0.15 * Math.min(1, 4 / r), ac.currentTime, 0.05); } }); draw(); });
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx; const W = c.w, H = c.h; const v = spd.value, k = lvl.value;
-    const topH = H * 0.52, pxm = W / (2 * L + 10), lxp = W / 2, lyp = topH * 0.78, syp = lyp - dc.value * pxm;
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, topH); ctx.clip();
-    ctx.strokeStyle = '#e3e6ef'; ctx.beginPath(); ctx.moveTo(0, syp); ctx.lineTo(W, syp); ctx.stroke();
-    fronts.forEach(fr => { const r = (simT - fr.t) * C_VIS * pxm; ctx.strokeStyle = 'rgba(59,79,216,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(lxp + fr.x * pxm, syp, r, 0, Math.PI * 2); ctx.stroke(); });
-    ctx.restore();
-    const sxp = lxp + x * pxm; Notes.draw.dot(ctx, sxp, syp, 6, '#c2334d'); ctx.strokeStyle = '#c2334d'; ctx.lineWidth = 2; ctx.fillStyle = '#c2334d'; Notes.draw.arrow(ctx, sxp + 8, syp, sxp + 8 + Math.max(10, v * 0.6), syp, 6);
-    Notes.draw.dot(ctx, lxp, lyp, 8, '#1d2233'); Notes.draw.text(ctx, 'listener', lxp, lyp + 18, { size: 11, align: 'center', weight: '700' });
-    Notes.draw.text(ctx, 'wavefronts drawn with the speed of sound slowed ' + (C_SOUND / C_VIS).toFixed(1) + '× so the bunching is visible', W / 2, 14, { size: 10.5, align: 'center', color: '#7b819a' });
-    Notes.draw.text(ctx, (x < 0 ? 'approaching' : 'receding') + ' · ' + Math.abs(x).toFixed(0) + ' m ' + (x < 0 ? 'before' : 'past') + ' closest approach', W - 10, topH - 8, { size: 11, align: 'right', color: '#4a5169' });
-    // plot f' vs position
-    const box = { x: 58, y: topH + 12, w: W - 78, h: H - topH - 12 - 42 };
-    const fMax = f0.value * C_SOUND / (C_SOUND - k * v), fMin = f0.value * C_SOUND / (C_SOUND + k * v);
-    const pad = Math.max(8, (fMax - fMin) * 0.12);
-    const fNow = perceived(x);
-    Notes.draw.plot(ctx, box, { x0: -L, x1: L, y0: fMin - pad, y1: fMax + pad, ticks: 5, samples: 240, xfmt: vv => vv.toFixed(0), yfmt: vv => vv.toFixed(0), xlabel: 'source position along its path (m)', ylabel: 'heard (Hz)', series: [{ f: perceived, color: '#3b4fd8' }, { f: () => f0.value, color: '#cfd4e3', dash: [4, 4] }], marks: [{ x, y: fNow, color: '#c2334d', label: fNow.toFixed(0) + ' Hz' }] });
-    ctx.fillStyle = '#3b4fd8'; ctx.fillRect(box.x + 12, box.y + box.h - 22, 14, 3); Notes.draw.text(ctx, 'perceived frequency', box.x + 30, box.y + box.h - 17, { size: 11, color: '#4a5169' });
-    ctx.fillStyle = '#cfd4e3'; ctx.fillRect(box.x + 12, box.y + box.h - 8, 14, 3); Notes.draw.text(ctx, 'emitted ' + f0.value + ' Hz', box.x + 30, box.y + box.h - 3, { size: 11, color: '#4a5169' });
-    const semis = 12 * Math.log2(fNow / f0.value);
-    Notes.live.set('dopp', fNow.toFixed(0) + ' Hz');
-    ro.set('Perceived frequency now', fNow.toFixed(0) + ' Hz (' + (semis >= 0 ? '+' : '') + semis.toFixed(2) + ' semitones)');
-    ro.set('Shift through the pass', '+' + (12 * Math.log2(fMax / f0.value)).toFixed(2) + ' to −' + (12 * Math.log2(f0.value / fMin)).toFixed(2) + ' semitones' + (v * k > 30 ? ' — a clearly audible swoop' : v * k > 8 ? ' — subtle but audible' : ' — barely perceptible'));
-    ro.set('Unity', 'Doppler Level ' + k.toFixed(1) + ': ' + (k === 0 ? 'no shift — right for carried and teleporting objects' : k === 1 ? 'physically realistic' : k < 1 ? 'reduced' : 'exaggerated ' + k.toFixed(1) + '× for effect'));
-  }
-});
+
 
 Notes.widget('w-mixer', w => {
   const groups = ['Music', 'Ambience', 'SFX', 'Voice'];
@@ -2110,108 +1354,15 @@ Notes.widget('w-localize', w => {
   c.onResize = draw; draw();
 });
 
-Notes.widget('w-abtest', w => {
-  const a = Notes.slider(w.controls, { label: 'Testers preferring A (congruent, long reverb)', min: 0, max: 30, step: 1, value: 9, onInput: draw });
-  const b = Notes.slider(w.controls, { label: 'Testers preferring B (drier, clearer speech)', min: 0, max: 30, step: 1, value: 3, onInput: draw });
-  const ties = Notes.slider(w.controls, { label: 'No preference', min: 0, max: 20, step: 1, value: 2, onInput: draw });
-  const alpha = Notes.select(w.controls, { label: 'Significance level α', options: ['0.05', '0.10', '0.01'], value: '0.05', onChange: draw });
-  const c = Notes.canvas(w.stage, { aspect: 0.5 });
-  const ro = Notes.readout(w.readout, { 'n (ties excluded)': '', 'Two-sided p-value': '', 'Verdict': '', 'GDD sentence': '' });
-  function binom(n) { const p = new Array(n + 1).fill(0); let lc = 0; for (let k = 0; k <= n; k++) { if (k > 0) lc += Math.log(n - k + 1) - Math.log(k); p[k] = Math.exp(lc - n * Math.LN2); } return p; }
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx; const W = c.w, H = c.h; const A = a.value, B = b.value, T = ties.value, n = A + B, kmax = Math.max(A, B), al = parseFloat(alpha.value);
-    // bars
-    const bx = 40, bw = W * 0.28, top = 44, bot = H - 40, maxC = Math.max(1, A, B, T);
-    [['A', A, '#3b4fd8'], ['B', B, '#0f8b8d'], ['tie', T, '#9aa0b8']].forEach(([lab, v, col], i) => { const x = bx + i * (bw / 3) + 8, ww = bw / 3 - 16, h = (bot - top) * v / maxC; ctx.fillStyle = col; ctx.fillRect(x, bot - h, ww, h); Notes.draw.text(ctx, String(v), x + ww / 2, bot - h - 6, { size: 13, align: 'center', weight: '700', color: col, mono: true }); Notes.draw.text(ctx, lab, x + ww / 2, bot + 16, { size: 12, align: 'center', weight: '700' }); });
-    ctx.strokeStyle = '#cfd4e3'; ctx.beginPath(); ctx.moveTo(bx, bot); ctx.lineTo(bx + bw, bot); ctx.stroke();
-    Notes.draw.text(ctx, 'preference tally', bx, 16, { size: 11.5, weight: '700', color: '#1d2233' });
-    // binomial
-    const px = bx + bw + 50, pw = W - px - 16;
-    Notes.draw.text(ctx, 'if nobody really preferred either: outcomes for n = ' + n + ' coin flips', px, 16, { size: 11.5, weight: '700', color: '#1d2233' });
-    let p = 1;
-    if (n > 0) {
-      const pm = binom(n); const pk = Math.max(...pm); const cw = pw / (n + 1);
-      let tail = 0; for (let k = kmax; k <= n; k++) tail += pm[k]; p = Math.min(1, 2 * tail);
-      pm.forEach((v, k) => { const extreme = k >= kmax || k <= n - kmax; const h = (bot - top) * v / pk; ctx.fillStyle = extreme ? '#c2334d' : '#e3e6ef'; ctx.fillRect(px + k * cw + 1, bot - h, Math.max(1, cw - 2), h); if (n <= 30 && (k % Math.ceil(n / 15) === 0 || k === n)) Notes.draw.text(ctx, String(k), px + k * cw + cw / 2, bot + 14, { size: 9.5, align: 'center', color: '#7b819a', mono: true }); });
-      ctx.strokeStyle = '#cfd4e3'; ctx.beginPath(); ctx.moveTo(px, bot); ctx.lineTo(px + pw, bot); ctx.stroke();
-      Notes.draw.text(ctx, 'number preferring the winner', px + pw / 2, bot + 30, { size: 11, align: 'center', color: '#4a5169' });
-      Notes.draw.text(ctx, 'red = at least as lopsided as ' + kmax + ' of ' + n + ' → p = ' + p.toFixed(3), px + pw / 2, top + 4, { size: 11, align: 'center', color: '#c2334d', weight: '700' });
-    } else Notes.draw.text(ctx, 'no non-tied testers yet', px + pw / 2, (top + bot) / 2, { size: 12, align: 'center', color: '#7b819a' });
-    Notes.live.set('pval', n ? p.toFixed(3) : '—');
-    const winner = A > B ? 'A' : B > A ? 'B' : 'neither';
-    ro.set('n (ties excluded)', String(n));
-    ro.set('Two-sided p-value', n ? p.toFixed(3) : '—');
-    const sig = n && p < al;
-    ro.set('Verdict', !n ? '—' : winner === 'neither' ? 'an exact split — no preference' : sig ? 'preference for ' + winner + ' is unlikely to be chance at α = ' + al : 'not significant at α = ' + al + ' — ' + (n < 8 ? 'too few testers to tell' : 'a weak or absent preference'));
-    ro.set('GDD sentence', !n ? '—' : `"${kmax} of ${n} testers preferred version ${winner === 'neither' ? 'A/B equally' : winner} (sign test, p = ${p.toFixed(2)}); ${sig ? 'we adopted it' : 'we kept the simpler version and noted the split'}."`);
-  }
-  c.onResize = draw; draw();
-});
 
-Notes.widget('w-loudness', w => {
-  const gm = Notes.slider(w.controls, { label: 'Music', min: -30, max: 6, step: 1, value: -10, unit: 'dB', onInput: update });
-  const ga = Notes.slider(w.controls, { label: 'Ambience', min: -30, max: 6, step: 1, value: -14, unit: 'dB', onInput: update });
-  const gs = Notes.slider(w.controls, { label: 'SFX (footsteps)', min: -30, max: 6, step: 1, value: -4, unit: 'dB', onInput: update });
-  const gM = Notes.slider(w.controls, { label: 'Master', min: -12, max: 12, step: 1, value: 0, unit: 'dB', onInput: update });
-  Snd.button(w.controls);
-  let live = null;
-  playButton(w.controls, 'Play the mix', () => Snd.safe((ac, m) => {
-    const clip = ac.createWaveShaper(); const curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; curve[i] = Notes.clamp(x * 3, -1, 1) / 3; } clip.curve = curve;   // hard clip at ±1/3 of the shaper's input range: layers below are scaled ×(1/3)
-    const master = ac.createGain(); master.connect(clip); const post = ac.createGain(); post.gain.value = 3 * 0.35; clip.connect(post).connect(m);
-    const mus = ac.createGain(), amb = ac.createGain(), sfx = ac.createGain(); [mus, amb, sfx].forEach(g => g.connect(master));
-    const t = [[110, 0.35], [165, 0.35], [220, 0.3]].map(([f, g]) => Snd.tone(ac, mus, { freq: f, gain: g / 3 }));
-    const n = Snd.noiseLoop(ac, amb, { filter: 'lowpass', freq: 500, gain: 0.9 / 3 });
-    const stopS = Snd.every(490, 510, () => Snd.burst(ac, sfx, { dur: 0.08, gain: 1 / 3, filter: 'lowpass', freq: 2500 }));
-    live = { mus, amb, sfx, master, stop() { t.forEach(x => x.stop()); n.stop(); stopS(); master.gain.setTargetAtTime(0, ac.currentTime, 0.02); } };
-    apply();
-  }), () => { if (live) { live.stop(); live = null; } });
-  function apply() { Snd.safe(ac => { if (!live) return; const T = ac.currentTime; live.mus.gain.setTargetAtTime(Snd.dB(gm.value), T, 0.03); live.amb.gain.setTargetAtTime(Snd.dB(ga.value), T, 0.03); live.sfx.gain.setTargetAtTime(Snd.dB(gs.value), T, 0.03); live.master.gain.setTargetAtTime(Snd.dB(gM.value), T, 0.03); }); }
-  function update() { apply(); draw(); }
-  const c = Notes.canvas(w.stage, { aspect: 0.5 });
-  const ro = Notes.readout(w.readout, { 'Peak': '', 'Average (RMS)': '', 'Headroom': '', 'Clipped samples': '', 'Verdict': '' });
-  // deterministic 2-second simulation at 8 kHz, shared by every redraw
-  const SR = 8000, N = 2 * SR, music = new Float32Array(N), amb = new Float32Array(N), sfx = new Float32Array(N);
-  (() => { const r = rng(42); let lp = 0; const bursts = [0.2, 0.7, 1.2, 1.7]; for (let i = 0; i < N; i++) { const t = i / SR; music[i] = 0.35 * Math.sin(2 * Math.PI * 110 * t) + 0.35 * Math.sin(2 * Math.PI * 165 * t) + 0.3 * Math.sin(2 * Math.PI * 220 * t); lp += 0.18 * ((r() * 2 - 1) - lp); amb[i] = lp * 2.6; let s = 0; bursts.forEach(b0 => { if (t >= b0 && t < b0 + 0.09) s += (r() * 2 - 1) * Math.exp(-(t - b0) / 0.03); }); sfx[i] = s; } })();
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx; const W = c.w, H = c.h;
-    const km = Snd.dB(gm.value), ka = Snd.dB(ga.value), ks = Snd.dB(gs.value), kM = Snd.dB(gM.value);
-    let peak = 0, sq = 0, clipped = 0; const y = new Float32Array(N);
-    for (let i = 0; i < N; i++) { const v = (music[i] * km + amb[i] * ka + sfx[i] * ks) * kM; const av = Math.abs(v); if (av > peak) peak = av; if (av > 1) clipped++; const cl = Notes.clamp(v, -1, 1); y[i] = cl; sq += cl * cl; }
-    const rms = Math.sqrt(sq / N), peakDb = 20 * Math.log10(Math.max(peak, 1e-5)), rmsDb = 20 * Math.log10(Math.max(rms, 1e-5));
-    // waveform
-    const wx = 12, ww = W * 0.66, wy = 24, wh = H - 50, mid = wy + wh / 2;
-    ctx.fillStyle = '#f7f8fc'; ctx.fillRect(wx, wy, ww, wh); ctx.strokeStyle = '#e3e6ef'; ctx.beginPath(); ctx.moveTo(wx, mid); ctx.lineTo(wx + ww, mid); ctx.stroke();
-    [1, -1].forEach(s => { const yy = mid - s * wh / 2 * 0.92; ctx.strokeStyle = '#f4c9d1'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(wx, yy); ctx.lineTo(wx + ww, yy); ctx.stroke(); ctx.setLineDash([]); });
-    Notes.draw.text(ctx, '0 dBFS', wx + ww - 4, mid - wh / 2 * 0.92 - 3, { size: 9.5, align: 'right', color: '#c2334d' });
-    const per = Math.floor(N / ww);
-    for (let px = 0; px < ww; px++) { let mn = 1, mx = -1, clip = false; for (let i = px * per; i < (px + 1) * per; i++) { const v = y[i]; if (v < mn) mn = v; if (v > mx) mx = v; if (Math.abs((music[i] * km + amb[i] * ka + sfx[i] * ks) * kM) > 1) clip = true; } ctx.strokeStyle = clip ? '#c2334d' : '#3b4fd8'; ctx.beginPath(); ctx.moveTo(wx + px + .5, mid - mx * wh / 2 * 0.92); ctx.lineTo(wx + px + .5, mid - mn * wh / 2 * 0.92 + 0.5); ctx.stroke(); }
-    Notes.draw.text(ctx, 'two seconds of the summed mix · red = clipped', wx + 4, 15, { size: 11, color: '#4a5169' });
-    Notes.draw.text(ctx, '0 s', wx, H - 12, { size: 10, color: '#7b819a', mono: true }); Notes.draw.text(ctx, '2 s', wx + ww, H - 12, { size: 10, align: 'right', color: '#7b819a', mono: true });
-    // meters
-    const mx0 = wx + ww + 40, mw = (W - mx0 - 16) / 2, top = 30, bot = H - 40, mh = bot - top;
-    const yOf = dB => bot - Notes.clamp((dB + 40) / 46, 0, 1) * mh;   // scale −40..+6
-    [['Peak', peakDb, [-6, -1], '#3b4fd8'], ['Average', rmsDb, [-20, -14], '#0f8b8d']].forEach(([lab, v, tgt, col], i) => {
-      const x = mx0 + i * mw + 6, bw = mw - 26;
-      ctx.fillStyle = '#f0f1f6'; ctx.fillRect(x, top, bw, mh);
-      // target strip beside the meter: green = aim here, red = clipping zone
-      ctx.fillStyle = '#e3e6ef'; ctx.fillRect(x - 8, top, 5, mh);
-      ctx.fillStyle = '#2f8f4e'; ctx.fillRect(x - 8, yOf(tgt[1]), 5, yOf(tgt[0]) - yOf(tgt[1]));
-      ctx.fillStyle = '#c2334d'; ctx.fillRect(x - 8, yOf(6), 5, yOf(0) - yOf(6));
-      ctx.fillStyle = v > 0 ? '#c2334d' : col; ctx.fillRect(x, yOf(v), bw, bot - yOf(v));
-      [0, -10, -20, -30, -40].forEach(t => { const yy = yOf(t); ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + bw, yy); ctx.stroke(); if (i === 1) Notes.draw.text(ctx, t + '', x + bw + 4, yy + 4, { size: 9.5, color: '#7b819a', mono: true }); });
-      Notes.draw.text(ctx, lab, x + bw / 2, bot + 16, { size: 11.5, align: 'center', weight: '700' });
-      Notes.draw.text(ctx, v.toFixed(1) + ' dB', x + bw / 2, bot + 30, { size: 10.5, align: 'center', color: '#4a5169', mono: true });
-    });
-    ctx.fillStyle = clipped ? '#c2334d' : '#e3e6ef'; ctx.beginPath(); ctx.arc(mx0 + mw * 0.5 - 4, 16, 6, 0, Math.PI * 2); ctx.fill(); Notes.draw.text(ctx, clipped ? 'CLIP' : 'clip', mx0 + mw * 0.5 + 6, 20, { size: 10.5, color: clipped ? '#c2334d' : '#9aa0b8', weight: '700' });
-    Notes.draw.text(ctx, 'strip: green = target, red = clipping', mx0 + mw + 6, 20, { size: 10, color: '#2f8f4e' });
-    ro.set('Peak', peakDb.toFixed(1) + ' dBFS');
-    ro.set('Average (RMS)', rmsDb.toFixed(1) + ' dBFS (uncalibrated stand-in for LUFS; target about −20 to −14 here)');
-    ro.set('Headroom', peakDb >= 0 ? 'none — the signal exceeds full scale' : (-peakDb).toFixed(1) + ' dB' + (peakDb > -1 ? ' — less than the 1 dB you should keep' : ''));
-    ro.set('Clipped samples', clipped ? (100 * clipped / N).toFixed(1) + '% — audible crackle on every footstep' : '0');
-    ro.set('Verdict', clipped ? 'pull Master or the loudest layer down until the red disappears' : peakDb > -1 ? 'no clipping yet, but no safety margin for coincidences' : rmsDb < -24 ? 'clean but quiet — players will turn the headset up and the next stinger will hurt' : 'healthy: headroom kept, average in the comfortable band');
-  }
-  c.onResize = draw; draw();
-});
-</script>
-</body>
-</html>
+
+
+
+window.addEventListener('load',function(){setTimeout(function(){var S={"w-soundscape": [{"Environment": "Place", "Music bed": "Music", "Ambience": "Ambience", "Spot emitters (3D)": "Sounds with a place", "SFX": "Footsteps", "UI sounds": "Buttons", "Voice": "Voice of the guide", "Spot emitters placed": "How many sounds with a place", "Enable": "1. Turn on the sound", "Play": "2. Play"}, {}], "w-loop": [{"Crossfade": "Overlap", "Fade shape": "", "Trim": "", "Enable": "1. Turn on the sound", "Play": "2. Play four times"}, {"Verdict": "Result"}], "w-itd": [{"Azimuth": "Direction of the sound", "Frequency": "High or low tone", "Show the front": "", "Enable": "1. Turn on the sound", "Play": "2. Play"}, {"ITD": "Time between the ears"}], "w-rolloff": [{"Rolloff mode": "", "Listener distance": "Your distance", "Enable": "1. Turn on the sound", "Play": "2. Play"}, {}], "w-wave": [{"Frequency": "Tone", "Air": "", "Examples": "", "Enable": "1. Turn on the sound", "Play": "2. Play"}, {}], "w-mixer": [{"Edit snapshot": "Change the volumes for", "Music": "Music", "Ambience": "Ambience", "SFX": "Effects", "Voice": "Voice", "TransitionTo": "From exploring to guide speaks", "Enable": "1. Turn on the sound", "Play": "2. Play"}, {}], "w-beacon": [{"Reveal": "Show the goal and my way", "Wall": "", "Turn left": "Turn left", "Turn right": "Turn right", "Step": "One step forward", "New": "New goal", "Enable": "1. Turn on the sound", "Start": "2. Start the beacon"}, {"Status": "Status"}], "w-localize": [{"Show": "", "Play": "2. Play a sound", "Turn head": "Turn the head and play again", "Reset": "Start again", "Enable": "1. Turn on the sound"}, {"Last trial": "Last try"}]};Object.keys(S).forEach(function(id){var w=document.getElementById(id);if(!w)return;var C=S[id][0],R=S[id][1];
+[].forEach.call(w.querySelector('.controls,[data-controls]').children,function(c){var t=c.textContent.trim(),k=Object.keys(C).filter(function(x){return t.indexOf(x)===0}).sort(function(a,b){return b.length-a.length})[0];if(k===undefined)return;if(!C[k]){c.style.display='none';return}
+var n=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),x;while(x=n.nextNode()){if(x.nodeValue.trim()){x.nodeValue=(c.querySelector('input[type=checkbox]')?' ':'')+C[k];break}}});
+[].forEach.call(w.querySelector('.readout,[data-readout]').children,function(c){var t=c.textContent.trim(),k=Object.keys(R).filter(function(x){return t.indexOf(x)===0})[0];if(k===undefined){c.style.display='none';return}
+var n=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),x;while(x=n.nextNode()){if(x.nodeValue.trim()){x.nodeValue=R[k]+': ';break}}});
+var r=w.querySelector('.readout,[data-readout]');if(!Object.keys(R).length)r.style.display='none';
+[].forEach.call(w.querySelectorAll('.controls .hint,.controls small'),function(h){h.style.display='none'});
+[].forEach.call(w.querySelectorAll('option'),function(o){if(!o.hasAttribute('value'))o.value=o.textContent;var v=o.value;o.textContent=TRX(o.textContent);o.value=v})})},0)});</script></body></html>

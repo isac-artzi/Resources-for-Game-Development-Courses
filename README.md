@@ -57,27 +57,21 @@ Pages, or from any static host, online or offline.
 
 ### 🎮 [Activities](./Introduction%20to%20VR/Activities)
 
-Topic 1 is a gentle start in **Unity 6.3 LTS** for people who have never used Unity. For Topics 2 to 7,
-each folder is a **complete Unity 6.5 project skeleton**: open it in Unity Hub, import the two XR Interaction Toolkit samples, run
-**Activity > Build Starter Scene**, read the project's `README.md`, and implement the numbered
-TODOs in `Assets/Scripts/`.
+Thirty short guides in **Unity 6.3 LTS** for people who have **never used Unity**. The team works in one
+project and builds one small game. From Topic 2 on, the [Elaria Kit](./Introduction%20to%20VR/Activities/Elaria-Kit)
+adds the next part of the game with one menu click, and the students shape it, read its scripts, and test it.
 
 | Topic | Activities |
 |---|---|
 | [1 · Introduction to VR](./Introduction%20to%20VR/Activities/Topic-1-Introduction-to-VR) | Team Up and Set Up · Your First Unity App · Your First Quest App · Mock View Gallery |
-| [2 · VR Game Design Principles](./Introduction%20to%20VR/Activities/Topic-2-VR-Game-Design-Principles) | Grab the Shard · First Steps · Menus in Space · Build to Quest and Measure |
-| [3 · 3D Modeling and VR Environments](./Introduction%20to%20VR/Activities/Topic-3-3D-Modeling-and-VR-Environments) | Plant the Forest · Mountain Pass · Make It Fast · Ancient Ruins |
-| [4 · VR Interaction and UI](./Introduction%20to%20VR/Activities/Topic-4-VR-Interaction-and-UI) | Inventory · Speak with the Sage · Runestone Puzzle · Usability Lab |
-| [5 · VR Locomotion and Movement](./Introduction%20to%20VR/Activities/Topic-5-VR-Locomotion-and-Movement) | Teleport Deep Dive · Smooth and Turn · Dash and Blink · Comfort Settings |
-| [6 · VR Audio and Sound Design](./Introduction%20to%20VR/Activities/Topic-6-VR-Audio-and-Sound-Design) | Hear the Forest · Soundscapes · Sound of Touch · Dark Mode |
-| [7 · VR Game Development Project](./Introduction%20to%20VR/Activities/Topic-7-VR-Game-Development-Project) | Portals and Scenes · Quests and Saves · Playtest Telemetry · Juice · Performance Pass · Demo Kit |
+| [2 · VR Game Design Principles](./Introduction%20to%20VR/Activities/Topic-2-VR-Game-Design-Principles) | Meet Your Game Scene · Grab, Count, Press · Your Prototype on the Quest · How Fast Is Your Game? |
+| [3 · 3D Modeling and VR Environments](./Introduction%20to%20VR/Activities/Topic-3-3D-Modeling-and-VR-Environments) | Plant the Forest · The Mountain Pass · Build the Ruins · Make It Fast |
+| [4 · VR Interaction and UI](./Introduction%20to%20VR/Activities/Topic-4-VR-Interaction-and-UI) | The Guide Speaks · A Belt for Treasure · The Stone Puzzle · Test With Real People |
+| [5 · VR Locomotion and Movement](./Introduction%20to%20VR/Activities/Topic-5-VR-Locomotion-and-Movement) | Jump From Place to Place · Walk and Turn · Give Players a Choice · Comfort Test, and Who Are You Building For? |
+| [6 · VR Audio and Sound Design](./Introduction%20to%20VR/Activities/Topic-6-VR-Audio-and-Sound-Design) | Hear the Place · A Sound That Has a Place · Sounds That Answer · Find Your Way in the Dark |
+| [7 · VR Game Development Project](./Introduction%20to%20VR/Activities/Topic-7-VR-Game-Development-Project) | One Game, Start to End · The Fix List · Playtest Day · Fix and Polish · The Final Build · Show Your Game |
 
-Keep each activity in its own Unity project — every folder defines its own `ActivitySceneBuilder`
-and some script names repeat across activities, so merging two activities' `Assets/` into one
-project produces duplicate-class compile errors. Free assets, where an activity needs them, are
-listed in that activity's `Docs/FreeAssets.md`; porting notes are in `Docs/PortingToQuest3.md`.
-
-[→ Full activity index with scripts and stepping stones](./Introduction%20to%20VR/Activities/README.md)
+[→ Full activity index and what each one is for](./Introduction%20to%20VR/Activities/README.md)
 
 ### 🧰 [Tutorials](./Introduction%20to%20VR/Tutorials)
 
@@ -88,9 +82,8 @@ experience; Windows (PowerShell) and macOS (Terminal) commands side by side.
 
 ### Requirements
 
-Unity with Android Build Support (6.3 LTS for Topic 1, 6.5 for the projects in Topics 2 to 7) · XR Interaction Toolkit 3.5 · OpenXR 1.17 ·
-Visual Studio Code · a Meta Quest 3 for porting. Packages resolve automatically on first open of
-an activity. The lecture notes need only a browser.
+Unity 6.3 LTS with Android Build Support (the *VR* template brings all packages) · a Meta Quest 3 or 3S · a USB-C cable.
+The lecture notes need only a browser.
 
 ---
 

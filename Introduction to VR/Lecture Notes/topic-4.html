@@ -1,11 +1,6 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Topic 4 · VR Interaction and User Interfaces — Introduction to VR Lecture Notes</title>
-<style>
-/* Introduction to VR lecture notes — shared stylesheet (light mode, self-contained) */
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 4 · VR Interaction and User Interfaces — Introduction to VR</title><style>/* Lecture notes — shared stylesheet (light mode, self-contained) */
 :root {
   --bg: #fbfbfd;
   --paper: #ffffff;
@@ -286,848 +281,152 @@ figcaption { font-size: .86rem; color: var(--ink-3); margin-top: .4rem; text-ali
   .session { display: block !important; page-break-before: always; }
   .widget { break-inside: avoid; }
 }
+</style></head><body>
+<header class="site-header"><div class="inner"><div class="crumbs"><a href="index.html">Introduction to VR</a><span>›</span><span>Topic 4</span></div>
+<div class="title-row"><h1>VR Interaction and User Interfaces</h1><span class="topic-tag">Weeks 7–8 · 4 class sessions</span></div><nav class="tabs" role="tablist" aria-label="Class sessions"></nav></div></header>
+<main><section class="session" data-tab="Week 7 · Tuesday" data-sub="Words and menus in VR"><div class="session-head"><div class="kicker">Session 1 of 4 · Week 7, Tuesday</div><h2>Where do the words go?</h2><p class="lede">On a phone, words are on the screen. In VR there is no screen, so every word needs a place in the world.</p></div><div class="topic-intro"><div class="box objectives"><h4>Topic 4 learning objectives</h4><ol><li>Build menus and other parts of a user interface in Unity.</li><li>Test your game with people and collect what they say about ease of use and comfort.</li><li>Improve the interface because of what you learned.</li></ol></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>Exam 1: questions</td></tr><tr><td>10–25</td><td>What is different about menus in VR</td></tr><tr><td>25–35</td><td>Size and distance</td></tr><tr><td>35–95</td><td>Activity: The Guide Speaks</td></tr><tr><td>95–105</td><td>What to do before Thursday</td></tr></table></div></div><h2>1. What is a UI?</h2>
+<p><strong>UI</strong> means <em>user interface</em>: everything that helps the player to talk with the game. Menus, buttons, signs, a belt, a voice.</p>
 
-</style>
-</head>
-<body>
-<header class="site-header"><div class="inner">
-  <div class="crumbs"><a href="index.html">Introduction to VR · Virtual Reality &amp; Game Development</a><span>›</span><span>Topic 4</span></div>
-  <div class="title-row"><h1>VR Interaction and User Interfaces</h1><span class="topic-tag">Weeks 7–8 · 4 class sessions</span></div>
-  <nav class="tabs" role="tablist" aria-label="Class sessions"></nav>
-</div></header>
-
-<main>
-
-<!-- ===================================================== SESSION 1 -->
-<section class="session" data-tab="Week 7 · Tuesday" data-sub="Why VR UI is different">
-<div class="session-head">
-  <div class="kicker">Session 1 of 4 · Week 7, Tuesday</div>
-  <h2>Why VR user interfaces are different</h2>
-  <p class="lede">Every screen you have ever designed for was a flat rectangle at a known distance. In VR there is no rectangle, the distance is up to you, the “screen” has 25 pixels per degree, and the pointer is a shaking human arm. Today we build the rules that follow from those facts — where UI can live, how big text must be, and how long pointing takes — before we touch a single Canvas.</p>
-</div>
-
-<div class="topic-intro">
-  <div class="box objectives">
-    <h4>Topic 4 learning objectives</h4>
-    <p>By the end of Week 8 you will be able to:</p>
-    <ol>
-      <li>Implement UI elements and interactions in the game engine.</li>
-      <li>Conduct user testing to gather feedback on usability, comfort, and overall experience.</li>
-      <li>Iterate on the UI and interactions based on user feedback to improve the overall user experience.</li>
-    </ol>
-    <p><strong>Today's slice:</strong> the design foundation for objective 1. You cannot implement a menu well until you know where it may float, how large its text must be, and what happens to the player's neck if you get it wrong.</p>
-  </div>
-  <div class="box agenda">
-    <h4>Today's 105 minutes</h4>
-    <table>
-      <tr><td>0–10</td><td>Exam 1 debrief; Milestone 4 overview (menus, inventory, dialogue, testing)</td></tr>
-      <tr><td>10–30</td><td>Vocabulary: interface, interaction model, usability, comfort; the four UI types</td></tr>
-      <tr><td>30–55</td><td>Where UI lives: comfort zone, reading distance, angular size, legibility (interactive)</td></tr>
-      <tr><td>55–70</td><td>Optical constraints: vergence–accommodation, contrast and god rays, curved panels</td></tr>
-      <tr><td>70–85</td><td>Affordances, signifiers, feedback; Fitts's law; hands, controllers, gaze; accessibility</td></tr>
-      <tr><td>85–100</td><td>In-class activity: audit and fix a badly placed panel in the starter scene</td></tr>
-      <tr><td>100–105</td><td>Wrap-up, reading for Thursday</td></tr>
-    </table>
-  </div>
-</div>
-
-<div class="callout note"><span class="label">Where we are</span>
-<p>Topics 2 and 3 gave you a Quest build with a rig, locomotion, and three environments. Topic 4 adds the layer the player actually touches: menus, an inventory, dialogue with NPCs, and physical interaction with doors, levers, and puzzle pieces — and then makes you put it in front of real people and change it based on what they do. Terms in <dfn title="Hover a dotted term anywhere in the notes for its one-line definition.">dotted blue</dfn> are defined where they first appear; boxes marked ▶ are interactive.</p></div>
-
-<h2>1. Four words we will use precisely</h2>
-<p>A <dfn title="Everything through which a player perceives the state of the game and acts on it: visuals, sounds, haptics, and the input devices and gestures that carry intent back into the system.">user interface (UI)</dfn> is the whole boundary between the player and the game — not just menus. In VR the boundary is unusually wide: the player's hands, gaze, body position, and voice are all inputs, and the outputs include haptic pulses and spatial sound as well as pixels. An <dfn title="The set of rules that map a player's physical actions onto effects in the game world: what a grab is, what a point-and-click is, how you open a menu, how you move.">interaction model</dfn> is the grammar of that boundary: the consistent mapping from what the player does (reach, pinch, point, pull a trigger, look) to what happens. A game with a clear interaction model can be learned in a minute without a tutorial; one without it teaches every object separately.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>User interface</h4><p>The complete set of channels through which the player perceives the game and acts on it. In VR this includes the controllers, tracked hands, head gaze, world-space panels, floating labels, audio cues, and haptics. A door handle that glows when reachable is part of the UI as much as a pause menu is.</p><div class="why"><b>Why it matters:</b> if you define UI as “menus”, you will forget to design the ninety percent of interaction that happens in the world.</div></div>
-  <div class="concept"><h4>Interaction model</h4><p>The rule set mapping player actions to game effects — the game's verbs. Realm of Legends will have about six: <em>grab</em>, <em>use</em>, <em>place</em>, <em>talk</em>, <em>teleport</em>, and <em>menu</em>. Every object should respond to one of those verbs in the same way every time.</p><div class="why"><b>Why it matters:</b> consistency is what lets a player stop thinking about controls and start thinking about the puzzle.</div></div>
-  <div class="concept"><h4>Usability</h4><p>How effectively, efficiently, and satisfyingly a specified user can achieve specified goals (the ISO 9241 definition). Measured by task success, time, error count, and standardized questionnaires such as the System Usability Scale you will use on Thursday of Week 8.</p><div class="why"><b>Why it matters:</b> usability is measurable. Objective 2 asks you to measure it, not to assert it.</div></div>
-  <div class="concept"><h4>Comfort</h4><p>The absence of physical strain — neck, eyes, arms, stomach — while using the game. In VR, comfort is a usability dimension in its own right, because a menu that is perfectly clear but placed 40° above the horizon will be abandoned within a minute.</p><div class="why"><b>Why it matters:</b> discomfort is the one usability failure players cannot push through by trying harder.</div></div>
-</div>
-
-<h2>2. The four kinds of game UI — and the VR verdict on each</h2>
-<p>Game designers sort interface elements by two questions: does the element exist inside the story world (is it <em>diegetic</em>)? and does it exist inside the 3D space of the game (is it <em>spatial</em>)? Crossing those two questions gives four types. On a monitor all four work. In a headset, two of them stop working — and understanding <em>why</em> is the fastest way to develop VR UI judgment.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Diegetic UI</h4><p>In the story <em>and</em> in the space: the hero's health shown as a glowing gem on a wristband, a paper map you hold in your hand, an inventory that is a real satchel at your hip. The character could see it too.</p><div class="why"><b>VR verdict:</b> best. It has a real position (so stereo depth and head tracking work), it supports presence, and the player's own hands operate it.</div></div>
-  <div class="concept"><h4>Non-diegetic UI (HUD)</h4><p>Neither in the story nor in the space: the classic <dfn title="Heads-up display: interface elements drawn over the rendered image, fixed to the screen, such as ammo counters and minimaps.">HUD</dfn> — ammo counters, minimaps, crosshairs drawn on the screen plane.</p><div class="why"><b>VR verdict:</b> avoid. There is no screen plane; a HUD becomes an object welded to the player's face at a fixed focal distance. It jitters with every head micro-movement, it cannot be looked <em>at</em> (it moves when you try), and the eyes must refocus between it and the world.</div></div>
-  <div class="concept"><h4>Spatial UI</h4><p>In the space but not in the story: a floating label above an NPC, a highlight outline on a grabbable object, a pause menu that hangs in the air two metres away. The character would not see it, but it lives in the 3D world like any other object.</p><div class="why"><b>VR verdict:</b> good. Because it has a world position, it behaves like a real object: stable, focusable, walk-around-able. Most of your menus will be spatial UI.</div></div>
-  <div class="concept"><h4>Meta UI</h4><p>In the story but not in the space: full-screen effects that represent the character's state — blood splatter on the “camera”, a blur when dazed, a red vignette at low health.</p><div class="why"><b>VR verdict:</b> use with great care. Anything painted across the whole view is painted onto the eyes. A subtle, brief vignette is acceptable (Topic 5 uses one deliberately for comfort); a persistent overlay is not.</div></div>
-</div>
-
-<div class="callout comfort"><span class="label">The rule behind the verdicts</span>
-<p><strong>Do not attach UI to the head.</strong> A head-locked element has no depth cue that agrees with the world, it moves whenever the player tries to fixate it, and it forces the eyes to refocus constantly. If something must stay near the player, make it follow the head <em>lazily</em> (Thursday's widget) or anchor it to a hand, a wrist, or the world.</p></div>
-
-<div class="quiz">
-  <p class="q">A teammate proposes showing the hero's collected artifact count as a number fixed in the top-left corner of the view, “like every other game.” What is the best response?</p>
-  <label data-why="Font size is not the problem. A head-locked element is uncomfortable at any size because it moves with the eyes and lives at a fixed focal distance."><input type="radio"> Fine, as long as the font is big enough to read.</label>
-  <label data-correct data-why="Correct. Move it into the space or the story: a spatial counter on the pause panel, or a diegetic one — a bracelet that gains a gem per artifact. Both have world positions the eyes can settle on."><input type="radio"> That is a HUD; in VR it becomes a head-locked object. Make it spatial (on a menu panel) or diegetic (gems on the hero's bracelet).</label>
-  <label data-why="Removing feedback is not a design; the player still needs to know their progress. Relocate it, do not delete it."><input type="radio"> Remove the counter entirely — VR games should have no UI.</label>
-</div>
-
-<h2>3. Where UI may live: the comfort zone</h2>
-<p>Once UI has a place in the world, you must choose that place. Three constraints bound it. <strong>Distance</strong>: below about 0.5 m the eyes struggle to fuse the two images and the vergence–accommodation conflict is severe; beyond roughly 10 m stereo depth has faded and anything that must be read is too small. The <dfn title="The distance band, about 1–2 m from the eyes, where sustained reading and menu interaction are most comfortable: close enough for stereo and legibility, far enough to limit the vergence–accommodation conflict.">UI sweet spot</dfn> is 1–2 m. <strong>Direction</strong>: the eyes rotate comfortably about ±15° with no head movement; adding a relaxed head turn extends comfort to about ±30° horizontally, and a maximum comfortable head turn is around ±55°. Vertically the comfortable band is narrower, roughly ±15–20° from the horizon, and looking <em>down</em> is easier than looking up. Together these define the <dfn title="The region of head-relative directions and distances in which content can be viewed for extended periods without neck, eye, or focus strain: roughly 1–2 m away, within ±30° horizontally and ±15–20° vertically of the resting gaze.">comfort zone</dfn>.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Comfort zone</h4><p>Head-relative volume for sustained content: 0.5–10 m for anything, 1–2 m for reading; within ±30° horizontally and ±15–20° vertically of the resting gaze for anything that stays on screen. Content outside it is for glances and turns, not for reading.</p></div>
-  <div class="concept"><h4>Angular size</h4><p>The angle an object subtends at the eye. It — not physical size — determines how large something <em>looks</em> and how many pixels it receives. A 1 m panel at 2 m and a 0.5 m panel at 1 m have the same angular width (about 28°).</p></div>
-  <div class="concept"><h4>Resting gaze</h4><p>Where the eyes settle when the head is upright and the neck relaxed: slightly <em>below</em> the horizon, by about 10–15°. That is why menus feel most natural placed a little below eye level, and why looking up at a tall UI tires the neck first.</p></div>
-</div>
-
-<div class="eq"><span class="lbl">angular width of a panel of width <i>w</i> at distance <i>d</i></span><i>θ</i> = 2 · arctan<span class="rm">(</span><span class="frac"><span class="num"><i>w</i></span><span class="den">2<i>d</i></span></span><span class="rm">)</span> = <span class="live" data-live="angw">—</span></div>
+<div class="concepts"><div class="concept"><h4>In the world</h4><p>A sign on a wall, a book, a belt. The player can walk to it. This is best for VR.</p></div><div class="concept"><h4>Floating panel</h4><p>A menu that hangs in the air in front of the player. Good for settings.</p></div><div class="concept"><h4>Glued to the face</h4><p>Text that always follows the eyes, as in many normal games. In VR it is annoying. Avoid it.</p></div></div>
+<h2>2. Where is it comfortable?</h2>
+<p>Hold your phone 10 centimeters from your nose. That is how a menu feels when it is too close. Hold it above your head for a minute. That is how it feels when it is too high.</p>
 
 <div class="widget" id="w-comfort">
-  <div class="widget-head"><strong>UI placement and the comfort zone</strong><span>Place a panel by distance, azimuth (left–right) and elevation (up–down). Green = comfortable, amber = needs a head turn, red = outside the comfortable range.</span></div>
+  <div class="widget-head"><strong>Where is a menu comfortable?</strong><span>Move the panel. Green is comfortable. Orange means that the player must turn the head. Red hurts after some time.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
-
-<p>Two habits fall out of this widget. First, wide panels at close range spill out of the zone even when their <em>centre</em> is comfortable — check the edges. Second, a menu placed 1.5 m away and 10° below eye level, no wider than about 60° and no taller than about 30°, is comfortable for almost everyone; it is the default you should reach for and only depart from with a reason.</p>
-
-<h2>4. Can they read it? Angular size, pixels per degree, legibility</h2>
-<p>A 12-point font is meaningless in VR; what the eye receives is an angle, and what the display can render is a fixed number of pixels per degree. Quest 3 delivers about 25 <dfn title="Pixels per degree: the display's angular resolution — how many pixels span one degree of the visual field. Quest 3 ≈ 25; the human fovea resolves about 60.">pixels per degree (PPD)</dfn>. A letter that subtends 0.3° therefore gets about 7–8 pixels of height — enough to guess, not enough to read comfortably. <dfn title="How easily individual characters can be recognized. In VR it depends on the angular size of the letters, the display's PPD, contrast, and font design — not on point size.">Legibility</dfn> research and headset makers' guidelines converge on a ladder: below about 20 arcminutes of cap height text is illegible; 20–30 arcminutes is a hard minimum for a short label; about 1° (60 arcminutes) is comfortable body text; headings and anything read at a glance should be 1.5–2°.</p>
-
-<p>Because the same letter must be bigger at greater distances, designers use a distance-independent unit. A <dfn title="Distance-independent millimetre: the size an object must have to subtend the same angle as 1 mm seen from 1 m away (≈ 0.0573°, ≈ 3.44 arcminutes). Scale by distance: 24 DMM at 2 m is 48 mm tall.">DMM (distance-independent millimetre)</dfn> is one millimetre at one metre: multiply by the distance in metres to get the physical size. Body text guidelines land around 20–30 DMM, small labels around 16 DMM at the very least.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Pixels per degree (PPD)</h4><p>Angular resolution: Quest 3 ≈ 25 PPD; Quest 2 ≈ 20; the human eye ≈ 60. Below the eye's limit every letter is under-sampled, so fonts need to be larger and simpler than on a monitor.</p></div>
-  <div class="concept"><h4>Legibility</h4><p>Character recognizability, governed in VR by angular size (arcminutes), PPD, contrast, and typeface. Prefer sans-serif faces with open counters and generous letter-spacing; avoid thin weights, which alias into grey.</p></div>
-  <div class="concept"><h4>DMM</h4><p>A size unit that already includes distance: 1 DMM = 1 mm at 1 m. Specify UI in DMM once (“buttons 32 DMM tall”), and the physical size at any placement distance follows by multiplication.</p></div>
-</div>
-
-<div class="eq"><span class="lbl">cap height <i>h</i> at distance <i>d</i>, display with PPD pixels per degree</span><i>α</i> = 2 · arctan<span class="rm">(</span><span class="frac"><span class="num"><i>h</i></span><span class="den">2<i>d</i></span></span><span class="rm">)</span> = <span class="live" data-live="legalpha">—</span>° = <span class="live" data-live="legarcmin">—</span> arcmin &nbsp;→&nbsp; pixels = <i>α</i> · PPD = <span class="live" data-live="legpx">—</span> px &nbsp;·&nbsp; size in DMM = <span class="live" data-live="legdmm">—</span></div>
+<div class="callout tip"><span class="label">A good start</span><p>1.5 to 2 meters away, a little below the eyes, right in front of the player.</p></div>
+<h2>3. Can people read it?</h2>
 
 <div class="widget" id="w-legibility">
-  <div class="widget-head"><strong>Text legibility calculator</strong><span>Set the letter height, the distance and the display's PPD. The preview shows roughly how many pixels the headset can spend on each letter.</span></div>
+  <div class="widget-head"><strong>Can people read it?</strong><span>Make the letters smaller, or move them away. The picture shows what the headset can really display.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
+<p>A simple rule: at 2 meters, letters should be <strong>at least 4 centimeters high</strong>. Use short lines, thick letters, and light text on a dark board.</p>
+<h2>4. A guide who does not talk too much</h2>
+<p>People read slowly in VR, and they want to play. Give your guide three to five lines, with twelve words or less each. The last line must say what to do now.</p>
 
-<div class="callout tip"><span class="label">Text rules for Realm of Legends</span>
-<ul>
-  <li>Body text ≥ 1° cap height (≈ 25 px on Quest 3); labels never below 30 arcminutes; titles 1.5–2°.</li>
-  <li>Dark text on a light, slightly translucent panel, or light text on a dark <em>grey</em> panel (not black — see god rays below). Contrast ratio ≥ 4.5 : 1.</li>
-  <li>One sans-serif font at two or three sizes. Test every panel in the headset at the distance it will really be used.</li>
-</ul></div>
-
-<h2>5. Three optical constraints you inherit from the headset</h2>
-<div class="concepts">
-  <div class="concept"><h4>Vergence–accommodation, revisited</h4><p>The lenses in Quest 3 focus at a fixed distance of about 1.3 m. Your eyes must <em>accommodate</em> there regardless of where they <em>converge</em>. A menu at 1–2 m keeps the two nearly in agreement; a menu at 30 cm forces a large mismatch and produces eye strain within minutes. This is the physiological reason behind the 1–2 m sweet spot.</p></div>
-  <div class="concept"><h4>Contrast and god rays</h4><p>Bright shapes on a dark background scatter inside the lenses and produce streaks — <dfn title="Lens flare inside a headset: bright content on dark backgrounds scatters through the optics into visible streaks or a haze around the bright shape.">god rays</dfn>. Pancake lenses reduce them, but white-on-black text still shows a glow around each letter. Prefer mid-grey panels, off-white text, and soft edges; avoid full-screen black behind a bright menu.</p></div>
-  <div class="concept"><h4>Curved panels</h4><p>A flat panel wider than about 60° has edges much farther from the eye than its centre, so edge text is smaller, more oblique, and out of the focal sweet spot. Curving the panel around the player (a section of a cylinder centred on the head) keeps every part at the same distance and facing the eyes. In Unity this is a curved mesh with a render texture, or simply several flat panels angled inward.</p></div>
-</div>
-
-<h2>6. Affordances, signifiers, feedback</h2>
-<p>Don Norman's three words are the core of interaction design, and VR sharpens all of them. An <dfn title="A relationship between an object and a user: what actions the object makes possible for that user (a handle affords pulling; a flat plate affords pushing).">affordance</dfn> is what an object actually allows — a lever affords pulling, a pedestal affords placing something on top. In VR affordances are real in a way they are not on a screen: if a handle looks graspable, the player <em>will</em> reach for it, and if nothing happens presence breaks. A <dfn title="A perceivable cue that communicates an affordance: a glow, an outline, a label, a sound. Signifiers tell the user what can be done and where.">signifier</dfn> is the cue that advertises the affordance: a soft glow on the grabbable pieces, an outline that appears when a hand comes near, a tooltip that fades in at 1.5 m. <dfn title="The system's response to an action, delivered through visual, audio, and haptic channels, confirming that the action was received and what it did.">Feedback</dfn> closes the loop: the object snaps into the socket with a click you hear, a pulse you feel, and a light that turns green.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Affordance</h4><p>What the object permits. Design rule: if it looks interactive it must <em>be</em> interactive — either make every door open or make the locked ones visibly locked (a chain, a bar).</p></div>
-  <div class="concept"><h4>Signifier</h4><p>The cue that reveals the affordance. In your project: a highlight material on hover, a gentle pulse of light on collectibles, a floating verb label (“Pull”) that appears only when the hand is close.</p></div>
-  <div class="concept"><h4>Feedback</h4><p>Confirmation across three channels — visual (colour change, animation), audio (a click at the object's position), and haptic (a controller pulse). Provide at least two; players in a noisy room or with the volume off still need to know the grab worked.</p></div>
-</div>
-
-<h2>7. Pointing costs time: Fitts's law</h2>
-<p>Every menu interaction in VR is a pointing task — a ray or a fingertip moving from where it is to a target of some size. In 1954 Paul Fitts showed that the time to do this grows with the <em>ratio</em> of distance to target width, not with either alone. <dfn title="An empirical model of rapid aimed movement: movement time grows linearly with the index of difficulty, log₂(D/W + 1), where D is distance to the target and W its width along the direction of motion.">Fitts's law</dfn> is the most reliable quantitative result in human–computer interaction, and it holds for VR ray-pointing and direct touch — with larger constants, because a whole arm is slower and shakier than a wrist on a mouse.</p>
-
-<div class="eq"><span class="lbl">Shannon formulation; <i>a</i>, <i>b</i> are fitted per input device</span><i>ID</i> = log<sub>2</sub><span class="rm">(</span><span class="frac"><span class="num"><i>D</i></span><span class="den"><i>W</i></span></span> + 1<span class="rm">)</span> = <span class="live" data-live="fittsID">—</span> bits &nbsp;&nbsp; <i>MT</i> = <i>a</i> + <i>b</i> · <i>ID</i> = <span class="live" data-live="fittsMT">—</span> s</div>
-
-<div class="concepts">
-  <div class="concept"><h4>Fitts's law</h4><p>Movement time <i>MT</i> = <i>a</i> + <i>b</i>·ID. The intercept <i>a</i> is start-up time (reaction, trigger press); the slope <i>b</i> is seconds per bit of difficulty. For VR ray pointing, <i>b</i> is typically two to three times the mouse value.</p></div>
-  <div class="concept"><h4>Index of difficulty (ID)</h4><p>log<sub>2</sub>(D/W + 1), in bits. Halving the distance or doubling the width removes one bit. For ray pointing, D and W are best measured as <em>angles</em> from the controller: a 5 cm button at 1 m is 2.9° wide; the same button at 3 m is 1° wide — three times harder.</p></div>
-</div>
-
-<div class="widget" id="w-fitts">
-  <div class="widget-head"><strong>Fitts's law for VR pointing</strong><span>Change distance and target width; watch the index of difficulty and predicted movement time. Presets load typical constants for each input technique.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<p>Design consequences: make buttons large in angle (≥ 2°, ideally 3–4° for anything frequent); cluster related controls so successive distances are short; put the most frequent action nearest the resting position of the hand or ray; and never ask for fine pointing at long range — walk the player closer, or bring the object to them.</p>
-
-<h2>8. Hands, controllers, gaze — and who you are designing for</h2>
-<div class="concepts">
-  <div class="concept"><h4>Controller input</h4><p>Tracked controllers give precise 6DoF pose, physical buttons with tactile travel, a trigger with analogue range, and a haptic motor. Best for anything fast, frequent, or requiring confirmation without ambiguity. Your primary input for Realm of Legends.</p></div>
-  <div class="concept"><h4>Hand tracking</h4><p>Cameras estimate the pose of the bare hands. Wonderfully natural for direct manipulation and for casual users, but no buttons, no haptics, occasional tracking loss, and a <em>pinch</em> that is easy to trigger by accident. Tuesday of Week 8 covers the XR Hands package; today, note that any UI you design must also work for a pinch-and-point user.</p></div>
-  <div class="concept"><h4>Gaze and dwell</h4><p>Selecting by looking (head gaze on Quest 3; eye gaze on headsets with eye tracking) and confirming by holding the gaze for a <em>dwell</em> time, usually 0.6–1.5 s. Hands-free and fully accessible, but slow and prone to the “Midas touch” problem: everything you look at starts to activate. Use it as a fallback or for rare, forgiving actions.</p></div>
-  <div class="concept"><h4>Accessibility</h4><p>Designing so that people with different bodies and abilities can play: a <em>seated mode</em> that lowers everything and never requires reaching the floor; <em>one-handed</em> completion of every task (mirror controls to either hand); <em>colour-independent</em> signifiers (shape and motion, not just red/green); <em>subtitles</em> for all dialogue and captions for important sounds; adjustable text size; and no time-limited fine motor tasks. Accessibility options are comfort options — they belong in your settings menu, and they are a Milestone 4 requirement.</p></div>
-</div>
-
-<div class="callout project"><span class="label">Course project connection</span>
-<p>Milestone 4 (due end of Week 8) asks for a main menu, a pause menu, a settings menu with comfort options, an inventory, and NPC dialogue boxes — plus physics-based pickup, NPC interaction, and environmental interactions (doors, levers, puzzles) — then a round of user testing and an iteration report. Everything in today's session becomes a sentence in your GDD's <em>User Interface</em> section: “Menus are spatial UI placed 1.5 m away and 10° below eye level; body text is 1°; buttons are ≥ 3° wide; collectibles glow as a signifier and confirm pickup with sound and a 60 ms haptic pulse.” That kind of sentence is what <em>design rationale</em> looks like.</p></div>
-
-<div class="callout unity"><span class="label">In-class activity slot (≈15 min)</span>
-<p>Open this week's GitHub starter project, scene <span class="ui">UI-Audit</span>. It contains a deliberately bad world-space menu: head-locked, 40 cm from the camera, white text on black, 14-px font. With the XR Device Simulator, list every rule from today that it breaks; then fix its Transform and text size using the comfort-zone and legibility widgets to choose the numbers, and check it in the headset. Post a 30-second screencast plus three bullets (what you changed, what works, what still doesn't) to this week's Padlet.</p></div>
-
-<div class="box next"><h4>Before Thursday</h4>
-<ul>
-  <li>Review <em>XR Development with Unity</em>, Chapter 8 — especially the sections on world-space UI and the XR UI input pipeline; Thursday builds a menu step by step.</li>
-  <li>Start reading Zandi &amp; Luhan (IEEE 2023), “Exploring User Interactions in AR/VR Interfaces: A Simulation-Based Study.” Note how they <em>measure</em> interaction quality — we will borrow their methods for the Week 8 user test.</li>
-  <li>Sketch (paper is fine) your team's main menu, pause menu, and inventory. Bring the sketches; they go straight into the GDD's User Interface section.</li>
-</ul></div>
-</section>
-
-<!-- ===================================================== SESSION 2 -->
-<section class="session" data-tab="Week 7 · Thursday" data-sub="Building UI in Unity for XR">
-<div class="session-head">
-  <div class="kicker">Session 2 of 4 · Week 7, Thursday</div>
-  <h2>Building UI in Unity for XR</h2>
-  <p class="lede">Unity's UI system was built for screens; three settings and two components turn it into a world-space, ray-clickable panel that obeys Tuesday's rules. Today we build the menu, make it follow the player politely, attach quick actions to the wrist, and lay down the code patterns for an inventory and an NPC dialogue box.</p>
-</div>
-
-<div class="box agenda">
-  <h4>Today's 105 minutes</h4>
-  <table>
-    <tr><td>0–10</td><td>Recap: comfort zone, angular size, Fitts; review the sketches you brought</td></tr>
-    <tr><td>10–30</td><td>World-space Canvas: render mode, scale 0.001, size in metres; TextMeshPro sizing</td></tr>
-    <tr><td>30–45</td><td>Making it clickable: Tracked Device Graphic Raycaster + XR UI Input Module</td></tr>
-    <tr><td>45–60</td><td>UI that follows the player: lazy follow, billboards, wrist menus (interactive)</td></tr>
-    <tr><td>60–80</td><td>Menus (main, pause, settings), inventory patterns, dialogue boxes; haptic feedback on UI</td></tr>
-    <tr><td>80–100</td><td>In-class activity: build the pause menu and a wrist inventory in the starter project</td></tr>
-    <tr><td>100–105</td><td>Wrap-up, reading for Tuesday</td></tr>
-  </table>
-</div>
-
-<h2>1. The world-space Canvas</h2>
-<p>Every Unity UI element (a button, an image, a TextMeshPro label) lives under a <code>Canvas</code>. A Canvas has a <em>render mode</em>: <span class="ui">Screen Space – Overlay</span> paints over the final image (a HUD — useless in VR, and the XR compositor ignores it anyway); <span class="ui">Screen Space – Camera</span> parents the UI to a camera at a fixed distance (a head-locked panel — exactly what Tuesday told you not to build); and <span class="ui">World Space</span> makes the Canvas an ordinary object with a Transform. A <dfn title="A Unity Canvas in World Space render mode: its RectTransform is measured in scene units (metres) times the Canvas scale, so it can be placed, rotated and walked around like any other GameObject.">world-space canvas</dfn> is the only choice for VR.</p>
-
-<p>The trap is units. A Canvas's <code>RectTransform</code> is measured in UI pixels, and by default one UI pixel is one <em>metre</em>: a fresh 800 × 600 canvas is eight metres wide. The convention is to set the Canvas's <strong>scale to 0.001</strong> on all three axes so that one UI pixel becomes one millimetre. Then an 800 × 600 canvas is 0.8 × 0.6 m, a 36-pixel font is 36 mm tall, and every number you already think about in millimetres transfers directly.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>World-space canvas</h4><p>Render mode <span class="ui">World Space</span>, an <em>Event Camera</em> set to the XR Origin's Main Camera, scale (0.001, 0.001, 0.001). Its RectTransform width and height are then millimetres; its Transform position is metres like everything else.</p></div>
-  <div class="concept"><h4>Canvas scale factor</h4><p>The Transform scale of the Canvas root. 0.001 → 1 px = 1 mm. Some teams use 0.0005 (1 px = 0.5 mm) for denser layouts; whatever you choose, use it for <em>every</em> canvas in the project so font sizes mean the same thing everywhere.</p></div>
-  <div class="concept"><h4>Dynamic pixels per unit</h4><p>The <span class="ui">Canvas Scaler</span> component's setting for how many texture pixels are rasterized per UI unit. Raise it (2–4) on world-space canvases or images and sliders look blurry up close. TextMeshPro text is unaffected — it uses signed-distance-field fonts that stay sharp at any scale.</p></div>
-  <div class="concept"><h4>TextMeshPro (TMP)</h4><p>Unity's text system: <code>TextMeshProUGUI</code> for canvas text. Font size is in canvas units (so millimetres at scale 0.001); cap height is roughly 0.7 × font size. Turn <em>Auto Size</em> off — a font that changes size when the text changes is a legibility bug in VR.</p></div>
-</div>
-
-<ol class="steps">
-  <li><strong>Create the canvas.</strong> <span class="ui">GameObject ▸ UI ▸ Canvas</span>. Set <span class="ui">Render Mode = World Space</span>, drag the XR Origin's <span class="ui">Main Camera</span> into <span class="ui">Event Camera</span>. Set the RectTransform to 800 × 500 and the scale to 0.001 on X, Y, Z.</li>
-  <li><strong>Place it.</strong> Position (0, 1.3, 1.5) relative to a standing player at the origin gives a panel 1.5 m away and about 10° below eye level; rotate it to face −Z toward the player (rotation Y = 0 with the player looking down +Z shows its front).</li>
-  <li><strong>Add content.</strong> A <span class="ui">Panel</span> background (mid-grey, 85% alpha), a <span class="ui">Text – TextMeshPro</span> title at font size 48, body text at 30–36, and buttons 90–110 px tall — the calculator below tells you what those numbers subtend at 1.5 m.</li>
-  <li><strong>Delete the default Graphic Raycaster</strong> on the Canvas and add the two XR components in the next section.</li>
-</ol>
-
-<div class="eq"><span class="lbl">RectTransform size × canvas scale = physical size; angular width at distance <i>d</i></span>width = <span class="live" data-live="cvw">—</span> m,&nbsp; height = <span class="live" data-live="cvh">—</span> m,&nbsp; font <span class="live" data-live="cvfontpx">—</span> px → cap height <span class="live" data-live="cvfont">—</span>° </div>
-
-<div class="widget" id="w-canvasscale">
-  <div class="widget-head"><strong>Canvas scale calculator</strong><span>Pixels × scale factor = metres. The frame shows the panel as the player sees it inside a 110° × 96° field of view.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<h2>2. Making it clickable: the XR UI input pipeline</h2>
-<p>Unity UI decides what you clicked with a <em>raycaster</em> on each Canvas and an <em>input module</em> on the scene's single <code>EventSystem</code>. The defaults assume a mouse. The XR Interaction Toolkit replaces both.</p>
-<div class="concepts">
-  <div class="concept"><h4>Tracked Device Graphic Raycaster</h4><p>A component added to each world-space Canvas (replacing <span class="ui">Graphic Raycaster</span>). It answers the question “does this controller's ray hit any UI graphic on this Canvas?” using the 3D ray, not the 2D screen position. Without it, buttons look right but ignore the ray.</p></div>
-  <div class="concept"><h4>XR UI Input Module</h4><p>A component on the <span class="ui">EventSystem</span> (replacing <span class="ui">Standalone Input Module</span>). It turns XR interactor events — ray hover, trigger press, poke — into the pointer events Unity UI understands (<code>OnPointerEnter</code>, <code>OnPointerClick</code>). The Starter Assets' <span class="ui">XR Interaction Setup</span> prefab already contains a correctly configured EventSystem.</p></div>
-  <div class="concept"><h4>UI interaction on the interactor</h4><p>The <span class="ui">XR Ray Interactor</span> (and, in XRI 3, the <span class="ui">Near-Far Interactor</span>) has a <span class="ui">UI Interaction</span> toggle. On, the ray hovers and clicks UI; the interactor also exposes <code>uiHoverEntered</code> events you can use for haptic ticks. The <span class="ui">XR Poke Interactor</span> on each hand lets a fingertip press world-space buttons directly — add a <span class="ui">XR Poke Follow Affordance</span> so the button visibly depresses.</p></div>
-</div>
-
-<div class="callout warn"><span class="label">The three classic “my button does nothing” causes</span>
-<p>(1) The Canvas still has the default Graphic Raycaster and no Tracked Device Graphic Raycaster. (2) There are two EventSystems in the scene (one from your old scene, one from the XR setup prefab) — keep exactly one, with an XR UI Input Module. (3) The Canvas's Event Camera is empty or points at a deleted camera. Check them in that order; together they account for nearly every UI bug students bring to office hours.</p></div>
-
-<h2>3. UI that follows the player — politely</h2>
-<p>A pause menu must be reachable wherever the player is facing, but Tuesday ruled out welding it to the head. The compromise is <dfn title="A follow behaviour in which UI stays near the player's view but only re-centres after the head has turned past a dead zone, and then moves smoothly rather than instantly — so the panel feels like a patient companion, not a fly.">lazy follow</dfn>: the panel stays where it was until the head turns past a <em>dead zone</em> (say 25°); then it glides to the new forward direction over a fraction of a second. Small head movements — the ones you make while reading — leave the panel perfectly still; large ones bring it along. Most gaze-following UI in shipped VR titles uses some version of this, and XRI ships a <code>LazyFollow</code> component; the script below is a readable version of the same idea so you understand the parameters.</p>
-
-<div class="widget" id="w-lazyfollow">
-  <div class="widget-head"><strong>Lazy-follow simulator</strong><span>The head turns (grey); the menu (blue) follows only after the dead zone is exceeded, then eases in over the smoothing time. Scrub the time slider to see the top-down picture at any moment.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<div class="code" data-title="LazyFollowMenu.cs"><pre><code class="lang-csharp">using UnityEngine;
-
-/// Keeps a menu in front of the player, but only re-centres after the head has turned
-/// past a dead zone — and then glides rather than snaps. Attach to a world-space Canvas root.
-public class LazyFollowMenu : MonoBehaviour
-{
-    [SerializeField] private Transform head;               // leave empty → Camera.main
-    [SerializeField] private float distance = 1.5f;        // metres in front of the eyes
-    [SerializeField] private float heightOffset = -0.25f;  // a little below eye level (resting gaze)
-    [SerializeField] private float deadZoneDegrees = 25f;  // small head turns are ignored
-    [SerializeField] private float smoothTime = 0.35f;     // seconds to close most of the gap
-
-    private Vector3 velocity;        // scratch state for SmoothDamp
-    private Vector3 anchorForward;   // the yaw direction the menu is currently parked at
-
-    void Start()
-    {
-        if (head == null) head = Camera.main.transform;
-        anchorForward = FlatForward(head);
-    }
-
-    void LateUpdate()                // after the headset pose has been applied this frame
-    {
-        Vector3 current = FlatForward(head);
-        // Re-anchor only when the head has strayed beyond the dead zone.
-        if (Vector3.Angle(anchorForward, current) &gt; deadZoneDegrees) anchorForward = current;
-
-        Vector3 target = head.position + anchorForward * distance + Vector3.up * heightOffset;
-        transform.position = Vector3.SmoothDamp(transform.position, target, ref velocity, smoothTime);
-
-        // Face the player but stay upright: a canvas is readable when its +Z points AWAY from the viewer.
-        transform.rotation = Quaternion.LookRotation(transform.position - head.position, Vector3.up);
-    }
-
-    static Vector3 FlatForward(Transform t)
-    {
-        Vector3 f = t.forward; f.y = 0f;                  // ignore pitch: looking down must not sink the menu
-        return f.sqrMagnitude &lt; 0.001f ? Vector3.forward : f.normalized;
-    }
-}</code></pre></div>
-
-<p>Notice three design decisions in the code. Pitch is discarded, so glancing at the floor does not drag the menu down with it. The height offset is negative, putting the panel at the resting gaze. And <code>SmoothDamp</code> — a critically damped spring — never overshoots, which matters because an overshooting menu looks like it is fleeing. For labels that must simply face the player wherever they stand (an NPC's name, a sign), the <code>Billboard</code> script from Topic 1 is enough; lazy follow is for things that must stay <em>near</em>, not merely <em>facing</em>.</p>
-
-<h2>4. Where menus attach</h2>
-<div class="concepts">
-  <div class="concept"><h4>Main menu</h4><p>Shown in a calm, purpose-built scene (a clearing in the forest at dusk) before the game starts. World-anchored: it does not need to follow anyone. Large type, three to five options, the most likely one (<em>Continue</em>) nearest the resting ray position. This is also where you ask “seated or standing?” and set dominant hand.</p></div>
-  <div class="concept"><h4>Pause menu</h4><p>Summoned by the menu button; appears via lazy follow at 1.5 m, slightly below eye level. The world dims (do not blank it — a black void is disorienting) and time stops. Options: Resume, Settings, Restart checkpoint, Quit to main menu. Resume must be the biggest and nearest target.</p></div>
-  <div class="concept"><h4>Settings menu</h4><p>Where comfort and accessibility live: turn mode (snap / smooth) and snap angle, movement mode (teleport / smooth), vignette strength, seated mode and height calibration, dominant hand, subtitles and text size, master / music / effects volume, haptic strength. Every setting applies immediately so the player can feel the difference.</p></div>
-  <div class="concept"><h4>Wrist / hand-anchored menus</h4><p>A small canvas parented to a controller or hand, facing up from the inside of the wrist like a watch. Always within reach, invisible until the player looks at it, ideal for two or three quick actions (inventory, map, map marker). Keep it small — anything read for more than a few seconds belongs at 1.5 m, not 30 cm. Trigger it by rotation: show it only when the palm faces the head.</p></div>
-</div>
-
-<div class="callout comfort"><span class="label">Pausing in VR</span>
-<p>“Pause” must also mean “stop moving the player.” Freeze locomotion providers, stop any moving platform, and keep head tracking running — the one thing you must never freeze is the camera. If you use <code>Time.timeScale = 0</code>, remember that anything you animate with <code>Time.deltaTime</code> stops too, including your menu's fade; use <code>Time.unscaledDeltaTime</code> for UI.</p></div>
-
-<h2>5. Inventory patterns in VR</h2>
-<p>An <dfn title="The game system that stores the items a player has collected and lets them view, select, equip, use, or drop them — plus the UI through which they do so.">inventory system</dfn> is two things: a data structure (a list of items) and an interaction for reaching them. On a screen the interaction is always a grid. In VR you can choose between grids and <em>bodies</em>, and the choice changes how the game feels.</p>
-
-<div class="table-wrap"><table>
-  <tr><th>Pattern</th><th>How it works</th><th>Strengths</th><th>Costs</th></tr>
-  <tr><td><strong>Belt / holster slots</strong></td><td>Two to four <span class="ui">XR Socket Interactors</span> parented to the XR Origin at hip height; the player physically slots items there.</td><td>Fully diegetic; no menu; very fast for a few items</td><td>Tiny capacity; needs reaching down (hard seated); items must be tracked as physical objects</td></tr>
-  <tr><td><strong>Over-the-shoulder backpack</strong></td><td>Reach behind the shoulder and press grab to open a panel or pull out the last item.</td><td>Diegetic, memorable, keeps hands free</td><td>Hidden affordance — must be taught; arm strain if frequent</td></tr>
-  <tr><td><strong>Wrist panel grid</strong></td><td>A small world-space canvas on the non-dominant wrist showing icons; poke or ray to select.</td><td>Always available; scales to 6–9 items; seated- and one-handed-friendly</td><td>Close-focus reading; small targets (Fitts!)</td></tr>
-  <tr><td><strong>Floating grid menu</strong></td><td>A lazy-follow panel at 1.5 m with a grid of item cards; open from the wrist or pause menu.</td><td>Unlimited capacity, readable, easy to build</td><td>Least diegetic; interrupts the world; still a menu</td></tr>
-  <tr><td><strong>Physical slots via sockets</strong></td><td>Items live as real objects on a shelf, cart, or pedestal in the world.</td><td>Most immersive; doubles as a puzzle mechanic</td><td>Not portable; items can be lost or knocked over</td></tr>
-</table></div>
+<div class="quiz"><p class="q">Which line should your guide say?</p><label data-why="Nice, but long. The player still does not know what to do."><input type="radio"> "Welcome, brave traveler, to the ancient and wonderful land of Elaria, which long ago was ruled by a king."</label><label data-correct data-why="Correct. Short, friendly, and clear."><input type="radio"> "I am Mira. Find three stones. The first one is near the big tree."</label><label data-why="The player learns nothing about the world or the goal."><input type="radio"> "Press A to go on."</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-4-1.html">Activity 4.1: The Guide Speaks</a>. You add a guide, write the lines, and check in the headset if people can read them.</p></div>
+<div class="box next"><h4>Before Thursday</h4><ul>
+<li>Look at the UI part of Chapter 8 of <em>XR Development with Unity</em> again.</li>
+<li>Begin the article by Zandi and Luhan (2023) about interaction in AR and VR. Read the start and the end first.</li>
+<li>Write the final lines for your guide.</li>
+</ul>
+</div></section><section class="session" data-tab="Week 7 · Thursday" data-sub="An inventory you can touch"><div class="session-head"><div class="kicker">Session 2 of 4 · Week 7, Thursday</div><h2>A belt instead of a list</h2><p class="lede">In most games you press a button and see a list of your things. In VR you can simply put them in your pocket.</p></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>Read one guide line out loud</td></tr><tr><td>10–25</td><td>Inventories in VR</td></tr><tr><td>25–35</td><td>Sockets</td></tr><tr><td>35–90</td><td>Activity: A Belt for Treasure</td></tr><tr><td>90–105</td><td>Look at your assignment together</td></tr></table></div><h2>1. Where can the player keep things?</h2>
 
 <div class="widget" id="w-inventory">
-  <div class="widget-head"><strong>Inventory pattern comparator</strong><span>Pick a pattern and your constraints (item count, seated play, one-handed play). The bars score each design dimension; the readout names the pattern that fits best.</span></div>
+  <div class="widget-head"><strong>Which inventory fits?</strong><span>Choose an inventory. Then say how many things the player carries, and if the player sits. The bars show what fits.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
+<p>Our game has only three pieces, so a <strong>belt</strong> is a good choice. It is always there, the player finds it without a menu, and it feels real.</p>
+<h2>2. Sockets: places that hold things</h2>
+<p>A <strong>socket</strong> is a place that waits for an object. When you let go of a stone near it, the stone moves into the socket and stays there. In Unity the component is called <strong>XR Socket Interactor</strong>.</p>
 
-<p>The data side is simple, and the pattern below is the one most teams should start from: a collectible knows how to add itself to the inventory when a <em>hand</em> grabs it, and the inventory refreshes a TextMeshPro label on whichever panel displays it. Notice the guard against socket interactors — a pedestal “selecting” a piece must not count as picking it up.</p>
+<div class="concepts"><div class="concept"><h4>Belt pocket</h4><p>A socket that moves with the player.</p></div><div class="concept"><h4>Altar</h4><p>A socket that waits for the right object.</p></div><div class="concept"><h4>Lock</h4><p>A socket that opens a door when the key is inside.</p></div></div>
+<h2>3. Things that explain themselves</h2>
+<p>A door handle says <em>pull me</em>. A round button says <em>press me</em>. Designers call this an <strong>affordance</strong>: the shape tells you what to do. Good objects need no instructions.</p>
 
-<div class="code" data-title="Inventory.cs — collectible + list + UI refresh"><pre><code class="lang-csharp">using System.Collections.Generic;
-using TMPro;
-using UnityEngine;
-using UnityEngine.XR.Interaction.Toolkit;
-using UnityEngine.XR.Interaction.Toolkit.Interactables;
-using UnityEngine.XR.Interaction.Toolkit.Interactors;
+<div class="concepts"><div class="concept"><h4>Shape</h4><p>It looks like something you know.</p></div><div class="concept"><h4>Sign</h4><p>It glows, moves or has a different color.</p></div><div class="concept"><h4>Answer</h4><p>It clicks, lights up or shakes a little when you use it.</p></div></div>
+<div class="quiz"><p class="q">New players never look down, so they do not find the belt. What is the best first change?</p><label data-why="It covers the view and feels strange."><input type="radio"> Put a red arrow on the player's face</label><label data-correct data-why="Correct. The help comes at the right moment and stays in the world."><input type="radio"> Let the guide say "Look down, you have a belt"</label><label data-why="The idea is good. The players only need to know about it."><input type="radio"> Remove the belt</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-4-2.html">Activity 4.2: A Belt for Treasure</a>. You add the belt, adjust it for tall and short people, and teach the player to use it.</p></div>
+<div class="box next"><h4>Before Tuesday</h4><ul>
+<li>Finish the article by Zandi and Luhan. Which way of pointing was the best in their study?</li>
+<li>Think of a puzzle with three stones: what is the right order, and where is the hint?</li>
+</ul>
+</div></section><section class="session" data-tab="Week 8 · Tuesday" data-sub="Puzzles and answers"><div class="session-head"><div class="kicker">Session 3 of 4 · Week 8, Tuesday</div><h2>A door that opens for clever people</h2><p class="lede">A puzzle is a question that the world asks. Today you build one, and you give the player a fair chance to solve it.</p></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>Tell your puzzle idea</td></tr><tr><td>10–25</td><td>What makes a puzzle good</td></tr><tr><td>25–40</td><td>The world answers</td></tr><tr><td>40–100</td><td>Activity: The Stone Puzzle</td></tr><tr><td>100–105</td><td>What to do before Thursday</td></tr></table></div><h2>1. What makes a good puzzle?</h2>
 
-/// On a collectible that has an XRGrabInteractable. When a HAND grabs it, it is stowed.
-[RequireComponent(typeof(XRGrabInteractable))]
-public class CollectibleItem : MonoBehaviour
-{
-    public string itemName = "Sun Shard";
-    public Sprite icon;                                   // for a grid of item cards later
-
-    void OnEnable()  =&gt; GetComponent&lt;XRGrabInteractable&gt;().selectEntered.AddListener(OnGrabbed);
-    void OnDisable() =&gt; GetComponent&lt;XRGrabInteractable&gt;().selectEntered.RemoveListener(OnGrabbed);
-
-    void OnGrabbed(SelectEnterEventArgs args)
-    {
-        if (args.interactorObject is XRSocketInteractor) return;   // a pedestal is not a pocket
-        Inventory.Instance.Add(this);
-        gameObject.SetActive(false);   // XRI cancels the selection cleanly when the object disables
-    }
-}
-
-/// One per scene. Owns the list and refreshes a TextMeshPro label on a world-space canvas.
-public class Inventory : MonoBehaviour
-{
-    public static Inventory Instance { get; private set; }
-    [SerializeField] private TextMeshProUGUI listLabel;
-    private readonly List&lt;CollectibleItem&gt; items = new List&lt;CollectibleItem&gt;();
-
-    void Awake() =&gt; Instance = this;
-
-    public void Add(CollectibleItem item)
-    {
-        items.Add(item);
-        listLabel.text = string.Join("\n", items.ConvertAll(i =&gt; "• " + i.itemName));
-        // Feedback belongs here too: play a chime at item.transform.position, pulse the hand.
-    }
-}</code></pre></div>
-
-<h2>6. Dialogue boxes for NPCs</h2>
-<p>A <dfn title="A spatial UI panel that displays what a character is saying — speaker name, text, and optionally choices — anchored near the character rather than to the player's view.">dialogue box</dfn> in VR is a speech panel that floats just above and beside the NPC's head, billboarded to face the player, at whatever distance the player chose to stand. It must <em>not</em> follow the player away: if you walk off mid-sentence, the mysterious guide stops talking. Text is large (this is the one place players read whole sentences), lines are short (two lines of about 40 characters), and the player advances with a <em>Continue</em> button (ray or poke) or by looking at the NPC for a moment. Choices are two or three buttons, each ≥ 3° tall, stacked vertically, with the safe choice first. Subtitles-style audio plus text is the accessible default: play the voice line and show the text at the same time.</p>
-
-<div class="code" data-title="Dialogue.cs — lines as data, a displayer on the panel"><pre><code class="lang-csharp">using TMPro;
-using UnityEngine;
-
-/// A conversation as an asset: writers edit lines in the Inspector; no code changes per NPC.
-[CreateAssetMenu(menuName = "Realm of Legends/Dialogue")]
-public class Dialogue : ScriptableObject
-{
-    [System.Serializable]
-    public struct Line { public string speaker; [TextArea(2, 4)] public string text; public AudioClip voice; }
-    public Line[] lines;
-}
-
-/// Sits on the speech panel above an NPC. Call Begin() from a trigger zone or a gaze check;
-/// wire the world-space "Continue" button's OnClick to Next().
-public class DialogueDisplayer : MonoBehaviour
-{
-    [SerializeField] private Dialogue dialogue;
-    [SerializeField] private TextMeshProUGUI speakerLabel, bodyLabel;
-    [SerializeField] private GameObject panel;          // the Canvas root, hidden until Begin()
-    [SerializeField] private AudioSource voice;         // on the NPC, so the voice is spatial
-    private int index = -1;
-
-    public void Begin() { index = -1; panel.SetActive(true); Next(); }
-
-    public void Next()
-    {
-        index++;
-        if (index &gt;= dialogue.lines.Length) { panel.SetActive(false); return; }   // conversation over
-        var line = dialogue.lines[index];
-        speakerLabel.text = line.speaker;
-        bodyLabel.text = line.text;                     // subtitles and voice together: accessible by default
-        if (voice != null &amp;&amp; line.voice != null) voice.PlayOneShot(line.voice);
-    }
-}</code></pre></div>
-
-<h2>7. Feeling the click: haptics on UI</h2>
-<p>A button in the air has no travel, so the fingertip or ray gets no confirmation — unless you add it. A <dfn title="A short vibration sent to a controller's motor, specified by amplitude (0–1), duration (seconds) and, on some devices, frequency.">haptic impulse</dfn> of about 0.1 amplitude for 20 ms on hover and 0.4 for 40–60 ms on click makes world-space buttons feel solid. In XRI 3 the impulse is played by a <code>HapticImpulsePlayer</code> component on each controller; the <span class="ui">Simple Haptic Feedback</span> component in the Starter Assets already pulses on object hover and select, and for UI you can subscribe to the ray interactor's <code>uiHoverEntered</code> event and call <code>player.SendHapticImpulse(0.1f, 0.02f)</code>. Tuesday's session has the full pattern, and a widget for designing pulses that feel right.</p>
-
-<div class="quiz">
-  <p class="q">Your world-space pause menu appears, the ray visibly touches the Resume button, the button highlights — but clicking does nothing. Where do you look first?</p>
-  <label data-why="The highlight proves the ray is being raycast against the Canvas and hover events arrive; the raycaster is working."><input type="radio"> The Canvas is missing a Tracked Device Graphic Raycaster.</label>
-  <label data-correct data-why="Correct. Hover works but click does not, which points at the input module: either two EventSystems are fighting, or the EventSystem lacks the XR UI Input Module, or the interactor's select action is not bound. Hover and click are delivered by different parts of the pipeline."><input type="radio"> The EventSystem: a duplicate EventSystem, or one without the XR UI Input Module, so pointer-click events are never generated.</label>
-  <label data-why="Scale affects size and legibility, not whether click events are delivered."><input type="radio"> The Canvas scale is not 0.001.</label>
-</div>
-
-<div class="callout project"><span class="label">Course project connection</span>
-<p>Build the pause and settings menus once, as a prefab under the XR Origin, and reuse it in the forest, the mountain pass, and the ruins. The inventory panel and the dialogue panel should be prefabs too. Write the numbers you chose — canvas scale, panel size, distance, font sizes, dead zone — into the GDD's User Interface section next to your sketches, with one sentence of rationale each. When you change them after user testing next week, the GDD shows the before and after.</p></div>
-
-<div class="callout unity"><span class="label">In-class activity slot (≈20 min)</span>
-<p>In the starter project's <span class="ui">Menus</span> scene, build the pause menu as a world-space canvas (scale 0.001, 800 × 500, 1.5 m ahead, 0.25 m below eye level) with Resume, Settings and Quit buttons at 100 px tall, and make it appear on the menu button with <code>LazyFollowMenu.cs</code> attached. Then add a wrist canvas to the left controller that shows the inventory label, and drop <code>Inventory.cs</code> onto three collectibles in the scene. Test with the Device Simulator, then in the headset. Screencast plus three bullets to this week's Padlet.</p></div>
-
-<div class="box next"><h4>Before Tuesday</h4>
-<ul>
-  <li>Finish Zandi &amp; Luhan (2023). Come with one sentence answering: which interaction technique performed best in their study, for which kind of task, and why might that differ on a Quest 3?</li>
-  <li>Re-read the interaction chapters of <em>XR Development with Unity</em> that you used in Topic 2 (grab interactables, sockets) alongside Chapter 8 — Tuesday goes deep on XRI 3 interaction states, grab physics and haptics.</li>
-  <li>Team: decide which puzzle in Realm of Legends will be your <em>socket puzzle</em> (pieces placed on pedestals) and which door or gate will be opened by a lever.</li>
-</ul></div>
-</section>
-
-<!-- ===================================================== SESSION 3 -->
-<section class="session" data-tab="Week 8 · Tuesday" data-sub="Interaction design: hands, objects, NPCs, the world">
-<div class="session-head">
-  <div class="kicker">Session 3 of 4 · Week 8, Tuesday</div>
-  <h2>Interaction design: hands, objects, NPCs, and the world</h2>
-  <p class="lede">Menus are the smallest part of a VR interface; the rest is the world responding to hands. Today we take the XR Interaction Toolkit's interaction model apart — interactors, interactables, and the hover–select–activate states that connect them — then choose the right technique for each distance, tune grab physics so objects feel solid, build a socket puzzle and a lever-driven door, and make every interaction confirm itself in light, sound and vibration.</p>
-</div>
-
-<div class="box agenda">
-  <h4>Today's 105 minutes</h4>
-  <table>
-    <tr><td>0–10</td><td>Recap: world-space UI pipeline; questions from the Zandi &amp; Luhan reading</td></tr>
-    <tr><td>10–30</td><td>XRI's interaction model: interactors, interactables, hover / select / activate, events</td></tr>
-    <tr><td>30–45</td><td>Ray, direct, near-far, poke, gaze: choosing a technique (interactive)</td></tr>
-    <tr><td>45–65</td><td>Grab physics: movement types, attach transforms, two hands, throwing (interactive)</td></tr>
-    <tr><td>65–80</td><td>Sockets as puzzles; levers and doors; interaction layers; feedback and haptics (interactive)</td></tr>
-    <tr><td>80–100</td><td>In-class activity: pedestal puzzle + lever door in the ruins scene</td></tr>
-    <tr><td>100–105</td><td>Wrap-up; prepare Thursday's user test</td></tr>
-  </table>
-</div>
-
-<h2>1. XRI's interaction model</h2>
-<p>The XR Interaction Toolkit reduces every physical interaction to a conversation between two kinds of component. An <dfn title="An XRI component, usually on a controller or hand, that can hover over, select, and activate interactables: ray, direct, near-far, poke, gaze, and socket interactors.">interactor</dfn> is something that <em>does</em> — a hand, a controller ray, a pedestal that grabs whatever is placed on it. An <dfn title="An XRI component on a scene object that can respond to interactors: XRGrabInteractable (pick up), XRSimpleInteractable (events only), and UI canvases via the XR UI pipeline.">interactable</dfn> is something that <em>can be done to</em> — a sword, a lever, a button. The <span class="ui">XR Interaction Manager</span> in the scene is the referee: each frame it asks every interactor what it could interact with, resolves conflicts (two hands reaching for one cup), and drives each pair through three states.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Hover</h4><p>The interactor is <em>able</em> to select the interactable — the hand is inside its collider, the ray is pointing at it. Nothing has been pressed. Hover is where signifiers live: highlight the object, show the “Grab” label, tick the controller. Events: <code>hoverEntered</code>, <code>hoverExited</code>.</p></div>
-  <div class="concept"><h4>Select</h4><p>The interactor has committed — grip pressed, pinch closed, ray trigger pulled — and the interactable now belongs to it. For a grab interactable, select means the object follows the hand. Events: <code>selectEntered</code>, <code>selectExited</code>. Only one interactor can select an object at a time unless you allow multiple.</p></div>
-  <div class="concept"><h4>Activate</h4><p>A second action <em>while selected</em>: the trigger on a held torch lights it; the trigger on a held bow releases the arrow. Activate is how one grabbed object can have a “use” verb without a second grab. Events: <code>activated</code>, <code>deactivated</code>.</p></div>
-  <div class="concept"><h4>Interaction events</h4><p>Unity Events on every interactable (and interactor) for each state transition, visible in the Inspector and subscribable from code. Each passes an <em>args</em> object naming both sides (<code>args.interactorObject</code>, <code>args.interactableObject</code>) — that is how a puzzle learns <em>which</em> piece was placed in <em>which</em> socket.</p></div>
-  <div class="concept"><h4>Interaction layer</h4><p>A mask, separate from Unity's physics layers, that decides which interactors may interact with which interactables. Give the pedestal an <em>Artifact</em> layer and the artifact pieces the same layer, and the pedestal will politely ignore the player's torch. Set them on both the interactor and the interactable.</p></div>
-  <div class="concept"><h4>Grab</h4><p>The select behaviour of an <code>XRGrabInteractable</code>: on select the object is moved with the interactor (by one of three movement types); on deselect it is released, optionally with the hand's velocity so it can be thrown.</p></div>
-</div>
-
-<div class="table-wrap"><table>
-  <tr><th>Transition</th><th>Player action</th><th>What the object should do (signifier / feedback)</th></tr>
-  <tr><td>hover enter</td><td>Hand approaches, ray touches</td><td>Highlight material or outline; light haptic tick (0.1–0.2, 20–30 ms); optional verb label</td></tr>
-  <tr><td>select enter</td><td>Grip / pinch / trigger</td><td>Object attaches; firmer haptic (0.4–0.7, 50–80 ms); pickup sound at the object</td></tr>
-  <tr><td>activate</td><td>Trigger while holding</td><td>Object's own verb: light, fire, open; feedback specific to the verb</td></tr>
-  <tr><td>select exit</td><td>Release</td><td>Object drops / throws / snaps to socket; soft sound; highlight returns if still hovered</td></tr>
-  <tr><td>hover exit</td><td>Hand moves away</td><td>Highlight off; label fades</td></tr>
-</table></div>
-
-<h2>2. Choosing an interactor: ray, direct, near-far, poke, gaze</h2>
-<p>XRI ships five interactors. The question is never “which is best” but “which matches the distance, the precision, and the frequency of this task.”</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Ray interactor</h4><p>A laser from the controller; select at any distance the ray reaches. Best for UI at 1–2 m and for teleport aiming. Poor for precision at range (Fitts's law in angles) and for objects behind others. Feels like a remote control, not a hand.</p></div>
-  <div class="concept"><h4>Direct interactor</h4><p>A trigger-collider around the hand; select only what the hand touches. The most natural and precise technique — and the one that produces embodiment — but it requires the object to be within arm's reach, which means walking or bending.</p></div>
-  <div class="concept"><h4>Near-Far interactor (XRI 3)</h4><p>The new default in XRI 3: a direct interactor for things within reach and a ray for things beyond it, in one component, with the option to <em>pull</em> a far object into the hand when selected. Handles the “can't quite reach” case gracefully. Use it on both hands as your baseline for grabbable objects.</p></div>
-  <div class="concept"><h4>Poke interactor</h4><p>A fingertip that presses. Select happens when the finger passes through a poke-enabled UI element or interactable along its poke direction. Ideal for world-space buttons and keypads; useless for objects out of reach. Pairs with the <span class="ui">XR Poke Follow Affordance</span> so the button visibly moves.</p></div>
-  <div class="concept"><h4>Gaze interactor</h4><p>A ray from the head (or eyes). Hover is “looking at it”; select is a dwell timer or a controller button. Hands-free, so it is the accessibility fallback and the natural way to start NPC dialogue (“look at the guide to talk”). Always confirm gaze selection with a visible progress ring to avoid the Midas touch.</p></div>
-  <div class="concept"><h4>Socket interactor</h4><p>An interactor that belongs to the <em>world</em>, not the player: an invisible zone that hovers whatever hovers near it and selects — snaps — anything released inside it. Holsters, pedestals, keyholes, and inventory slots are sockets. It is the engine of your puzzle.</p></div>
-</div>
+<div class="concepts"><div class="concept"><h4>Clear goal</h4><p>The player knows what should happen: the door must open.</p></div><div class="concept"><h4>Fair hint</h4><p>Everything you need is in the game. Nobody must guess.</p></div><div class="concept"><h4>Quick second try</h4><p>A mistake costs a second, not a minute.</p></div><div class="concept"><h4>A good feeling</h4><p>When it works, the player thinks "I am clever!"</p></div></div>
+<h2>2. Reach and point</h2>
+<p>There are three ways to use a thing in VR: <strong>touch</strong> it, <strong>grab</strong> it, or <strong>point</strong> at it. The best one depends on the distance.</p>
 
 <div class="widget" id="w-technique">
-  <div class="widget-head"><strong>Interaction-technique chooser</strong><span>Set the distance, precision and frequency of a task. The map shows where each technique is at home; the readout names the XRI component to use and why.</span></div>
+  <div class="widget-head"><strong>Touch, grab or point?</strong><span>Change the distance and the size of the thing. The map shows which way is the easiest.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
-
-<h2>3. Grab physics: making objects feel solid</h2>
-<p>When the player closes their hand on an artifact, something has to move the object to the hand every frame, and the choice determines whether the object feels like a thing or a ghost. <code>XRGrabInteractable</code> offers three <em>movement types</em>. <span class="ui">Instantaneous</span> sets the Transform directly each frame: zero lag, but the object ignores physics entirely and passes through walls. <span class="ui">Kinematic</span> moves a kinematic Rigidbody in <code>FixedUpdate</code>: it pushes other rigidbodies out of the way with infinite mass, still passes through static geometry, and lags by up to one physics step. <span class="ui">Velocity Tracking</span> sets the Rigidbody's velocity so that physics itself carries the object toward the hand: it collides properly, stops at walls, pushes crates with its real mass — and trails a little behind a fast hand. For anything that must interact with the world (pieces, tools, levers), velocity tracking is the honest choice; for UI-like objects that only need to follow, kinematic is fine.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Attach transform</h4><p>A child Transform on the interactable that marks <em>where and how</em> the hand holds it: the handle of a sword, the grip of a lantern. Without it the object is held wherever it was touched, which looks wrong for anything with a handle. Set <span class="ui">Use Dynamic Attach</span> for objects with no natural grip (rocks, cups).</p></div>
-  <div class="concept"><h4>Velocity tracking</h4><p>Each physics step the object's velocity is set to (target − position) / Δt × <em>velocity scale</em>, after damping the old velocity. Scale 1 and damping 1 give near-exact following; lower scale gives a soft, laggy follow; the object obeys collisions because it is moved by velocity, not teleported.</p></div>
-  <div class="concept"><h4>Two-handed grab</h4><p>Set <span class="ui">Select Mode = Multiple</span> and add a second attach transform; XRI then averages the hands (or uses the first as position and the second as aim). Long objects — staffs, bows — read as heavier and more real with two hands.</p></div>
-  <div class="concept"><h4>Throwing</h4><p>On release with <span class="ui">Throw On Detach</span>, the object inherits the hand's velocity, smoothed over the last few frames so a jittery release still flies straight. <span class="ui">Throw Velocity Scale</span> above 1 flatters weak throws; keep it ≤ 1.5 or every object becomes a projectile.</p></div>
-</div>
-
-<div class="widget" id="w-grabphys">
-  <div class="widget-head"><strong>Grab physics simulator</strong><span>The hand sweeps back and forth through a crate. Compare how kinematic and velocity-tracked objects follow, lag, and collide. Mass and velocity scale change the velocity-tracked case.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<h2>4. Sockets, and puzzles as interaction</h2>
-<p>A <dfn title="An XRI interactor placed in the world that snaps a released interactable into a fixed pose and holds it — the mechanism behind holsters, pedestals, keyholes and physical inventory slots.">socket interactor</dfn> turns “put the artifact on the pedestal” into a first-class interaction: hover shows a translucent ghost of the piece, release snaps it into place, and the socket's <code>selectEntered</code> event tells your puzzle logic what arrived. Filter with interaction layers so only artifacts fit, and use <span class="ui">Socket Snapping Radius</span> and <span class="ui">Recycle Delay</span> to tune how forgiving the placement is.</p>
-
-<p>The puzzle itself is a design object. Three families cover most VR adventure puzzles: <strong>pattern matching</strong> (place the right pieces in the right sockets — the order of the constellations on the ruin wall), <strong>logic</strong> (levers whose combined state opens the gate; a sequence that must be entered), and <strong>environmental</strong> (redirect a beam with mirrors you carry; weigh down a plate; light the braziers). All three are built from the same parts — grab, socket, lever, trigger — arranged so that the player's <em>body</em> does the reasoning. The best VR puzzles can be understood by looking, attempted by touching, and solved by noticing feedback.</p>
-
-<div class="code" data-title="SocketPuzzle.cs — solved when every pedestal holds the right piece"><pre><code class="lang-csharp">using UnityEngine;
-using UnityEngine.Events;
-using UnityEngine.XR.Interaction.Toolkit;
-using UnityEngine.XR.Interaction.Toolkit.Interactors;
-
-/// A pedestal puzzle: several sockets, each expecting one specific artifact piece.
-public class SocketPuzzle : MonoBehaviour
-{
-    [System.Serializable]
-    public struct Slot { public XRSocketInteractor socket; public string expectedPieceId; }
-
-    [SerializeField] private Slot[] slots;
-    public UnityEvent onSolved;                    // wire in the Inspector: open the door, play the chord
-    private bool solved;
-
-    void OnEnable()
-    {
-        foreach (var s in slots)                   // any change in any socket → re-check the whole board
-        {
-            s.socket.selectEntered.AddListener(_ =&gt; Check());
-            s.socket.selectExited.AddListener(_ =&gt; Check());
-        }
-    }
-
-    void Check()
-    {
-        if (solved) return;
-        foreach (var s in slots)
-        {
-            var held = s.socket.GetOldestInteractableSelected();               // null when empty
-            var piece = held == null ? null : held.transform.GetComponent&lt;ArtifactPiece&gt;();
-            if (piece == null || piece.id != s.expectedPieceId) return;        // missing or wrong → not yet
-        }
-        solved = true;                             // latch: the player cannot "unsolve" it by lifting a piece
-        onSolved.Invoke();
-    }
-}
-
-/// Tag component on each piece. The id is data, so designers can re-key the puzzle without code.
-public class ArtifactPiece : MonoBehaviour { public string id = "sun"; }</code></pre></div>
-
-<h2>5. Levers and doors</h2>
-<p>A lever is a grab interactable whose motion is constrained by a <code>HingeJoint</code>: the Rigidbody may only rotate about one axis, between two limits. Set the handle's <code>XRGrabInteractable</code> to <span class="ui">Velocity Tracking</span> (so the joint can resist the hand), tick <span class="ui">Track Rotation</span> off (the joint decides rotation), and let the physics engine do the rest — the hand pulls, the hinge turns, and the lever stops at its limit with a satisfying thunk. Your code only <em>reads</em> the angle. The same idea, with a different axis and limits, gives a door the player pushes open, a drawer they pull, or a valve they turn; XRI's own samples include ready-made knob and lever affordances if you prefer not to touch joints.</p>
-
-<div class="code" data-title="LeverSwitch.cs + SwingDoor.cs — the lever reads its hinge; the door listens"><pre><code class="lang-csharp">using UnityEngine;
-using UnityEngine.Events;
-
-/// On the lever handle: a Rigidbody + HingeJoint (limits e.g. -40..40°) + XRGrabInteractable (Velocity Tracking).
-[RequireComponent(typeof(HingeJoint))]
-public class LeverSwitch : MonoBehaviour
-{
-    [SerializeField] private float onAngle = 30f;   // degrees past which the lever counts as "pulled"
-    public UnityEvent onPulled, onReleased;         // wire onPulled → SwingDoor.Open, plus a clunk sound
-    private HingeJoint hinge; private bool isOn;
-
-    void Awake() =&gt; hinge = GetComponent&lt;HingeJoint&gt;();
-
-    void FixedUpdate()                              // physics writes the angle; read it right after
-    {
-        bool nowOn = hinge.angle &gt; onAngle;
-        if (nowOn == isOn) return;                  // fire only on change — never every frame
-        isOn = nowOn;
-        (isOn ? onPulled : onReleased).Invoke();
-    }
-}
-
-/// On the door leaf's pivot (an empty parent placed at the hinge edge). Rotates toward a target angle.
-public class SwingDoor : MonoBehaviour
-{
-    [SerializeField] private float openAngle = 100f, degreesPerSecond = 90f;
-    private float target;
-
-    public void Open()  =&gt; target = openAngle;
-    public void Close() =&gt; target = 0f;
-
-    void Update()
-    {
-        float y = Mathf.MoveTowardsAngle(transform.localEulerAngles.y, target, degreesPerSecond * Time.deltaTime);
-        transform.localEulerAngles = new Vector3(0f, y, 0f);   // never moves the player; only the door
-    }
-}</code></pre></div>
-
-<h2>6. Feedback: light, sound, and vibration</h2>
-<p>Every state transition in the table above deserves a response the player can perceive. <strong>Visual</strong>: swap to a highlight material on hover (XRI's interactable affordance components can do this without code), and animate the snap into a socket. <strong>Audio</strong>: a short sound played <em>at the object's position</em> so it is spatialized — Topic 6 will refine this. <strong>Haptic</strong>: a controller pulse. In XRI 3 the pulse is played by a <code>HapticImpulsePlayer</code> component on the controller, with amplitude 0–1 and duration in seconds. Two numbers seem simple, but the perceived result is not linear in either: very short pulses feel weak regardless of amplitude, long pulses at high amplitude feel like a buzz rather than an event, and patterns (two taps) carry meaning a single pulse cannot.</p>
+<div class="callout tip"><span class="label">Make buttons big</span><p>Small and far things take longer to hit. A button of 15 to 20 centimeters is easy to hit from two meters away.</p></div>
+<h2>3. Every action needs an answer</h2>
+<p>When the player presses a stone, three things can answer: a <strong>color</strong>, a <strong>sound</strong>, and a small <strong>vibration</strong> in the hand. Vibration is also called <em>haptics</em>.</p>
 
 <div class="widget" id="w-haptic">
-  <div class="widget-head"><strong>Haptic impulse designer</strong><span>Shape a pulse by amplitude, duration and pattern. The waveform is what the motor is asked to do; the readout is roughly how it feels and the exact call to make.</span></div>
+  <div class="widget-head"><strong>Build a vibration</strong><span>Build a vibration. A short, strong one feels like a click. A long, soft one feels like a machine.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
-
-<div class="code" data-title="HapticOnInteract.cs — a tick on hover, a thump on grab, sent to the hand that did it"><pre><code class="lang-csharp">using UnityEngine;
-using UnityEngine.XR.Interaction.Toolkit;
-using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
-using UnityEngine.XR.Interaction.Toolkit.Interactables;
-
-[RequireComponent(typeof(XRBaseInteractable))]
-public class HapticOnInteract : MonoBehaviour
+<h2>4. How the puzzle works</h2>
+<p>The script has a list with the right order and a number that says how far the player is. For every stone it asks one question:</p>
+<div class="code" data-lang="csharp" data-title="C#"><pre><code>if (number == rightOrder[step])
 {
-    [Range(0f, 1f)] public float hoverAmplitude = 0.15f;   public float hoverDuration = 0.03f;
-    [Range(0f, 1f)] public float grabAmplitude  = 0.6f;    public float grabDuration  = 0.08f;
-
-    void OnEnable()
-    {
-        var it = GetComponent&lt;XRBaseInteractable&gt;();
-        it.hoverEntered.AddListener(a =&gt; Pulse(a.interactorObject.transform, hoverAmplitude, hoverDuration));
-        it.selectEntered.AddListener(a =&gt; Pulse(a.interactorObject.transform, grabAmplitude, grabDuration));
-    }
-
-    // The motor belongs to the controller, not to the object. The object learns which hand
-    // touched it from the event args, then finds that hand's HapticImpulsePlayer.
-    static void Pulse(Transform interactor, float amplitude, float duration)
-    {
-        var player = interactor.GetComponentInParent&lt;HapticImpulsePlayer&gt;();
-        if (player != null) player.SendHapticImpulse(amplitude, duration);   // no-op for sockets and gaze
-    }
+    step = step + 1;      // right: go to the next one
+}
+else
+{
+    step = 0;             // wrong: start again
 }</code></pre></div>
 
-<h2>7. NPCs, hands, and pinches</h2>
-<div class="concepts">
-  <div class="concept"><h4>NPC interaction</h4><p>Two triggers, either sufficient: a <em>proximity zone</em> (a trigger collider around the NPC, 1.5–2 m) that makes the guide turn toward the player and raise a small “Talk” signifier, and a <em>gaze check</em> (the head ray hits the NPC for about a second, or the player presses the interact button while hovering) that calls <code>DialogueDisplayer.Begin()</code>. Never start dialogue merely because the player walked past — that steals attention.</p></div>
-  <div class="concept"><h4>Hand tracking (XR Hands)</h4><p>The <span class="ui">XR Hands</span> package delivers 26 joints per hand from the Quest's cameras through OpenXR; XRI's <span class="ui">Hands Interaction Demo</span> sample provides hand-driven interactors. Enable the <span class="ui">Hand Tracking Subsystem</span> feature in OpenXR settings and add the hand visualizer prefabs under the XR Origin. Hands and controllers can coexist: the rig switches when the player puts the controllers down.</p></div>
-  <div class="concept"><h4>Pinch</h4><p>The hand-tracking equivalent of the trigger: thumb and index tip closing past a threshold. XRI maps pinch to <em>select</em> (and a stronger, longer pinch to activate), so your grab interactables work unchanged. Design for it: pinch is imprecise (± a centimetre) and easy to trigger accidentally, so give hand users bigger targets and a short select delay on destructive actions.</p></div>
-  <div class="concept"><h4>Environmental interaction</h4><p>Doors, levers, drawers, plates, braziers — anything that changes the world when touched. Rule of three: it must <em>look</em> operable (affordance + signifier), <em>respond</em> physically to the hand (joint or animation), and <em>confirm</em> (sound + haptic + visible change). A door that opens on a button press with no handle animation fails all three.</p></div>
-</div>
+<div class="quiz"><p class="q">The right order is STAR, SUN, MOON. The player presses STAR, then MOON. What happens in our script?</p><label data-why="Only after all three, in the right order."><input type="radio"> The door opens</label><label data-why="The stones turn red for a moment."><input type="radio"> Nothing</label><label data-correct data-why="Correct. `step` goes back to 0, so the player begins with STAR."><input type="radio"> The puzzle starts again from the beginning</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-4-3.html">Activity 4.3: The Stone Puzzle</a>. You build a puzzle with three stones that opens the door to the last piece, and you test how hard it is.</p></div>
+<div class="box next"><h4>Before Thursday</h4><ul>
+<li>Your game can be played from the guide to the open door.</li>
+<li>Charge the headset. On Thursday other people will play your game.</li>
+<li>Ask one person from another team to be your tester.</li>
+</ul>
+</div></section><section class="session" data-tab="Week 8 · Thursday" data-sub="Testing with people"><div class="session-head"><div class="kicker">Session 4 of 4 · Week 8, Thursday</div><h2>You are not your player</h2><p class="lede">You know where everything is in your game. Your player does not. That is why you need other people.</p></div><div class="box agenda"><h4>Today's 105 minutes</h4><table><tr><td>0–10</td><td>Make the last build</td></tr><tr><td>10–25</td><td>How to run a good test</td></tr><tr><td>25–35</td><td>What to fix first</td></tr><tr><td>35–100</td><td>Activity: Test With Real People</td></tr><tr><td>100–105</td><td>Your assignment</td></tr></table></div><h2>1. How to run a good test</h2>
+<ol type="1">
+<li><strong>Give a goal, not instructions.</strong> Say "Open the door", not "Press the star first".</li>
+<li><strong>Be quiet.</strong> When you help, you learn nothing.</li>
+<li><strong>Watch the hands and the feet.</strong> People are polite with words, but the body is honest.</li>
+<li><strong>Ask the same questions every time.</strong> Then you can compare.</li>
+</ol>
 
-<div class="quiz">
-  <p class="q">The artifact piece in your ruins scene passes straight through the pedestal's stone rim and often ends up inside the floor when the player lets go near it. Which change fixes the cause?</p>
-  <label data-why="A bigger snapping radius makes the socket grab from farther away, but it does not stop the object passing through geometry while held."><input type="radio"> Increase the socket's snapping radius.</label>
-  <label data-correct data-why="Correct. Instantaneous and kinematic movement teleport the object each frame and ignore static geometry. Velocity tracking moves it by physics, so it collides with the rim and can be released onto the pedestal rather than into it."><input type="radio"> Set the piece's XRGrabInteractable Movement Type to Velocity Tracking so it collides with the world while held.</label>
-  <label data-why="Interaction layers control which interactors may select the piece; they have nothing to do with physical collision."><input type="radio"> Put the piece on a different interaction layer.</label>
-</div>
+<div class="callout comfort"><span class="label">Your tester comes first</span><p>Tell every tester: "You can stop at any time." When someone feels sick, stop at once.</p></div>
+<h2>2. Two kinds of results</h2>
 
-<div class="callout project"><span class="label">Course project connection</span>
-<p>Milestone 4's “physics-based pickup, NPC interaction, and environmental interactions” is exactly today: near-far interactors on both hands, velocity-tracked collectibles and artifact pieces with attach transforms, a socket puzzle in the ruins, a lever that opens the mountain-pass gate, and the mysterious guide who speaks when looked at. Give every one of those a hover signifier and two channels of feedback. Then write the interaction model — your six verbs and what each does — as a table in the GDD.</p></div>
-
-<div class="callout unity"><span class="label">In-class activity slot (≈20 min)</span>
-<p>In the starter project's <span class="ui">Ruins-Puzzle</span> scene: add three XR Socket Interactors to the pedestals on an <em>Artifact</em> interaction layer, put <code>ArtifactPiece</code> ids on the three pieces, and wire <code>SocketPuzzle.onSolved</code> to <code>SwingDoor.Open</code> on the gate. Add the lever with a HingeJoint and <code>LeverSwitch</code> as an alternative way to open the same gate, and drop <code>HapticOnInteract</code> onto the pieces. Test on desktop, then in the headset — feel the difference the haptic pulse makes. Screencast plus three bullets to this week's Padlet.</p></div>
-
-<div class="box next"><h4>Before Thursday</h4>
-<ul>
-  <li>Thursday is a live user test. Bring a Quest 3 build of your team's current Realm of Legends with the menus, inventory, one puzzle and one NPC in it — rough is fine, crashing is not.</li>
-  <li>Draft five tasks a first-time player should be able to do in your build (e.g., “open the pause menu and turn on subtitles”, “pick up the Sun Shard and place it on the pedestal”). Write them as instructions to a participant, not as descriptions of features.</li>
-  <li>Skim Chapter 8 of <em>XR Development with Unity</em> once more, this time for what the authors say about testing with users; and re-read the method section of Zandi &amp; Luhan (2023).</li>
-</ul></div>
-</section>
-
-<!-- ===================================================== SESSION 4 -->
-<section class="session" data-tab="Week 8 · Thursday" data-sub="User testing and iteration">
-<div class="session-head">
-  <div class="kicker">Session 4 of 4 · Week 8, Thursday</div>
-  <h2>User testing and iteration</h2>
-  <p class="lede">You have now built menus and interactions according to good rules. Whether they <em>work</em> is an empirical question, and the only instrument that can answer it is a person who has never seen your game. Today you learn to run a usability test that produces evidence rather than opinions — tasks, observation, a standardized questionnaire — and to turn that evidence into a prioritized list of changes and a documented iteration.</p>
-</div>
-
-<div class="box agenda">
-  <h4>Today's 105 minutes</h4>
-  <table>
-    <tr><td>0–10</td><td>Recap: interaction model, feedback; builds on headsets</td></tr>
-    <tr><td>10–30</td><td>Planning a usability test: goals, tasks, participants, script, consent</td></tr>
-    <tr><td>30–45</td><td>Moderating: think-aloud, not leading; what to record (interactive tracker)</td></tr>
-    <tr><td>45–60</td><td>Instruments: SUS, a brief SSQ, Likert comfort items, NASA-TLX (interactive)</td></tr>
-    <tr><td>60–90</td><td>In-class activity: cross-team usability test, two rounds</td></tr>
-    <tr><td>90–100</td><td>Analyzing: severity × frequency, prioritizing, the iteration report (interactive)</td></tr>
-    <tr><td>100–105</td><td>Wrap-up; Milestone 4 submission checklist; Topic 5 preview</td></tr>
-  </table>
-</div>
-
-<h2>1. Why you cannot test your own game</h2>
-<p><dfn title="Any structured observation of representative users interacting with a product in order to learn how it performs for them — usability tests, playtests, surveys, interviews.">User testing</dfn> exists because the developer is the one person on Earth who cannot evaluate the interface: you know where the menu button is, you know the guide must be looked at, you have learned to release the artifact just above the pedestal. A <dfn title="A specific form of user testing: representative participants attempt realistic tasks with the product while an observer records success, time, errors and comments, usually followed by a standardized questionnaire.">usability test</dfn> is the most productive format for this stage of a project: five participants attempting five tasks for fifteen minutes each will expose most of the problems a first-time player will hit. Jakob Nielsen's much-quoted finding — that about five users find around 85% of usability problems — holds up well for interface problems of the kind you have this week; comfort problems are more variable between people and Topic 5 will ask for more participants.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Test goal</h4><p>The decision the test informs, written down before anyone puts on a headset: “decide whether first-time players can find and use the inventory without help.” One or two goals per session; a goal-less session produces anecdotes.</p></div>
-  <div class="concept"><h4>Task</h4><p>A concrete instruction given to the participant, phrased as an outcome, not a feature: “Find out how many artifact pieces you are carrying” rather than “open the inventory.” Five tasks, ordered from easy to hard, each with a written success criterion.</p></div>
-  <div class="concept"><h4>Participants (5 ± 2)</h4><p>People who resemble your players and have not seen the build: classmates from another team, friends, family. Record VR experience (none / some / regular), glasses, dominant hand, and whether they prefer to sit. Two first-timers per round is the minimum.</p></div>
-  <div class="concept"><h4>Script</h4><p>What the moderator says, word for word: welcome, what will happen, the think-aloud request, the stop rule, each task. A script makes sessions comparable and stops you from helpfully explaining the interface in session three because it hurt to watch in session two.</p></div>
-  <div class="concept"><h4>Consent</h4><p>Participants are told what is recorded (screen capture from the headset, notes; no face video without explicit agreement), that they may stop at any moment without reason, and that VR can cause discomfort. They agree before the headset goes on. One page, plain language.</p></div>
-  <div class="concept"><h4>Pilot</h4><p>Run the whole protocol once on a teammate from another team before the real sessions. Every first draft of a task list has a task that cannot be completed or a build that crashes on it.</p></div>
-</div>
-
-<h2>2. Moderating, and what to record</h2>
-<p>Two people run a session: a <em>moderator</em> who speaks to the participant and watches for discomfort, and an <em>observer</em> who writes everything down and touches nothing. The moderator asks the participant to <dfn title="A moderation technique in which the participant narrates what they are trying to do, what they expect, and what confuses them, while they do it. It exposes mental models and misunderstandings that behavior alone hides.">think aloud</dfn> — “tell me what you are trying to do and what you expect to happen” — and then does the hardest thing in usability work: <em>does not help</em>. When a participant asks “how do I open the menu?”, the answer is “what would you try?” If they are stuck for a minute, note the task as failed, give the minimum hint, and move on. Leading questions (“wasn't that easy?”) and reassurance (“you're doing great, most people miss that”) both contaminate the data.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Task success</h4><p>Whether the participant reached the success criterion. Record three levels: <em>success</em> (unaided), <em>assisted</em> (needed a hint), <em>fail</em> (gave up, or exceeded the time limit). Success rate is the headline usability metric; assisted completions count as failures of the interface, not of the person.</p></div>
-  <div class="concept"><h4>Time on task</h4><p>From the end of the instruction to the success criterion. Report mean and range per task. A task whose time varies wildly between participants usually has a discoverability problem.</p></div>
-  <div class="concept"><h4>Errors</h4><p>Any action that did not advance the task: grabbing the wrong object, pressing the wrong button, teleporting the wrong way, opening the wrong menu. Count them and write down the first one — it tells you what the interface <em>seemed</em> to afford.</p></div>
-  <div class="concept"><h4>Comfort events</h4><p>Anything physical: rubbing the eyes, adjusting the headset, swaying, sweating, a comment about warmth or dizziness, taking a step back from a close panel, craning the neck. Time-stamped. A comfort event ends the session if the participant wishes; it never waits for the task to finish.</p></div>
-  <div class="concept"><h4>Quotes</h4><p>Verbatim words at the moment of difficulty: “where did it go?”, “I thought this was a button.” Quotes are the most persuasive evidence in an iteration report and the hardest to reconstruct afterwards — write them down as they are said.</p></div>
-</div>
-
-<div class="widget" id="w-tracker">
-  <div class="widget-head"><strong>Test-session task tracker</strong><span>Run it during a session: pick the task, press Start when you finish reading the instruction, then Success / Assisted / Fail. Success rate and times are computed live.</span></div>
-  <div class="widget-body">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<p>In the build itself, log what the observer cannot see: exact task times, which objects were grabbed, how many times the menu was opened. Ten lines of C# turn the headset into a second observer.</p>
-
-<div class="code" data-title="UsabilityLogger.cs — one CSV row per task attempt, written on the headset"><pre><code class="lang-csharp">using System.IO;
-using UnityEngine;
-
-/// Numbers, not memories. On Quest the file lands in Application.persistentDataPath
-/// (Android/data/&lt;your package&gt;/files) — copy it off with the Meta Quest Developer Hub or adb.
-public class UsabilityLogger : MonoBehaviour
-{
-    [SerializeField] private string participantId = "P01";      // set per session before you build/run
-    private string path; private float taskStart; private string currentTask = "(none)";
-
-    void Awake()
-    {
-        path = Path.Combine(Application.persistentDataPath, "usability.csv");
-        if (!File.Exists(path)) File.WriteAllText(path, "participant,task,seconds,result,errors,note\n");
-    }
-
-    public void StartTask(string taskName) { currentTask = taskName; taskStart = Time.unscaledTime; }
-
-    // Call from your task buttons or from the puzzle's onSolved: result = "success" | "assisted" | "fail".
-    public void EndTask(string result, int errors = 0, string note = "")
-    {
-        float seconds = Time.unscaledTime - taskStart;   // unscaled: pausing must not stop the clock
-        File.AppendAllText(path, $"{participantId},{currentTask},{seconds:F1},{result},{errors},\"{note}\"\n");
-        Debug.Log($"[Usability] {currentTask}: {seconds:F1}s {result}");
-    }
-}</code></pre></div>
-
-<h2>3. Instruments: turning experience into numbers</h2>
-<p>Observation tells you <em>what</em> happened; questionnaires tell you how it <em>felt</em>, in a form you can compare across sessions and against other games. Three are worth knowing now.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Likert scale</h4><p>A statement rated on a symmetric agreement scale, usually 1 (strongly disagree) to 5 (strongly agree). Write statements, not questions; mix positive and negative wording so people cannot tick straight down; and never average a single item across three people and call it a result — Likert items are for patterns, not decimals.</p></div>
-  <div class="concept"><h4>System Usability Scale (SUS)</h4><p>Ten fixed Likert items (Brooke, 1986) alternating positive and negative. Scoring: for odd items take (response − 1); for even items take (5 − response); sum and multiply by 2.5 to get 0–100. The average across thousands of products is about 68; above 80 is excellent. It is short, free, and remarkably robust — use it after <em>every</em> test round so you can see the score move.</p></div>
-  <div class="concept"><h4>Simulator Sickness Questionnaire (SSQ)</h4><p>Sixteen symptoms (general discomfort, eye strain, nausea, dizziness…) rated 0–3 before and after the session, grouped into nausea, oculomotor and disorientation scores. For this week, a brief version — the after-session ratings of eye strain, headache, nausea and dizziness — is enough to flag a comfort problem. Topic 5 treats the full SSQ and its weighting.</p></div>
-  <div class="concept"><h4>NASA-TLX</h4><p>Six workload ratings — mental, physical and temporal demand, performance, effort, frustration — each on a 0–100 scale. Useful when a task <em>succeeds</em> but participants look exhausted: a working interface can still be too demanding. Optional for Milestone 4; worth knowing the name.</p></div>
-</div>
-
-<div class="eq"><span class="lbl">SUS: odd items score (<i>r</i> − 1), even items score (5 − <i>r</i>); sum × 2.5</span>SUS = 2.5 · <span class="rm">(</span> Σ<sub>odd</sub> (<i>r<sub>i</sub></i> − 1) + Σ<sub>even</sub> (5 − <i>r<sub>i</sub></i>) <span class="rm">)</span> = <span class="live" data-live="sus">—</span></div>
-
-<div class="widget" id="w-sus">
-  <div class="widget-head"><strong>System Usability Scale calculator</strong><span>Rate the ten statements as one participant would. The gauge shows the score against the industry average and the grade and adjective scales.</span></div>
-  <div class="widget-body stacked">
-    <div class="controls" data-controls></div>
-    <div class="stage" data-stage></div>
-    <div class="readout" data-readout></div>
-  </div>
-</div>
-
-<div class="callout comfort"><span class="label">Ethics: the stop rule is not negotiable</span>
-<p>Tell every participant, in the script, that they can stop at any moment and that saying “stop” is useful data, not a failure. Watch for the signs. Stop the session yourself if you see them, even mid-task, even if the participant says they are fine. Never ask anyone to “push through” discomfort in VR — it does not build tolerance, it builds an aversion to your game. Offer water and a seat; the session resumes only if the participant asks.</p></div>
-
-<h2>4. Analyzing what you saw</h2>
-<p>After three to five sessions you will have pages of notes. The analysis has two steps. First, <em>affinity notes</em>: write each observed problem on one card (physical or digital), cluster cards that describe the same underlying issue, and name each cluster in the participant's words — “can't find the menu button”, “panel too close to read”, “didn't know the lever could be pulled.” Second, rate each cluster on two axes.</p>
-
-<div class="concepts">
-  <div class="concept"><h4>Severity</h4><p>How bad the problem is for a participant who hits it, on a four-point scale: 1 <em>cosmetic</em> (noticed, no effect), 2 <em>minor</em> (slowed down, recovered alone), 3 <em>major</em> (needed a hint or a workaround), 4 <em>blocker</em> (task failed, or a comfort event). A blocker for one participant outranks a minor annoyance for all of them.</p></div>
-  <div class="concept"><h4>Frequency</h4><p>The fraction of participants who hit the problem. With five participants your resolution is 20% steps — which is fine; you are ranking, not measuring. Frequency separates “this participant is unusual” from “everyone does this.”</p></div>
-  <div class="concept"><h4>Priority</h4><p>Severity × frequency, roughly. Fix blockers that anyone hit and majors that most people hit first; batch minors into the next iteration; log cosmetic items and move on. A fix's <em>cost</em> is the tie-breaker — a five-minute font-size change goes in today even if it is minor.</p></div>
-</div>
+<div class="concepts"><div class="concept"><h4>Numbers</h4><p>How long did it take? How many points out of five?</p></div><div class="concept"><h4>Words</h4><p>What did the person say or do? For example: "She looked for the belt behind her back."</p></div></div>
+<p>Numbers tell you <strong>that</strong> there is a problem. Words tell you <strong>why</strong>. You need both. Two or three testers will show you most of the big problems.</p>
+<h2>3. What do we fix first?</h2>
+<p>You cannot fix everything. Ask two questions: how <strong>bad</strong> is it, and how <strong>often</strong> does it happen?</p>
 
 <div class="widget" id="w-priority">
-  <div class="widget-head"><strong>Severity × frequency prioritization matrix</strong><span>Add each problem cluster with its severity and how many participants hit it. Drag dots to re-rate. The quadrants tell you what to fix now, next, and never.</span></div>
+  <div class="widget-head"><strong>What do we fix first?</strong><span>Drag the dots. Problems at the top right are bad and happen often. Fix those first.</span></div>
   <div class="widget-body">
     <div class="controls" data-controls></div>
     <div class="stage" data-stage></div>
     <div class="readout" data-readout></div>
   </div>
 </div>
+<h2>4. Write it down</h2>
+<p>For each change write one line: <strong>we saw, we changed, now</strong>. For example: <em>"Two people did not find the belt. The guide now talks about it. The next tester found it in five seconds."</em></p>
 
-<h2>5. Iterating, and writing it down</h2>
-<p>An <dfn title="One cycle of change → test → analyze → change. Iterating means designing by evidence rather than by argument; the number of iterations matters less than the fact that each one was measured.">iteration</dfn> is one loop of fix, re-test, compare. The Milestone 4 iteration report is short and follows a fixed shape for each problem you chose to fix: the <strong>evidence</strong> (frequency, severity, a quote), the <strong>change</strong> (what you did, with before/after screenshots or numbers — “panel moved from 0.6 m to 1.5 m, font 24 → 36 px”), the <strong>rationale</strong>, and the <strong>result</strong> on re-test (“task 3 success 2/5 → 5/5; mean time 48 s → 12 s; SUS 61 → 74”). That rationale is the <dfn title="The documented reasons behind a design decision: the problem it solves, the alternatives considered, the evidence that guided the choice, and the trade-offs accepted. It lets a reader — or your future self — judge whether the decision still holds.">design rationale</dfn> your GDD's User Interface section needs: not “we made a pause menu” but “the pause menu is at 1.5 m and 10° below eye level because two of five participants stepped back from the original 0.6 m panel and reported eye strain.”</p>
-
-<div class="table-wrap"><table>
-  <tr><th>Report row</th><th>Write</th><th>Example</th></tr>
-  <tr><td>Problem</td><td>Cluster name in the participant's words</td><td>“Didn't know the lever could be pulled”</td></tr>
-  <tr><td>Evidence</td><td>Frequency, severity, quote, time/success numbers</td><td>4/5 participants; severity 3; “is that decoration?”; task 4 mean 71 s</td></tr>
-  <tr><td>Change</td><td>Concrete, with before/after values</td><td>Added hover highlight + “Pull” label at 1 m; lever now protrudes 0.3 m and is angled toward the path</td></tr>
-  <tr><td>Rationale</td><td>The principle the change applies</td><td>Missing signifier for an existing affordance (Session 1, §6)</td></tr>
-  <tr><td>Result</td><td>Same measures on re-test</td><td>5/5 success; mean 14 s; no hint needed</td></tr>
-</table></div>
-
-<div class="quiz">
-  <p class="q">In a five-person test, one participant could not read the settings panel at all and stopped the session with eye strain; three participants took over a minute to find the inventory but succeeded. Which problem do you fix first, and why?</p>
-  <label data-why="Frequency alone ranks the inventory higher, but a comfort event is a severity-4 blocker; blockers hit by anyone come first."><input type="radio"> The inventory — three people hit it, only one had the panel problem.</label>
-  <label data-correct data-why="Correct. Severity outranks frequency at the top of the scale: a comfort event that ends a session is a blocker, and it is probably a placement/legibility issue that everyone would hit given time. Fix it today; then fix the inventory's discoverability, which is a major hit by most people."><input type="radio"> The settings panel — a comfort event is a severity-4 blocker even at 1 in 5; then the inventory's discoverability.</label>
-  <label data-why="Both are real problems with clear evidence. Deferring everything to a later milestone is not an iteration."><input type="radio"> Neither — wait for more participants before changing anything.</label>
-</div>
-
-<div class="callout project"><span class="label">Course project connection · Milestone 4 is due Sunday</span>
-<p>Submit: the build with main, pause and settings menus, inventory, NPC dialogue, physics pickup, socket puzzle and lever/door; the user-testing evidence (task sheet, at least three participants' SUS scores and observations); the iteration report in the table format above; the GDD's <em>User Interface</em> section with sketches or mockups and a design rationale for each major decision; and your individual professional video walking through one interaction you built and one change you made because of testing.</p></div>
-
-<div class="callout unity"><span class="label">In-class activity slot (≈30 min)</span>
-<p>Pair up with another team. Round 1 (12 min): your team moderates while one member of the other team, who has never seen your build, attempts your five tasks on the Quest 3 — observer uses the task tracker above, moderator follows the script, participant fills in the SUS on a phone or paper afterward. Round 2: swap roles. Then spend five minutes clustering what you saw and placing it on the prioritization matrix. Post a 30-second screencast of one observed problem, plus three bullets (what we saw, what we will change, what we are unsure about), to this week's Padlet.</p></div>
-
-<div class="box next"><h4>Before Topic 5 (next Tuesday)</h4>
-<ul>
-  <li>Submit Milestone 4 (UI and Interaction Design) by Sunday: build, testing evidence, iteration report, GDD section, individual videos.</li>
-  <li>Topic 5 is movement mechanics and comfort: re-read the locomotion sections of <em>XR Development with Unity</em> you used in Topic 2 (teleportation and continuous movement providers), and keep this week's comfort-event notes — they are the seed of your Topic 5 comfort testing.</li>
-  <li>Keep your participants' contact details (with their permission): you will want the same first-time players back for the locomotion comfort test.</li>
-</ul></div>
-</section>
-
-</main>
-
-<footer class="site-footer"><div class="inner"><span>Created by Isac Artzi</span><span>Introduction to VR · Topic 4 · Interactive lecture notes</span></div></footer>
-<script>
-/* Introduction to VR lecture notes — shared runtime (tabs, code, quizzes, widget helpers). No dependencies. */
+<div class="quiz"><p class="q">A tester stands in front of the stones and does nothing. What do you do?</p><label data-why="Now you will never know if the hint works."><input type="radio"> Say: "Press the star."</label><label data-correct data-why="Correct. This is the most useful moment of the test."><input type="radio"> Wait, and write down how long it takes</label><label data-why="Give the person time. Help only after about two minutes."><input type="radio"> End the test</label></div>
+<div class="callout unity"><span class="label">In class today</span><p><a href="activities/activity-4-4.html">Activity 4.4: Test With Real People</a>. You test with two people, choose three changes, and make the first one at once.</p></div>
+<div class="box next"><h4>Before Topic 5</h4><ul>
+<li>Hand in the assignment for Topic 4, <em>UI and Interaction Design</em>: the build, the test results, what you changed, and your own video.</li>
+<li>Look again at Activity 2.2: how do you walk, teleport and turn?</li>
+<li>Ask at home: who gets sick in a car? You will learn why next week.</li>
+</ul>
+</div></section></main>
+<footer class="site-footer"><div class="inner"><span>Created by Isac Artzi</span><span>Introduction to VR · Topic 4</span></div></footer>
+<script>/* Lecture notes — shared runtime (tabs, code, quizzes, widget helpers). No dependencies. */
 (function () {
   'use strict';
   const Notes = {};
@@ -1477,9 +776,9 @@ public class UsabilityLogger : MonoBehaviour
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.Notes = Notes;
 })();
+</script><script>var TRL=[[" \\(Index / Quest Link\\)", ""], [" — Unity default is.*", ""], [" — the player is looking away.*", ""], ["— a good place for a menu", "· a good place for a menu"], ["comfortable for sustained use", "comfortable"], ["participants fit.*", "players fit. Use more headsets."], ["ready — turn and step.*", "turn, listen, and take a step"], ["glow radius = predicted saliency.*", "bigger glow = stronger pull. The dashed line shows the first look"], [" \\(110° FOV\\)", ""], ["brazier", "fire"], ["pedestal \\(target\\)", "pedestal"], ["as designed", "as they are"], ["muted & stilled", "quiet and still"], ["both toned down", "both weaker"], ["GPU budget \\(relative, log scale\\)", "Power of the GPU"], ["Resolution \\(Mpx per eye\\)", "Sharpness (million points)"], ["Max refresh rate", "Pictures per second"], ["Horizontal field of view", "How wide you can see"], ["Tracking \\(0 none.*\\)", "Follows your movement"], ["Input richness \\(.*\\)", "Ways to touch things"], ["Freedom \\(no cable, no set-up\\)", "Freedom (no cable)"], ["Affordability \\(longer = cheaper\\)", "Price (longer = cheaper)"], ["fully untethered", "no cable"], ["ctrl \\+ fingers \\+ haptics", "fingers, vibration"], [" \\(standalone\\)", ""], ["6DoF \\+ room", "head, hands and room"], ["shard \\(Grab Interactable\\)", "stone (you can grab it)"], ["UI panel \\(world-space canvas\\)", "panel with buttons"], ["stone wall \\(no interactable\\)", "wall (does not react)"], ["floor \\(Teleportation Area\\)", "floor (you can land here)"], ["valid teleport destination.*", "You can jump there. Let go of the stick."], ["Every stage passes: the APK is running in XR on the headset", "Everything works. The game runs on the headset."], ["checks are tested in pipeline order.*", "Fix the first red box. Then build again."], ["^nothing — go measure$", "nowhere. All good!"], ["All checks pass", "Everything is fine"], ["^unchanged$", "same"], ["^modify$", "small changes"], ["^rework$", "build again"], ["^Rendering budget$", "Speed"], ["^Input & interaction$", "Touching things"], ["^Locomotion$", "Moving"], ["^UI$", "Menus and signs"], ["^Tracking & space$", "Room"], ["^Audio$", "Sound"], ["^Build & distribution$", "Build and share"], ["^Mobile / cardboard$", "Phone"], ["^WebXR$", "Web browser"], ["^Quest 3 MR mode$", "Quest 3 in MR"], ["relative to the Quest 3 build.*", "compared with your Quest 3 build"], ["^hover a cell$", "move the mouse over a box"], ["frames \\(24 refresh intervals shown\\)", "24 pictures in a row"], ["vsync every", "one picture every"], ["work bars start at.*", "blue = new picture · red = the old picture again"], ["frame time per frame \\(max of CPU, GPU\\)", "time for each picture"], ["(\\d+) of (\\d+) frames late.*", "$1 of $2"], ["^[\\d.]+ \\+ .*(ms|MPx).*$", ""], ["^pixels shaded.*", ""], ["→ every vsync", "→ in time"], ["^frame ([\\d.]+ ms)", "time for one picture: $1"], ["flat normals: every facet shows", ""], ["smooth normals: .*", ""], ["drag to orbit", "drag to turn"], ["Albedo only — flat normal.*", "Color only"], ["Same 2 triangles \\+ normal map", "Color + normal map"], ["The normal map itself.*", "The normal map"], ["Normal map OFF.*", "Normal map is off"], ["light from azimuth.*", "The light moves, the wall stays flat. All three have 2 triangles."], ["sun is behind you.*", ""], ["sun is outside the view", ""], ["Directional Light: Rotation X.*", ""], ["sun elevation (\\S+) · .*", "sun at $1"], ["^Exponential fog · ", ""], ["^f = 0\\.5 at (.*)", "half visible at $1"], ["^f < 0\\.05 beyond (.*)", "gone after $1"], ["^visibility f$", "visibility"], ["^Exponential.*", ""], ["^Linear$", ""], ["top-down · grid.*", "seen from above"], ["red outline = off-grid.*", "red line = does not fit · red area = a gap"], [" — each is a potential seam", ""], [" — invisible in the Scene view, obvious in the headset", " (you see them in the headset)"], ["^camera view · .*", ""], ["LOD Group bar.*", "full detail → simple → gone"], ["^LOD0 · ([\\d,]+) tris", "near: $1"], ["^LOD1 · ([\\d,]+)", "middle: $1"], ["^LOD2 · ([\\d,]+)", "far: $1"], ["^culled$", "gone"], ["of screen height", "of the picture"], ["triangles drawn vs distance", "triangles"], ["^([\\d,]+) of ([\\d,]+) — .*", "$1 of $2"], ["drag the camera · .*", "drag the player · dark blocks are walls"], ["outside frustum.*", "not in view: not drawn"], ["inside frustum but occluded.*", "behind a wall: left out"], ["occluded but still drawn.*", "behind a wall, but drawn: wasted"], ["top-down · azimuth", "seen from above"], ["side · elevation", "seen from the side"], ["±30° comfortable.*", ""], ["\\+15°/−20° comfortable.*", ""], ["resting gaze.*", "eyes at rest"], ["simulated headset pixels.*", "what the headset shows"], ["what the display can spend.*", ""], ["arcminutes", "size for the eye"], ["minimum for short labels", "only for single words"], ["comfortable body text", "easy to read"], ["headings, glanceable", "titles"], ["^illegible", "too small"], ["^readable$", "can be read"], ["Wrist panel grid", "Panel on the wrist"], ["small canvas on the wrist.*", "press it with the other hand"], ["Belt / holster slots", "Belt"], ["physical sockets.*", "reach down and grab"], ["Over-the-shoulder backpack", "Backpack"], ["reach behind the shoulder.*", "reach behind your shoulder"], ["Floating grid menu \\(lazy follow\\)", "Floating menu"], ["a panel at 1\\.5 m.*", "a panel in the air"], ["Physical shelf / pedestals in the world", "Shelf in the world"], ["items live as objects.*", "things stay in one place"], ["^Discoverability", "Easy to find"], ["^Capacity", "Space for many things"], ["^Immersion$", "Feels real"], ["^Seated-friendly", "Good when you sit"], ["^One-handed$", "Good with one hand"], ["^Speed to reach", "Quick"], ["^precision$", "exact"], ["^Fine$", "small"], ["^Medium$", "middle"], ["^Coarse$", "big"], ["Ray to a UI panel — or bring it closer", "Point at a panel"], ["Move the player closer first", "Walk closer first"], ["Ray: point and select", "Point"], ["Point, select, pull to hand", "Point and pull"], ["Direct grab", "Grab with the hand"], ["Poke the button", "Press with a finger"], ["commanded \\(SendHapticImpulse\\)", "what you ask for"], ["what the motor actually does", "what the hand feels"], ["^amplitude", "strength"], [" — right for .*", ""], ["BLOCKER — FIX NOW AT ANY FREQUENCY", "FIX NOW, ALWAYS"], ["LOG AND MOVE ON", "WRITE DOWN"], ["BATCH INTO NEXT ITERATION", "FIX LATER"], ["^severity.*", "how bad?"], ["^blocker$|^Blocker$", "very bad"], ["^major$|^Major$", "bad"], ["^minor$|^Minor$", "small"], ["^cosmetic$|^Cosmetic$", "only looks"], ["frequency — share of.*", "how many testers had the problem"], ["^frequency →.*", "how often?"], ["drag dots to re-rate", "drag the dots"], ["^θ = .*", ""], ["reticle: valid", "you can land here"], ["reticle: .*", "you cannot land here"], ["chasm \\(no teleport area\\)", "hole: no landing"], [" — valid teleport", ": good"], ["standing at A — aiming", "standing at A"], ["teleport applied", "jump"], ["screen darkness over time.*", "how dark the picture is"], ["constant velocity — .*", "even speed: easier for the body"], ["^accelerating.*|^decelerating.*", "the speed changes: hard for the body"], ["grey wedge = .*", "blue = what the player sees · green dots = still in view"], ["heading (\\S+)\\s+·\\s+(\\d+) snaps?", "$2 steps"], ["^(\\d+) × (\\d+°) = (\\d+°).*", "$1 steps of $2"], ["aperture", "opening"], ["Room-scale walking", "Walk for real"], ["Teleport \\(\\+ blink\\)", "Teleport"], ["Grab-and-pull", "Pull yourself along"], ["^Dash$", "Quick slide"], ["Smooth \\(joystick\\)", "Walk with the stick"], ["Vehicle / cockpit", "Drive a vehicle"], ["^Arm-swing$", "Swing your arms"], ["^Presence$", "Being there"], ["^Precision$", "Exact"], ["^Accessibility$", "For everybody"], ["click a cell to set.*", "5 = I feel great · 3 = I notice something · 2 = stop"], ["stop zone.*", "stop"], ["\\(n=\\d+\\)", ""], ["^Locomotion$", "Moving"], ["^Assets & VFX$", "World and effects"], ["MUSIC · .*", "MUSIC: from everywhere"], ["ambience bed: (.*) — .*", "ambience: $1"], ["level budget.*", "how loud"], ["^Music bed", "Music"], ["^Ambience bed", "Ambience"], ["^Spot emitters", "Sounds with a place"], ["^SFX: footsteps", "Footsteps"], ["^UI sounds", "Buttons"], ["^Voice: the guide", "Voice"], ["^voices ≈.*", ""], ["^footsteps: .*", "footsteps"], ["four repeats of the loop.*", "the sound plays four times · red line = where it starts again"], ["zoom: ±.*", "close view of one join"], ["^outgoing tail", "end"], ["^incoming head", "start"], ["^what plays.*", "what you hear"], ["^audible click at every repeat", "you hear a click every time"], ["^top-down view", "seen from above"], ["^ILD \\(dB\\)", "how much louder"], ["^level difference at.*", "louder in the nearer ear"], ["^frequency$", "low tone → high tone"], ["^ITD \\(max.*", "time between the ears"], ["^source .*", "sound"], ["^head shadow", "quieter side"], ["logarithmic — selected", "what you hear"], ["^(custom|linear) \\(for comparison\\)", ""], ["^volume \\(linear\\)", "volume"], ["^listener$", "you"], ["^distance from listener.*", "distance (meters)"], ["^([\\d.]+ Hz)\\s+·\\s+c =.*", "$1"], ["^λ = (.*)", "one wave = $1"], ["^one wavelength.*", ""], ["^zoom: three cycles", "three waves, close view"], ["^SFX$", "Effects"], ["^Master$", "All together"], ["^snapshot A", "exploring"], ["^snapshot B", "guide speaks"], ["^bars = blended.*", ""], ["^dark mode — .*", "it is dark"], ["^what each ear receives", "what each ear hears"], ["^beacon pulse every.*", "faster beeps = you are closer"], ["^ears cannot tell.*", ""], ["^press “Play trial”", "press “Play a sound”"], ["^what the ears receive", "what the ears hear"], ["^running statistics.*", "your results"], ["^MAE (.*)", "you miss by $1"], ["^front/back confusions.*", ""], ["^error history.*", ""], ["Press \"Boot finished\" to begin\\.", "Press the first button."], ["^Boot$", "App starts"], ["^Title$", "Start board"], ["^MountainPass$", "Pass"], ["^Paused$", "Break"], ["^boot finished$", "ready"], ["^portal \\[.*", "found a piece"], ["^final puzzle.*", "puzzle solved"], ["^back to title$", "again"], ["^Rare$", "rarely"], ["^Occasional$", "sometimes"], ["^Frequent$", "often"], ["^Always$", "always"], ["^Priority queue$", "fix in this order"], ["^click a cell to move.*", "click a box to move the bug"], ["realm", "zone"], ["HUD text", "Text"], ["Rune palette", "Colors"], ["[Rr]une", "stone"], ["unsorted tray — .*", "drag each note into a group"], ["^UI / controls", "Buttons"], ["^Wayfinding & teleport", "Finding the way"], ["^Puzzle feedback", "Puzzle"], ["^Audio & guidance", "Sound and guide"], ["P(\\d) · st(\\d)", "Player $1"], ["^setup/consent", "get ready"], ["^practice room", "practice"], ["^tasks \\(in headset\\)", "play"], ["^questionnaires \\+ interview", "questions"], ["^reset$", "clean up"], ["^confusable: .*", "look the same"], ["Deuteranopia \\(.*\\)|Deuteranopia", "Hardly sees green"], ["Protanopia \\(.*\\)|Protanopia", "Hardly sees red"], ["Tritanopia \\(.*\\)|Tritanopia", "Hardly sees blue"], [" — as this player sees it", ": what this player sees"], ["steps: 1 headset on.*", "1 headset on · 2 meet the guide · 3 first jump · 4 first grab · 5 first use · 6 first puzzle"], ["Text panel \\+ controller diagram", "Starts with text"], ["residual probability.*", "how likely is each problem?"], ["^Fallback plan for.*", "Your plan B:"], ["^smooth demo", "all goes well"], ["[Dd]river", "player"], ["narrator", "speaker"], ["green-grey", "green-gray"]].map(function(p){return[new RegExp(p[0],"g"),p[1]]});function TRX(t){if(typeof t!=='string')return t;TRL.forEach(function(p){t=t.replace(p[0],p[1])});return t}
+(function(){var d=Notes.draw.text;Notes.draw.text=function(c,t,x,y,o){t=TRX(String(t));if(t==='')return;return d.call(Notes.draw,c,t,x,y,o)};var r=Notes.readout;Notes.readout=function(p,i){var a=r(p,i),s=a.set;a.set=function(k,v){s(k,TRX(String(v)))};return a}})();
 
-</script>
-<script>
 /* Re-highlight the C# blocks of this file after Notes has run: the shared highlighter applies its
    keyword pass to the markup it has just inserted, so the word "class" inside <span class="tok-t">
    gets wrapped a second time and known types render as `class="tok-t">MonoBehaviour`. This pass
@@ -1623,148 +922,12 @@ Notes.widget('w-legibility', w => {
   c.onResize = draw; draw();
 });
 
-Notes.widget('w-fitts', w => {
-  const D = Notes.slider(w.controls, { label: 'Distance to target D', min: 2, max: 200, step: 1, value: 60, unit: 'cm', onInput: draw });
-  const W = Notes.slider(w.controls, { label: 'Target width W', min: 1, max: 40, step: 0.5, value: 6, unit: 'cm', onInput: draw });
-  const a = Notes.slider(w.controls, { label: 'a — start-up time', min: 0, max: 0.6, step: 0.01, value: 0.3, unit: 's', onInput: draw });
-  const b = Notes.slider(w.controls, { label: 'b — seconds per bit', min: 0.05, max: 0.5, step: 0.01, value: 0.25, unit: 's/bit', onInput: draw });
-  const presets = { 'VR ray pointing (controller)': [0.3, 0.25], 'VR direct touch (hand)': [0.2, 0.2], 'Desktop mouse (comparison)': [0.1, 0.12] };
-  Notes.select(w.controls, { label: 'Typical constants', options: Object.keys(presets), value: 'VR ray pointing (controller)', onChange: v => { a.value = presets[v][0]; b.value = presets[v][1]; draw(); } });
-  const c = Notes.canvas(w.stage, { aspect: 0.62 });
-  const ro = Notes.readout(w.readout, { 'Index of difficulty': '', 'Predicted movement time': '', 'One bit less': '', 'Same target twice as far': '' });
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx;
-    const id = Math.log2(D.value / W.value + 1), mt = a.value + b.value * id;
-    // top strip: the task to scale
-    const sx0 = 30, sy = 58, scale = (c.w - 80) / 200;
-    ctx.strokeStyle = '#e3e6ef'; ctx.beginPath(); ctx.moveTo(sx0, sy); ctx.lineTo(sx0 + 200 * scale, sy); ctx.stroke();
-    Notes.draw.dot(ctx, sx0, sy, 6, '#1d2233'); Notes.draw.text(ctx, 'start', sx0, sy + 20, { size: 10.5, align: 'center', color: '#4a5169' });
-    const tx = sx0 + D.value * scale, tw = Math.max(2, W.value * scale);
-    ctx.fillStyle = 'rgba(59,79,216,.25)'; ctx.strokeStyle = '#3b4fd8'; ctx.lineWidth = 1.5; ctx.fillRect(tx - tw / 2, sy - 14, tw, 28); ctx.strokeRect(tx - tw / 2, sy - 14, tw, 28);
-    ctx.strokeStyle = '#c2334d'; ctx.fillStyle = '#c2334d'; ctx.lineWidth = 1.5; Notes.draw.arrow(ctx, sx0 + 8, sy - 22, tx - tw / 2, sy - 22, 7);
-    Notes.draw.text(ctx, 'D = ' + D.value + ' cm', (sx0 + tx) / 2, sy - 27, { size: 11, align: 'center', color: '#c2334d', weight: '600', bg: '#fff' });
-    Notes.draw.text(ctx, 'W = ' + W.value + ' cm', tx, sy + 28, { size: 11, align: 'center', color: '#3b4fd8', weight: '600' });
-    Notes.draw.text(ctx, 'the pointing task, to scale', 10, 14, { size: 12, weight: '700', color: '#1d2233' });
-    // plot
-    const box = { x: 62, y: 104, w: c.w - 82, h: c.h - 104 - 44 };
-    Notes.draw.plot(ctx, box, { x0: 0, x1: 8, y0: 0, y1: 2.6, ticks: 4, xfmt: v => v.toFixed(0), yfmt: v => v.toFixed(1), xlabel: 'index of difficulty (bits)', ylabel: 'movement time (s)',
-      series: [{ f: x => a.value + b.value * x, color: '#3b4fd8', label: 'this device: MT = ' + a.value.toFixed(2) + ' + ' + b.value.toFixed(2) + '·ID' }, { f: x => 0.1 + 0.12 * x, color: '#9aa0b8', dash: [4, 4], label: 'desktop mouse (0.10 + 0.12·ID)' }],
-      marks: [{ x: id, y: mt, label: mt.toFixed(2) + ' s @ ' + id.toFixed(2) + ' bits', vline: true }] });
-    Notes.live.set('fittsID', id.toFixed(2)); Notes.live.set('fittsMT', mt.toFixed(2));
-    ro.set('Index of difficulty', id.toFixed(2) + ' bits  (D/W = ' + (D.value / W.value).toFixed(1) + ')');
-    ro.set('Predicted movement time', mt.toFixed(2) + ' s' + (mt > 1.2 ? ' — slow; frequent actions should be under ~0.8 s' : ''));
-    ro.set('One bit less', 'halve D or double W → ' + (mt - b.value).toFixed(2) + ' s');
-    ro.set('Same target twice as far', (a.value + b.value * Math.log2(2 * D.value / W.value + 1)).toFixed(2) + ' s (ray pointing: distance is angular, so a far button is a narrow button)');
-  }
-  c.onResize = draw; draw();
-});
+
 
 /* ============================ Session 2 widgets ============================ */
-Notes.widget('w-canvasscale', w => {
-  const cw = Notes.slider(w.controls, { label: 'RectTransform width', min: 200, max: 2000, step: 10, value: 800, unit: 'px', onInput: draw });
-  const chh = Notes.slider(w.controls, { label: 'RectTransform height', min: 100, max: 1500, step: 10, value: 500, unit: 'px', onInput: draw });
-  const sc = Notes.select(w.controls, { label: 'Canvas scale (all axes)', options: ['0.0005', '0.001', '0.002', '0.005', '1 (default!)'], value: '0.001', onChange: draw });
-  const dist = Notes.slider(w.controls, { label: 'Distance from eyes', min: 0.5, max: 5, step: 0.1, value: 1.5, unit: 'm', onInput: draw });
-  const font = Notes.slider(w.controls, { label: 'TMP body font size', min: 12, max: 120, step: 1, value: 36, unit: 'px', onInput: draw });
-  const c = Notes.canvas(w.stage, { aspect: 0.62 });
-  const ro = Notes.readout(w.readout, { 'Physical size': '', 'Angular size': '', '1 UI px at this distance': '', 'Body text': '', 'Verdict': '' });
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx;
-    const s = sc.value.startsWith('1') ? 1 : parseFloat(sc.value);
-    const Wm = cw.value * s, Hm = chh.value * s, d = dist.value;
-    const angW = Notes.deg(2 * Math.atan(Wm / (2 * d))), angH = Notes.deg(2 * Math.atan(Hm / (2 * d)));
-    const capM = font.value * s * 0.7, capDeg = Notes.deg(2 * Math.atan(capM / (2 * d))), capArc = capDeg * 60, capPx = capDeg * 25;
-    // FOV frame 110 × 96
-    const fw = Math.min(c.w - 20, (c.h - 62) * 110 / 96), fh = fw * 96 / 110; const fx = (c.w - fw) / 2, fy = 26 + (c.h - 62 - fh) / 2;
-    const pxDeg = fw / 110; const cx = fx + fw / 2, cy = fy + fh / 2;
-    const g = ctx.createLinearGradient(0, fy, 0, fy + fh); g.addColorStop(0, '#dfe7f5'); g.addColorStop(0.55, '#eef2f8'); g.addColorStop(0.56, '#d9e6d2'); g.addColorStop(1, '#c9dbbf'); ctx.fillStyle = g; ctx.fillRect(fx, fy, fw, fh);
-    ctx.strokeStyle = '#1d2233'; ctx.lineWidth = 1.5; ctx.strokeRect(fx + .5, fy + .5, fw - 1, fh - 1);
-    Notes.draw.text(ctx, 'Quest 3 field of view ≈ 110° × 96°', fx + 6, fy - 6, { size: 11, color: '#4a5169', weight: '600' });
-    // comfort rectangle ±30 / +15..−20
-    ctx.strokeStyle = '#2f8f4e'; ctx.setLineDash([5, 4]); ctx.strokeRect(cx - 30 * pxDeg, cy - 15 * pxDeg, 60 * pxDeg, 35 * pxDeg); ctx.setLineDash([]);
-    Notes.draw.text(ctx, 'comfort zone', cx - 30 * pxDeg + 4, cy - 15 * pxDeg + 12, { size: 10, color: '#2f8f4e' });
-    // panel, centred 10° below the horizon
-    const pw = angW * pxDeg, ph = angH * pxDeg; const px = cx - pw / 2, py = cy + 10 * pxDeg - ph / 2;
-    ctx.save(); ctx.beginPath(); ctx.rect(fx, fy, fw, fh); ctx.clip();
-    ctx.fillStyle = 'rgba(40,44,60,.88)'; ctx.fillRect(px, py, pw, ph); ctx.strokeStyle = '#3b4fd8'; ctx.lineWidth = 2; ctx.strokeRect(px, py, pw, ph);
-    const capPxScreen = capDeg * pxDeg; const fpx = Math.max(1, capPxScreen / 0.72);
-    const titlePx = fpx * 48 / font.value;
-    Notes.draw.text(ctx, 'Paused', px + pw * 0.05, py + titlePx * 1.2, { size: titlePx, weight: '700', color: '#fff' });
-    Notes.draw.text(ctx, 'Elaria awaits your return, traveller.', px + pw * 0.05, py + titlePx * 1.2 + fpx * 1.5, { size: fpx, color: '#e6e8f0' });
-    // three buttons 100 px tall in canvas units
-    const btnH = Notes.deg(2 * Math.atan(100 * s / (2 * d))) * pxDeg, btnW = pw * 0.9; let by = py + titlePx * 1.2 + fpx * 2.2;
-    ['Resume', 'Settings', 'Quit to menu'].forEach((t, i) => { ctx.fillStyle = i === 0 ? '#3b4fd8' : 'rgba(255,255,255,.14)'; ctx.fillRect(px + pw * 0.05, by, btnW, btnH); Notes.draw.text(ctx, t, px + pw * 0.05 + btnW / 2, by + btnH / 2 + fpx * 0.36, { size: fpx, weight: '600', color: '#fff', align: 'center' }); by += btnH * 1.25; });
-    ctx.restore();
-    if (pw > fw * 1.02 || ph > fh * 1.02) Notes.draw.text(ctx, 'panel larger than the field of view!', cx, fy + 20, { size: 13, weight: '700', color: '#c2334d', align: 'center', bg: 'rgba(255,255,255,.9)' });
-    Notes.draw.text(ctx, Wm.toFixed(2) + ' × ' + Hm.toFixed(2) + ' m  →  ' + angW.toFixed(0) + '° × ' + angH.toFixed(0) + '° at ' + d.toFixed(1) + ' m', cx, fy + fh + 16, { size: 11.5, align: 'center', color: '#4a5169', weight: '600' });
-    Notes.live.set('cvw', Wm.toFixed(2)); Notes.live.set('cvh', Hm.toFixed(2)); Notes.live.set('cvfontpx', font.value); Notes.live.set('cvfont', capDeg.toFixed(2));
-    ro.set('Physical size', Wm.toFixed(2) + ' m × ' + Hm.toFixed(2) + ' m  (' + cw.value + ' × ' + chh.value + ' px × ' + s + ')');
-    ro.set('Angular size', angW.toFixed(1) + '° × ' + angH.toFixed(1) + '°' + (angW > 60 ? ' — wider than 60°: curve it or split it' : ''));
-    ro.set('1 UI px at this distance', (s * 1000).toFixed(2) + ' mm = ' + (s * 1000 / d).toFixed(2) + ' DMM');
-    ro.set('Body text', 'cap height ' + (capM * 1000).toFixed(0) + ' mm → ' + capArc.toFixed(0) + ' arcmin ≈ ' + capPx.toFixed(0) + ' px on Quest 3');
-    ro.set('Verdict', s === 1 ? 'scale 1: the canvas is ' + Wm.toFixed(0) + ' m wide — you forgot to set 0.001' : capArc < 30 ? 'text too small — raise the font size or bring the panel closer' : capArc < 55 ? 'legible but small; fine for captions, not body text' : capArc <= 130 ? 'comfortable body text' : 'large — fine for a title, wasteful for body text');
-  }
-  c.onResize = draw; draw();
-});
 
-Notes.widget('w-lazyfollow', w => {
-  const dz = Notes.slider(w.controls, { label: 'Dead zone', min: 0, max: 60, step: 1, value: 25, unit: '°', onInput: draw });
-  const st = Notes.slider(w.controls, { label: 'Smooth time', min: 0.02, max: 1.5, step: 0.02, value: 0.35, unit: 's', onInput: draw });
-  const motion = Notes.select(w.controls, { label: 'Head motion', options: ['Glance 40° and return', 'Slow scan ±60°', 'Quick 90° turn and hold', 'Reader: small jitter ±8°'], value: 'Glance 40° and return', onChange: draw });
-  const tcur = Notes.slider(w.controls, { label: 'Time', min: 0, max: 8, step: 0.05, value: 2, unit: 's', onInput: draw });
-  Notes.button(w.controls, { label: 'Head-locked (dead zone 0, instant)', onClick: () => { dz.value = 0; st.value = 0.02; draw(); } });
-  Notes.button(w.controls, { label: 'Recommended (25°, 0.35 s)', onClick: () => { dz.value = 25; st.value = 0.35; draw(); } });
-  const c = Notes.canvas(w.stage, { aspect: 0.6 });
-  const ro = Notes.readout(w.readout, { 'Menu re-anchored': '', 'Largest head–menu offset': '', 'Menu outside ±30° of gaze': '', 'Verdict': '' });
-  const smooth01 = (t0, t1, t) => { const x = Notes.clamp((t - t0) / (t1 - t0), 0, 1); return x * x * (3 - 2 * x); };
-  function headYaw(t) {
-    switch (motion.value) {
-      case 'Glance 40° and return': return 40 * smooth01(1, 1.4, t) - 40 * smooth01(3, 3.4, t);
-      case 'Slow scan ±60°': return 60 * Math.sin(2 * Math.PI * t / 8);
-      case 'Quick 90° turn and hold': return 90 * smooth01(1, 1.3, t);
-      default: return 8 * Math.sin(2 * Math.PI * t * 0.7) + 4 * Math.sin(2 * Math.PI * t * 2.3);
-    }
-  }
-  // 1-D port of Unity's Mathf.SmoothDamp (critically damped spring, never overshoots)
-  function smoothDamp(cur, target, vel, smoothTime, dt) {
-    smoothTime = Math.max(0.0001, smoothTime); const omega = 2 / smoothTime, x = omega * dt; const ex = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
-    let change = cur - target; const orig = target; target = cur - change;
-    const temp = (vel.v + omega * change) * dt; vel.v = (vel.v - omega * temp) * ex; let out = target + (change + temp) * ex;
-    if ((orig - cur > 0) === (out > orig)) { out = orig; vel.v = (out - orig) / dt; }
-    return out;
-  }
-  function simulate() {
-    const dt = 1 / 72, T = 8; const H = [], M = []; let anchor = 0, menu = 0; const vel = { v: 0 }; let re = 0, maxOff = 0, outside = 0, n = 0;
-    for (let t = 0; t <= T + 1e-9; t += dt) { const hy = headYaw(t); if (Math.abs(hy - anchor) > dz.value) { anchor = hy; re++; } menu = smoothDamp(menu, anchor, vel, st.value, dt); H.push([t, hy]); M.push([t, menu]); const off = Math.abs(hy - menu); maxOff = Math.max(maxOff, off); if (off > 30) outside++; n++; }
-    return { H, M, re, maxOff, outsideFrac: outside / n };
-  }
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx; const S = simulate();
-    const plotW = c.w * 0.62; const box = { x: 64, y: 26, w: plotW - 78, h: c.h - 70 };
-    const at = (arr, t) => { const i = Math.min(arr.length - 1, Math.round(t / (1 / 72))); return arr[i][1]; };
-    Notes.draw.plot(ctx, box, { x0: 0, x1: 8, y0: -100, y1: 100, ticks: 4, xfmt: v => v.toFixed(0) + ' s', yfmt: v => v.toFixed(0) + '°', xlabel: 'time', ylabel: 'yaw (°)',
-      series: [{ f: t => at(S.H, t), color: '#9aa0b8', label: 'head yaw', width: 2 }, { f: t => at(S.M, t), color: '#3b4fd8', label: 'menu yaw', width: 2.5 }],
-      marks: [{ x: tcur.value, y: at(S.M, tcur.value), vline: true, color: '#c2334d', r: 4 }], samples: 576 });
-    // top-down at tcur
-    const ox = plotW + (c.w - plotW) / 2, oy = c.h * 0.58, Rr = Math.min((c.w - plotW) * 0.42, c.h * 0.4);
-    const hy = Notes.rad(at(S.H, tcur.value)), my = Notes.rad(at(S.M, tcur.value));
-    ctx.fillStyle = 'rgba(47,143,78,.16)'; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.arc(ox, oy, Rr, -Math.PI / 2 + hy - Notes.rad(30), -Math.PI / 2 + hy + Notes.rad(30)); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#e3e6ef'; ctx.beginPath(); ctx.arc(ox, oy, Rr, 0, Math.PI * 2); ctx.stroke();
-    // menu panel at radius Rr*0.85, 40° wide
-    const mr = Rr * 0.85, hw = Notes.rad(20); ctx.strokeStyle = '#3b4fd8'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(ox, oy, mr, -Math.PI / 2 + my - hw, -Math.PI / 2 + my + hw); ctx.stroke(); ctx.lineCap = 'butt';
-    Notes.draw.dot(ctx, ox, oy, 10, '#1d2233'); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + Math.sin(hy) * 13, oy - Math.cos(hy) * 13); ctx.stroke();
-    ctx.strokeStyle = '#9aa0b8'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + Math.sin(hy) * Rr, oy - Math.cos(hy) * Rr); ctx.stroke(); ctx.setLineDash([]);
-    Notes.draw.text(ctx, 'top-down at t = ' + tcur.value.toFixed(2) + ' s', ox, 18, { size: 12, weight: '700', color: '#1d2233', align: 'center' });
-    Notes.draw.text(ctx, 'green = ±30° around the gaze', ox, c.h - 8, { size: 10, color: '#7b819a', align: 'center' });
-    const off = Math.abs(Notes.deg(hy - my));
-    Notes.draw.text(ctx, 'offset ' + off.toFixed(0) + '°', ox, oy + Rr + 14 > c.h - 20 ? oy - Rr - 6 : oy + Rr + 14, { size: 11, weight: '700', color: off > 30 ? '#c2334d' : '#2f8f4e', align: 'center' });
-    ro.set('Menu re-anchored', S.re + (S.re === 1 ? ' time' : ' times') + ' in 8 s');
-    ro.set('Largest head–menu offset', S.maxOff.toFixed(0) + '°');
-    ro.set('Menu outside ±30° of gaze', (S.outsideFrac * 100).toFixed(0) + '% of the time');
-    ro.set('Verdict', (dz.value <= 3 && st.value <= 0.1) ? 'effectively head-locked: the menu twitches with every micro-movement' : S.re > 40 ? 'dead zone too small for this motion: constant re-anchoring, the menu never rests' : S.maxOff > 70 ? 'too lazy: the player loses the menu behind them' : S.outsideFrac > 0.35 ? 'often out of view — shrink the dead zone or the smooth time' : 'comfortable: still while reading, follows on big turns');
-  }
-  c.onResize = draw; draw();
-});
+
+
 
 Notes.widget('w-inventory', w => {
   const patterns = {
@@ -1857,67 +1020,7 @@ Notes.widget('w-technique', w => {
   c.onResize = draw; draw();
 });
 
-Notes.widget('w-grabphys', w => {
-  const mode = Notes.radios(w.controls, { label: 'Movement type', options: ['Instantaneous', 'Kinematic', 'Velocity Tracking'], value: 'Velocity Tracking', onChange: reset });
-  const mass = Notes.slider(w.controls, { label: 'Held object mass', min: 0.2, max: 10, step: 0.1, value: 1, unit: 'kg', onInput: () => {} });
-  const vscale = Notes.slider(w.controls, { label: 'Velocity scale', min: 0.1, max: 1, step: 0.05, value: 1, help: 'XRGrabInteractable › Velocity Scale (velocity tracking only)', onInput: () => {} });
-  const speed = Notes.slider(w.controls, { label: 'Hand speed (peak)', min: 0.5, max: 4, step: 0.1, value: 2, unit: 'm/s', onInput: () => {} });
-  const crate = Notes.toggle(w.controls, { label: 'Crate (1 kg) in the path', value: true, onChange: reset });
-  Notes.button(w.controls, { label: 'Reset', onClick: reset });
-  const c = Notes.canvas(w.stage, { aspect: 0.6 });
-  const ro = Notes.readout(w.readout, { 'Lag behind hand (now / peak)': '', 'Crate': '', 'Verdict': '' });
-  const fdt = 0.02, SIZE = 0.12, CSIZE = 0.16; let t = 0, acc = 0, xo = 0, vo = 0, xc = 0.5, vc = 0, peak = 0, pushed = 0, tunneled = false, hist = [], rest = 0;
-  function reset() { t = 0; acc = 0; xo = 0; vo = 0; xc = 0.5; vc = 0; peak = 0; pushed = 0; tunneled = false; hist = []; rest = 0; }
-  const hand = tt => 0.6 * Math.sin(tt * speed.value / 0.6);
-  function step() {
-    t += fdt; const hx = hand(t); const m = mode.value; const prev = xo;
-    if (m === 'Kinematic') { xo = hx; vo = (xo - prev) / fdt; }
-    else if (m === 'Velocity Tracking') { vo = (hx - xo) / fdt * vscale.value; }
-    if (m === 'Instantaneous') { xo = hx; vo = (xo - prev) / fdt; }
-    // crate: friction
-    if (crate.value) {
-      const fr = 2.5 * fdt; vc = Math.abs(vc) <= fr ? 0 : vc - Math.sign(vc) * fr; xc += vc * fdt; xc = Notes.clamp(xc, -1.25, 1.25); if (Math.abs(xc) >= 1.25) vc = 0;
-      // once the crate has come to rest away from its start, a stagehand puts it back after a moment
-      if (vc === 0 && Math.abs(xc - 0.5) > 0.05) { rest += fdt; if (rest > 2 && Math.abs(xo - 0.5) > 0.35 && Math.abs(hx - 0.5) > 0.35) { xc = 0.5; rest = 0; } } else rest = 0;
-    }
-    if (m === 'Velocity Tracking') {
-      let nx = xo + vo * fdt;
-      if (crate.value) { const gap = (SIZE + CSIZE) / 2; const dir = Math.sign(xc - xo) || 1; if (dir * (nx - xc) > -gap && dir * (xo - xc) <= -gap + 1e-6 && dir * vo > 0) { const v = (mass.value * vo + 1 * vc) / (mass.value + 1); vo = v; vc = v; nx = xc - dir * gap; pushed++; } }
-      xo = nx;
-    } else if (crate.value) {
-      const gap = (SIZE + CSIZE) / 2; if (Math.abs(xo - xc) < gap) { if (m === 'Kinematic') { const dir = Math.sign(vo) || 1; xc = xo + dir * gap; vc = vo; pushed++; } else tunneled = true; }
-    }
-    hist.push([t, hx, xo, xc]); if (hist.length > 200) hist.shift();
-  }
-  c.animate(dt => {
-    acc += dt; while (acc >= fdt) { acc -= fdt; step(); }
-    if (mode.value === 'Instantaneous') xo = hand(t + acc);          // set every rendered frame, not per physics step
-    c.clear('#fff'); const ctx = c.ctx; const m = mode.value;
-    // 1-D scene
-    const y = 70, x0 = 40, sc = (c.w - 80) / 2.6; const X = x => x0 + (x + 1.3) * sc;
-    ctx.strokeStyle = '#cfd4e3'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(-1.3), y + 16); ctx.lineTo(X(1.3), y + 16); ctx.stroke();
-    ctx.fillStyle = '#e3e6ef'; ctx.fillRect(X(-1.3) - 6, y - 30, 6, 46); ctx.fillRect(X(1.3), y - 30, 6, 46);
-    if (crate.value) { ctx.fillStyle = '#d9b382'; ctx.strokeStyle = '#8a5a1e'; ctx.lineWidth = 1.5; ctx.fillRect(X(xc - CSIZE / 2), y + 16 - CSIZE * sc, CSIZE * sc, CSIZE * sc); ctx.strokeRect(X(xc - CSIZE / 2), y + 16 - CSIZE * sc, CSIZE * sc, CSIZE * sc); Notes.draw.text(ctx, 'crate 1 kg', X(xc), y + 32, { size: 10, align: 'center', color: '#8a5a1e' }); }
-    const hx = hand(t + acc);                                          // where the real hand is right now
-    const lag = Math.abs(hx - xo); peak = Math.max(peak * 0.995, lag);
-    ctx.strokeStyle = '#9aa0b8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(hx), y - 4, 10, 0, Math.PI * 2); ctx.stroke(); Notes.draw.text(ctx, 'hand', X(hx), y - 20, { size: 10, align: 'center', color: '#7b819a' });
-    ctx.fillStyle = m === 'Velocity Tracking' ? 'rgba(59,79,216,.8)' : m === 'Kinematic' ? 'rgba(15,139,141,.8)' : 'rgba(194,51,77,.8)'; ctx.fillRect(X(xo - SIZE / 2), y + 16 - SIZE * sc, SIZE * sc, SIZE * sc);
-    Notes.draw.text(ctx, 'held object (' + mass.value.toFixed(1) + ' kg)', X(xo), y + 16 - SIZE * sc - 6, { size: 10, align: 'center', color: '#1d2233', bg: 'rgba(255,255,255,.8)' });
-    Notes.draw.text(ctx, 'side view · the hand sweeps left–right at ' + speed.value.toFixed(1) + ' m/s peak', 10, 16, { size: 12, weight: '700', color: '#1d2233' });
-    // trail plot
-    const box = { x: 64, y: 118, w: c.w - 84, h: c.h - 118 - 40 };
-    if (hist.length > 2) {
-      const t0 = hist[0][0], t1 = hist[hist.length - 1][0];
-      const mk = k => tt => { let lo = 0, hi = hist.length - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (hist[mid][0] <= tt) lo = mid; else hi = mid; } return hist[lo][k]; };
-      const series = [{ f: mk(1), color: '#9aa0b8', label: 'hand', width: 2 }, { f: mk(2), color: m === 'Velocity Tracking' ? '#3b4fd8' : m === 'Kinematic' ? '#0f8b8d' : '#c2334d', label: 'object (' + m + ')', width: 2.5 }];
-      if (crate.value) series.push({ f: mk(3), color: '#b26a00', label: 'crate', dash: [4, 3] });
-      Notes.draw.plot(ctx, box, { x0: t0, x1: Math.max(t0 + 0.1, t1), y0: -1.3, y1: 1.3, ticks: 4, xfmt: v => v.toFixed(1) + ' s', yfmt: v => v.toFixed(1) + ' m', xlabel: 'last 4 seconds', ylabel: 'position', series, samples: 200 });
-    }
-    ro.set('Lag behind hand (now / peak)', (lag * 100).toFixed(1) + ' cm / ' + (peak * 100).toFixed(1) + ' cm');
-    ro.set('Crate', !crate.value ? 'none' : m === 'Instantaneous' ? (tunneled ? 'object passed straight through it (no physics)' : 'untouched so far') : m === 'Kinematic' ? (pushed ? 'shoved aside with infinite mass, regardless of the object\'s ' + mass.value.toFixed(1) + ' kg' : 'untouched so far') : (pushed ? 'hit with momentum from a ' + mass.value.toFixed(1) + ' kg object; the object slowed, then caught up' : 'untouched so far'));
-    ro.set('Verdict', m === 'Instantaneous' ? 'zero lag, zero physics: fine for UI props, wrong for anything that must touch the world' : m === 'Kinematic' ? 'follows within one physics step; pushes rigidbodies as if infinitely heavy; passes through static walls' : (vscale.value < 0.6 ? 'soft, laggy follow — feels floaty; raise Velocity Scale toward 1' : 'tight follow that still obeys collisions — the honest choice for pieces, tools and levers'));
-  });
-});
+
 
 Notes.widget('w-haptic', w => {
   const amp = Notes.slider(w.controls, { label: 'Amplitude', min: 0, max: 1, step: 0.05, value: 0.5, onInput: draw });
@@ -1957,80 +1060,9 @@ Notes.widget('w-haptic', w => {
 });
 
 /* ============================ Session 4 widgets ============================ */
-Notes.widget('w-tracker', w => {
-  const tasks = ['T1 Open the pause menu and turn on subtitles', 'T2 Find out how many artifact pieces you carry', 'T3 Pick up the Sun Shard', 'T4 Place the Sun Shard on its pedestal', 'T5 Ask the guide where to go next'];
-  const task = Notes.select(w.controls, { label: 'Task', options: tasks, value: tasks[0] });
-  let running = false, t0 = 0; const attempts = [];
-  const startBtn = Notes.button(w.controls, { label: 'Start task (instruction read)', primary: true, onClick: () => { running = true; t0 = performance.now(); } });
-  const end = result => { if (!running) return; attempts.push({ task: task.value, s: (performance.now() - t0) / 1000, r: result }); running = false; const i = tasks.indexOf(task.value); if (i < tasks.length - 1) task.value = tasks[i + 1]; };
-  Notes.button(w.controls, { label: '✓ Success (unaided)', onClick: () => end('success') });
-  Notes.button(w.controls, { label: '~ Assisted (needed a hint)', onClick: () => end('assisted') });
-  Notes.button(w.controls, { label: '✗ Fail / gave up', onClick: () => end('fail') });
-  Notes.button(w.controls, { label: 'Reset participant', onClick: () => { attempts.length = 0; running = false; task.value = tasks[0]; } });
-  const c = Notes.canvas(w.stage, { aspect: 0.58 });
-  const ro = Notes.readout(w.readout, { 'Attempts': '', 'Task success rate (unaided)': '', 'Mean time (successful)': '', 'Slowest task': '' });
-  c.animate(() => {
-    c.clear('#fff'); const ctx = c.ctx; const el = running ? (performance.now() - t0) / 1000 : 0;
-    // timer
-    const tx = 20, ty = 20; ctx.fillStyle = running ? '#eef0fd' : '#f7f8fc'; ctx.fillRect(tx, ty, c.w * 0.36, 96); ctx.strokeStyle = running ? '#3b4fd8' : '#e3e6ef'; ctx.strokeRect(tx + .5, ty + .5, c.w * 0.36 - 1, 95);
-    Notes.draw.text(ctx, running ? 'task running' : 'press Start when you finish reading the instruction', tx + 12, ty + 20, { size: 10.5, color: running ? '#3b4fd8' : '#7b819a', weight: '600' });
-    Notes.draw.text(ctx, (Math.floor(el / 60) + ':' + (el % 60).toFixed(1).padStart(4, '0')), tx + 12, ty + 66, { size: 40, weight: '700', color: running ? '#1d2233' : '#9aa0b8', mono: true });
-    Notes.draw.text(ctx, task.value, tx + 12, ty + 88, { size: 10.5, color: '#4a5169' });
-    Notes.draw.text(ctx, 'observer: also write down the first error', tx, ty + 116, { size: 10.5, color: '#7b819a' });
-    Notes.draw.text(ctx, 'and any quote — this keeps only the numbers', tx, ty + 131, { size: 10.5, color: '#7b819a' });
-    // per-task rows
-    const rx = c.w * 0.42, ry = 20, rw = c.w - rx - 16, rowH = (c.h - 40) / tasks.length;
-    tasks.forEach((tk, i) => {
-      const y = ry + i * rowH; const A = attempts.filter(a => a.task === tk); const ok = A.filter(a => a.r === 'success'), asst = A.filter(a => a.r === 'assisted'), fail = A.filter(a => a.r === 'fail');
-      Notes.draw.text(ctx, tk.slice(0, 2), rx, y + rowH / 2 + 4, { size: 12, weight: '700', color: '#1d2233', mono: true });
-      const bx = rx + 30, bw = rw - 30 - 70; ctx.fillStyle = '#eef0f6'; ctx.fillRect(bx, y + rowH / 2 - 8, bw, 16);
-      if (A.length) { let x = bx; [[ok, '#2f8f4e'], [asst, '#b26a00'], [fail, '#c2334d']].forEach(([arr, col]) => { const wdt = bw * arr.length / A.length; ctx.fillStyle = col; ctx.fillRect(x, y + rowH / 2 - 8, wdt, 16); x += wdt; }); }
-      const mean = ok.length ? ok.reduce((s, a) => s + a.s, 0) / ok.length : null;
-      Notes.draw.text(ctx, A.length ? (ok.length + '/' + A.length + (mean !== null ? ' · ' + mean.toFixed(0) + ' s' : '')) : '—', bx + bw + 6, y + rowH / 2 + 4, { size: 11, color: '#4a5169', mono: true });
-    });
-    Notes.draw.text(ctx, 'green success · amber assisted · red fail', rx, c.h - 6, { size: 10, color: '#7b819a' });
-    const ok = attempts.filter(a => a.r === 'success');
-    ro.set('Attempts', String(attempts.length));
-    ro.set('Task success rate (unaided)', attempts.length ? (100 * ok.length / attempts.length).toFixed(0) + '%' : '—');
-    ro.set('Mean time (successful)', ok.length ? (ok.reduce((s, a) => s + a.s, 0) / ok.length).toFixed(1) + ' s' : '—');
-    let slow = null; attempts.forEach(a => { if (!slow || a.s > slow.s) slow = a; });
-    ro.set('Slowest task', slow ? slow.task.slice(0, 2) + ' (' + slow.s.toFixed(0) + ' s, ' + slow.r + ')' : '—');
-  });
-});
 
-Notes.widget('w-sus', w => {
-  const items = ['1. I would like to use this game frequently.', '2. I found the game unnecessarily complex.', '3. I thought the game was easy to use.', '4. I would need help from a technical person to use it.', '5. The various functions were well integrated.', '6. There was too much inconsistency.', '7. Most people would learn it very quickly.', '8. I found it very cumbersome to use.', '9. I felt very confident using it.', '10. I needed to learn a lot before I could get going.'];
-  const defaults = [4, 2, 4, 2, 4, 2, 4, 2, 4, 2];
-  const sl = items.map((t, i) => Notes.slider(w.controls, { label: t, min: 1, max: 5, step: 1, value: defaults[i], format: v => ['', 'strongly disagree', 'disagree', 'neutral', 'agree', 'strongly agree'][Math.round(v)], onInput: draw }));
-  const c = Notes.canvas(w.stage, { aspect: 0.19 });
-  const ro = Notes.readout(w.readout, { 'SUS score': '', 'Grade (Sauro–Lewis)': '', 'Adjective (Bangor et al.)': '', 'Approximate percentile': '' });
-  const grades = [[84.1, 'A+'], [80.8, 'A'], [78.9, 'A−'], [77.2, 'B+'], [74.1, 'B'], [72.6, 'B−'], [71.1, 'C+'], [65.0, 'C'], [62.7, 'C−'], [51.7, 'D'], [0, 'F']];
-  const adj = [[25, 'worst imaginable'], [39, 'poor'], [52, 'OK'], [73, 'good'], [85, 'excellent'], [101, 'best imaginable']];
-  const ncdf = z => 0.5 * (1 + Math.tanh(0.7978845608 * (z + 0.044715 * z * z * z)));  // fast erf approximation
-  function draw() {
-    c.clear('#fff'); const ctx = c.ctx;
-    let sum = 0; sl.forEach((s, i) => { sum += (i % 2 === 0) ? (s.value - 1) : (5 - s.value); }); const score = sum * 2.5;
-    const bx = 30, by = 40, bw = c.w - 60, bh = 26; const X = v => bx + v / 100 * bw;
-    const g = ctx.createLinearGradient(bx, 0, bx + bw, 0); g.addColorStop(0, '#c2334d'); g.addColorStop(0.5, '#b26a00'); g.addColorStop(0.68, '#5aa86f'); g.addColorStop(0.85, '#2f8f4e'); g.addColorStop(1, '#0f8b8d');
-    ctx.fillStyle = g; ctx.globalAlpha = .85; ctx.fillRect(bx, by, bw, bh); ctx.globalAlpha = 1;
-    for (let v = 0; v <= 100; v += 10) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.moveTo(X(v), by); ctx.lineTo(X(v), by + bh); ctx.stroke(); Notes.draw.text(ctx, v, X(v), by + bh + 14, { size: 10, align: 'center', color: '#7b819a', mono: true }); }
-    // adjective bands
-    let prev = 0; adj.forEach(([hi, name]) => { const h2 = Math.min(hi, 100); Notes.draw.text(ctx, name, X((prev + h2) / 2), by + bh + 30, { size: 9.5, align: 'center', color: '#4a5169' }); ctx.strokeStyle = '#cfd4e3'; ctx.beginPath(); ctx.moveTo(X(h2), by + bh + 18); ctx.lineTo(X(h2), by + bh + 34); ctx.stroke(); prev = h2; });
-    // average 68
-    ctx.strokeStyle = '#1d2233'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(X(68), by - 14); ctx.lineTo(X(68), by + bh + 4); ctx.stroke(); ctx.setLineDash([]);
-    Notes.draw.text(ctx, 'average product ≈ 68', X(68), by - 18, { size: 10, align: 'center', color: '#1d2233', weight: '600' });
-    // marker
-    const mx = X(score); ctx.fillStyle = '#1d2233'; ctx.beginPath(); ctx.moveTo(mx, by - 2); ctx.lineTo(mx - 8, by - 14); ctx.lineTo(mx + 8, by - 14); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(mx, by); ctx.lineTo(mx, by + bh); ctx.stroke(); ctx.strokeStyle = '#1d2233'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(mx, by); ctx.lineTo(mx, by + bh); ctx.stroke();
-    Notes.draw.text(ctx, score.toFixed(1), Notes.clamp(mx, 40, c.w - 40), by + bh + 58, { size: 22, align: 'center', weight: '700', color: '#1d2233', mono: true });
-    Notes.draw.text(ctx, 'odd items: response − 1 · even items: 5 − response · sum × 2.5', c.w / 2, c.h - 6, { size: 10, align: 'center', color: '#7b819a' });
-    const grade = grades.find(gr => score >= gr[0])[1]; const adjective = adj.find(a => score < a[0])[1]; const pct = ncdf((score - 68) / 12.5) * 100;
-    Notes.live.set('sus', score.toFixed(1));
-    ro.set('SUS score', score.toFixed(1) + ' / 100'); ro.set('Grade (Sauro–Lewis)', grade); ro.set('Adjective (Bangor et al.)', adjective);
-    ro.set('Approximate percentile', pct.toFixed(0) + 'th — ' + (score >= 80 ? 'players would recommend it' : score >= 68 ? 'above average; iterate on the top problems' : 'below average: usability problems are blocking players'));
-  }
-  c.onResize = draw; draw();
-});
+
+
 
 Notes.widget('w-priority', w => {
   const presets = ['Could not find the menu button', 'Settings panel too close to read', 'Did not know the lever could be pulled', 'Dropped the shard through the pedestal', 'Inventory icon too small to hit', 'Dialogue text too small', 'Teleport arc hard to aim at ruins steps', 'Eye strain from white text on black'];
@@ -2070,6 +1102,12 @@ Notes.widget('w-priority', w => {
   });
   c.onResize = draw; draw();
 });
-</script>
-</body>
-</html>
+
+window.addEventListener('load',function(){setTimeout(function(){var S={"w-comfort": [{"Azimuth": "Left or right", "Elevation": "Down or up", "Default menu": "A good menu", "Head-locked": "Glued to the face", "Wide sign": "A big sign far away"}, {"Verdict": "Result"}], "w-legibility": [{"Letter cap height": "Height of the letters", "Viewing distance": "Distance", "Display pixels": "", "Device preset": ""}, {"Verdict": "Result"}], "w-inventory": [{"Pattern": "Inventory", "Items the hero": "Things to carry", "Seated": "The player sits", "One-handed": "The player uses one hand"}, {"Fit for": "How well it fits", "Best pattern": "Best choice"}], "w-technique": [{"Distance to": "Distance", "Precision": "How exact?", "How often": "", "Bare hands": ""}, {"Recommended": "Best way"}], "w-haptic": [{"Amplitude": "Strength", "Duration": "Length", "Pattern": "Pattern", "Gap": "Pause between", "Hover tick": "Example: a light touch", "Grab thump": "Example: a grab"}, {"Feels like": "Feels like"}], "w-priority": [{"Problem (preset)": "Choose a problem", "…or": "... or write your own", "Severity": "How bad? (1 to 4)", "Participants": "How many people had it?", "Add": "Add the problem"}, {"Fix now": "Fix now", "Fix next": "Fix next"}]};Object.keys(S).forEach(function(id){var w=document.getElementById(id);if(!w)return;var C=S[id][0],R=S[id][1];
+[].forEach.call(w.querySelector('.controls,[data-controls]').children,function(c){var t=c.textContent.trim(),k=Object.keys(C).filter(function(x){return t.indexOf(x)===0}).sort(function(a,b){return b.length-a.length})[0];if(k===undefined)return;if(!C[k]){c.style.display='none';return}
+var n=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),x;while(x=n.nextNode()){if(x.nodeValue.trim()){x.nodeValue=(c.querySelector('input[type=checkbox]')?' ':'')+C[k];break}}});
+[].forEach.call(w.querySelector('.readout,[data-readout]').children,function(c){var t=c.textContent.trim(),k=Object.keys(R).filter(function(x){return t.indexOf(x)===0})[0];if(k===undefined){c.style.display='none';return}
+var n=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),x;while(x=n.nextNode()){if(x.nodeValue.trim()){x.nodeValue=R[k]+': ';break}}});
+var r=w.querySelector('.readout,[data-readout]');if(!Object.keys(R).length)r.style.display='none';
+[].forEach.call(w.querySelectorAll('.controls .hint,.controls small'),function(h){h.style.display='none'});
+[].forEach.call(w.querySelectorAll('option'),function(o){if(!o.hasAttribute('value'))o.value=o.textContent;var v=o.value;o.textContent=TRX(o.textContent);o.value=v})})},0)});</script></body></html>

@@ -1,129 +1,109 @@
-# Introduction to VR In-Class Activities — Realm of Legends stepping stones
+# Introduction to VR: In-Class Activities
 
-> **New to Unity? Start with Topic 1.** Topic 1 is a gentle introduction in **Unity 6.3 LTS**, with step-by-step guides. The description below is for Topics 2 to 7, which are being simplified one topic at a time and still use Unity 6.5 projects.
+Thirty short activities, one for each class. They are written for people who have **never used Unity**. Step by step your team builds one small VR game, *Realm of Legends*.
 
-Thirty small Unity projects, one per class meeting. Each folder is a complete Unity 6.5 project skeleton: open it in Unity Hub, import the two XR Interaction Toolkit samples, run **Activity > Build Starter Scene**, read the project's `README.md`, and implement the numbered TODOs in `Assets/Scripts/`. Every activity is a stepping stone toward that topic's course-project milestone.
+## How a class works
 
-## How a class meeting runs
+1. **Open** the activity. The web version has check boxes that remember where you stopped.
+2. **Do** the steps. Each part has a time and a *Check* line, so you know that it works.
+3. **Post** a picture or a short video, and one or two sentences.
 
-1. **Pull** the activity folder from GitHub (download the folder, or `git clone` the repo and open the folder in Unity Hub).
-2. **Read** `README.md` (Activity > Open README inside Unity).
-3. **Build** the starter scene (Activity > Build Starter Scene) and press Play with the XR Interaction Simulator.
-4. **Implement** the TODOs in order. Desktop first; port to Quest 3 when it works (`Docs/PortingToQuest3.md`).
-5. **Record** a 2–4 minute screencast and post it to this week's Padlet with 3–5 bullets: what you did, what works, what does not (yet).
+## What you need
 
-Keep each activity in its own Unity project. Every folder defines its own `ActivitySceneBuilder` (and a few script names repeat across activities), so copying two activities' `Assets/` into one project produces duplicate-class compile errors. To carry work forward into your course project, copy only the specific scripts you need.
+Unity **6.3 LTS** with Android Build Support, a Meta Quest 3 or 3S, a USB-C cable, and from Topic 2 on the **[Elaria Kit](Elaria-Kit)**. Everything happens in **one** Unity project, the one you make in Activity 1.2.
 
-## Requirements
+Two helpers for tests: the [User Test Sheet](https://isac-artzi.github.io/Resources-for-Game-Development-Courses/introduction-to-vr/tools/test-sheet.html) and the [Speed Table](https://isac-artzi.github.io/Resources-for-Game-Development-Courses/introduction-to-vr/tools/speed-table.html).
 
-Unity 6.5 (6000.5.x) with Android Build Support · XR Interaction Toolkit 3.5 · OpenXR 1.17 · Visual Studio Code · a Meta Quest 3 for porting. Packages resolve automatically on first open. Free assets, where an activity needs them, are listed in `Docs/FreeAssets.md`.
+## All activities
 
-## Activity index
+| # | Week · Day | Activity | It helps with |
+|---|---|---|---|
+| 1.0 | W1 · Tue | [Team Up and Set Up](Topic-1-Introduction-to-VR/Activity-1.0-team-up-and-set-up/README.md) | Project Proposal and Re-imagining report |
+| 1.1 | W1 · Tue/Thu | [Your First Unity App](Topic-1-Introduction-to-VR/Activity-1.1-your-first-unity-app/README.md) | Project Proposal and Re-imagining report |
+| 1.2 | W2 · Tue | [Your First Quest App](Topic-1-Introduction-to-VR/Activity-1.2-your-first-quest-app/README.md) | Project Proposal and Re-imagining report |
+| 1.3 | W2 · Thu | [Mock View Gallery](Topic-1-Introduction-to-VR/Activity-1.3-mock-view-gallery/README.md) | Project Proposal and Re-imagining report |
+| 2.1 | W3 · Tue | [Meet Your Game Scene](Topic-2-VR-Game-Design-Principles/Activity-2.1-meet-your-game-scene/README.md) | Platform Compatibility Design |
+| 2.2 | W3 · Thu | [Grab, Count, Press](Topic-2-VR-Game-Design-Principles/Activity-2.2-grab-count-press/README.md) | Platform Compatibility Design |
+| 2.3 | W4 · Tue | [Your Prototype on the Quest](Topic-2-VR-Game-Design-Principles/Activity-2.3-your-prototype-on-the-quest/README.md) | Platform Compatibility Design |
+| 2.4 | W4 · Thu | [How Fast Is Your Game?](Topic-2-VR-Game-Design-Principles/Activity-2.4-how-fast-is-your-game/README.md) | Platform Compatibility Design |
+| 3.1 | W5 · Tue | [Plant the Forest](Topic-3-3D-Modeling-and-VR-Environments/Activity-3.1-plant-the-forest/README.md) | Environment Creation |
+| 3.2 | W5 · Thu | [The Mountain Pass](Topic-3-3D-Modeling-and-VR-Environments/Activity-3.2-the-mountain-pass/README.md) | Environment Creation |
+| 3.3 | W6 · Tue | [Build the Ruins](Topic-3-3D-Modeling-and-VR-Environments/Activity-3.3-build-the-ruins/README.md) | Environment Creation |
+| 3.4 | W6 · Thu | [Make It Fast](Topic-3-3D-Modeling-and-VR-Environments/Activity-3.4-make-it-fast/README.md) | Environment Creation |
+| 4.1 | W7 · Tue | [The Guide Speaks](Topic-4-VR-Interaction-and-UI/Activity-4.1-the-guide-speaks/README.md) | UI and Interaction Design |
+| 4.2 | W7 · Thu | [A Belt for Treasure](Topic-4-VR-Interaction-and-UI/Activity-4.2-a-belt-for-treasure/README.md) | UI and Interaction Design |
+| 4.3 | W8 · Tue | [The Stone Puzzle](Topic-4-VR-Interaction-and-UI/Activity-4.3-the-stone-puzzle/README.md) | UI and Interaction Design |
+| 4.4 | W8 · Thu | [Test With Real People](Topic-4-VR-Interaction-and-UI/Activity-4.4-test-with-real-people/README.md) | UI and Interaction Design |
+| 5.1 | W9 · Tue | [Jump From Place to Place](Topic-5-VR-Locomotion-and-Movement/Activity-5.1-jump-from-place-to-place/README.md) | Movement Mechanics |
+| 5.2 | W9 · Thu | [Walk and Turn](Topic-5-VR-Locomotion-and-Movement/Activity-5.2-walk-and-turn/README.md) | Movement Mechanics |
+| 5.3 | W10 · Tue | [Give Players a Choice](Topic-5-VR-Locomotion-and-Movement/Activity-5.3-give-players-a-choice/README.md) | Movement Mechanics |
+| 5.4 | W10 · Thu | [Comfort Test, and Who Are You Building For?](Topic-5-VR-Locomotion-and-Movement/Activity-5.4-comfort-test-and-who-are-you-building-for/README.md) | Movement Mechanics |
+| 6.1 | W11 · Tue | [Hear the Place](Topic-6-VR-Audio-and-Sound-Design/Activity-6.1-hear-the-place/README.md) | Sound Design |
+| 6.2 | W11 · Thu | [A Sound That Has a Place](Topic-6-VR-Audio-and-Sound-Design/Activity-6.2-a-sound-that-has-a-place/README.md) | Sound Design |
+| 6.3 | W12 · Tue | [Sounds That Answer](Topic-6-VR-Audio-and-Sound-Design/Activity-6.3-sounds-that-answer/README.md) | Sound Design |
+| 6.4 | W12 · Thu | [Find Your Way in the Dark](Topic-6-VR-Audio-and-Sound-Design/Activity-6.4-find-your-way-in-the-dark/README.md) | Sound Design |
+| 7.1 | W13 · Tue | [One Game, Start to End](Topic-7-VR-Game-Development-Project/Activity-7.1-one-game-start-to-end/README.md) | Final Integration |
+| 7.2 | W13 · Thu | [The Fix List](Topic-7-VR-Game-Development-Project/Activity-7.2-the-fix-list/README.md) | Final Integration |
+| 7.3 | W14 · Tue | [Playtest Day](Topic-7-VR-Game-Development-Project/Activity-7.3-playtest-day/README.md) | Final Integration |
+| 7.4 | W14 · Thu | [Fix and Polish](Topic-7-VR-Game-Development-Project/Activity-7.4-fix-and-polish/README.md) | Final Integration |
+| 7.5 | W15 · Tue | [The Final Build](Topic-7-VR-Game-Development-Project/Activity-7.5-the-final-build/README.md) | Final Integration |
+| 7.6 | W15 · Thu | [Show Your Game](Topic-7-VR-Game-Development-Project/Activity-7.6-show-your-game/README.md) | Final Integration |
 
-| # | Week · Day | Activity | Stepping stone to | Scripts | Assets needed |
-|---|---|---|---|---|---|
-| 1.0 | W1 · Tue | [Team Up and Set Up](Topic-1-Introduction-to-VR/Activity-1.0-team-up-and-set-up/README.md) | Milestone 1 | none | no |
-| 1.1 | W1 · Tue/Thu | [Your First Unity App](Topic-1-Introduction-to-VR/Activity-1.1-your-first-unity-app/README.md) | Milestone 1 | Bouncer, Spinner | no |
-| 1.2 | W2 · Tue | [Your First Quest App](Topic-1-Introduction-to-VR/Activity-1.2-your-first-quest-app/README.md) | Milestone 1 | none | no |
-| 1.3 | W2 · Thu | [Mock View Gallery](Topic-1-Introduction-to-VR/Activity-1.3-mock-view-gallery/README.md) | Milestone 1 | Mock View Kit | no |
-| 2.1 | W3 · Tue | [Grab the Shard](Topic-2-VR-Game-Design-Principles/Activity-2.1-grab-the-shard/README.md) | Milestone 2 | GrabHighlighter, ShardSocketCheck, GrabCounter | no |
-| 2.2 | W3 · Thu | [First Steps: Teleport and Move](Topic-2-VR-Game-Design-Principles/Activity-2.2-first-steps/README.md) | Milestone 2 | LocomotionModeSwitch, ComfortVignette, TeleportSpotRandomizer | no |
-| 2.3 | W4 · Tue | [Menus in Space](Topic-2-VR-Game-Design-Principles/Activity-2.3-menus-in-space/README.md) | Milestone 2 | PauseMenuController, FollowHeadLazy, MenuButtonFeedback | no |
-| 2.4 | W4 · Thu | [Build to Quest and Measure](Topic-2-VR-Game-Design-Principles/Activity-2.4-build-to-quest/README.md) | Milestone 2 | FrameTimeHud, StressSpawner, PerfLogger | no |
-| 3.1 | W5 · Tue | [Plant the Forest](Topic-3-3D-Modeling-and-VR-Environments/Activity-3.1-plant-the-forest/README.md) | Milestone 3 | RandomScatter, WindSway, ScaleNormalizer | yes |
-| 3.2 | W5 · Thu | [Mountain Pass: Terrain and Weather](Topic-3-3D-Modeling-and-VR-Environments/Activity-3.2-mountain-pass/README.md) | Milestone 3 | WeatherController, AltitudeFog, SnowEmitter | yes |
-| 3.3 | W6 · Tue | [Make It Fast: LOD, Occlusion, Lightmaps](Topic-3-3D-Modeling-and-VR-Environments/Activity-3.3-make-it-fast/README.md) | Milestone 3 | LodBuilder, CullingReporter, PerfProbe | yes |
-| 3.4 | W6 · Thu | [Ancient Ruins: Modular Kit and Mechanisms](Topic-3-3D-Modeling-and-VR-Environments/Activity-3.4-ancient-ruins/README.md) | Milestone 3 | LeverInteractable, SlidingDoor, HiddenChamberReveal, ArtifactPiece | yes |
-| 4.1 | W7 · Tue | [The Hero's Satchel: Inventory](Topic-4-VR-Interaction-and-UI/Activity-4.1-inventory/README.md) | Milestone 4 | InventoryItem, StorableItem, Inventory, InventoryPanel | no |
-| 4.2 | W7 · Thu | [Speak with the Sage: NPC Dialogue](Topic-4-VR-Interaction-and-UI/Activity-4.2-speak-with-the-sage/README.md) | Milestone 4 | DialogueNode, DialogueRunner, NpcTalkTrigger | no |
-| 4.3 | W8 · Tue | [The Runestone Puzzle](Topic-4-VR-Interaction-and-UI/Activity-4.3-runestone-puzzle/README.md) | Milestone 4 | Runestone, RuneSocket, PuzzleController, PuzzleFeedback | no |
-| 4.4 | W8 · Thu | [Usability Lab](Topic-4-VR-Interaction-and-UI/Activity-4.4-usability-lab/README.md) | Milestone 4 | TaskPrompt, SessionRecorder, QuickSurvey | no |
-| 5.1 | W9 · Tue | [Teleport, Properly](Topic-5-VR-Locomotion-and-Movement/Activity-5.1-teleport-deep-dive/README.md) | Milestone 5 | TeleportFade, TeleportArcPreview, LandingValidator | no |
-| 5.2 | W9 · Thu | [Smooth Move and Turn](Topic-5-VR-Locomotion-and-Movement/Activity-5.2-smooth-and-turn/README.md) | Milestone 5 | MoveTuner, SnapTurnFeedback, SpeedRamp | no |
-| 5.3 | W10 · Tue | [Hybrid: Dash and Blink](Topic-5-VR-Locomotion-and-Movement/Activity-5.3-dash-and-blink/README.md) | Milestone 5 | VignetteController, DashLocomotion, BlinkStep | no |
-| 5.4 | W10 · Thu | [Comfort Settings and the Rest Point](Topic-5-VR-Locomotion-and-Movement/Activity-5.4-comfort-settings/README.md) | Milestone 5 | ComfortSettings, SettingsMenu, ComfortLog, RestPoint | no |
-| 6.1 | W11 · Tue | [Hear the Forest: Spatial Audio](Topic-6-VR-Audio-and-Sound-Design/Activity-6.1-hear-the-forest/README.md) | Milestone 6 | ToneFactory, RolloffVisualizer, AudioBeacon, ListenerCheck | yes |
-| 6.2 | W11 · Thu | [Soundscapes and Music Zones](Topic-6-VR-Audio-and-Sound-Design/Activity-6.2-soundscapes/README.md) | Milestone 6 | MusicZoneManager, AmbientLayer, ZoneVolume | yes |
-| 6.3 | W12 · Tue | [The Sound of Touch: SFX and Haptics](Topic-6-VR-Audio-and-Sound-Design/Activity-6.3-sound-of-touch/README.md) | Milestone 6 | SfxPool, ImpactSound, HapticPulse | yes |
-| 6.4 | W12 · Thu | [Dark Mode: Navigate by Sound](Topic-6-VR-Audio-and-Sound-Design/Activity-6.4-dark-mode/README.md) | Milestone 6 | DarkModeController, SonarPing, OcclusionFilter | yes |
-| 7.1 | W13 · Tue | [Portals and Scene Flow](Topic-7-VR-Game-Development-Project/Activity-7.1-portals-and-scenes/README.md) | Milestone 7 | GameManager, SceneLoader, Portal, ArtifactPiece | no |
-| 7.2 | W13 · Thu | [Quests and Saves](Topic-7-VR-Game-Development-Project/Activity-7.2-quests-and-saves/README.md) | Milestone 7 | QuestStep, QuestManager, SaveData, SaveSystem | no |
-| 7.3 | W14 · Tue | [Playtest Telemetry and Heatmap](Topic-7-VR-Game-Development-Project/Activity-7.3-playtest-telemetry/README.md) | Milestone 7 | PositionSampler, HeatmapGrid, BugReporter | no |
-| 7.4 | W14 · Thu | [Juice: Feedback and Polish](Topic-7-VR-Game-Development-Project/Activity-7.4-juice/README.md) | Milestone 7 | PickupBurst, TweenScale, WorldToast, GuideReveal | no |
-| 7.5 | W15 · Tue | [Performance Pass for Quest 3](Topic-7-VR-Game-Development-Project/Activity-7.5-performance-pass/README.md) | Milestone 7 | PerfBudgetChecker, BatchingAudit, TextureAudit | no |
-| 7.6 | W15 · Thu | [Build, Record, Present](Topic-7-VR-Game-Development-Project/Activity-7.6-demo-kit/README.md) | Milestone 7 | DemoMenu, ScreenshotTool, DemoTimer | no |
+## Why we do each one
 
-## Topics at a glance
-
-### Topic 1: Introduction to Virtual Reality — Milestone 1 — Project Proposal and Concept Development
+### Topic 1: Introduction to Virtual Reality
 
 - **1.0 Team Up and Set Up**: find a team, share a game idea, and start the accounts and downloads that take time.
 - **1.1 Your First Unity App**: a small playground with a falling ball, a jumping cube and a spinning shape.
 - **1.2 Your First Quest App**: a VR room with a cube you can grab, running on your own headset.
 - **1.3 Mock View Gallery**: life-size 3D sketches for the re-imagining report, made with the Mock View Kit.
 
-### Topic 2: VR Game Design Principles on a Variety of Platforms — Milestone 2 — Platform Compatibility Design
+### Topic 2: VR Game Design Principles on a Variety of Platforms
 
-- **2.1 Grab the Shard** — Your first real VR interaction loop: grab artifact shards with XRI's grab interactables, seat them in an altar socket that accepts only shards, and read a live progress counter — the pick-up-and-place mechanic your Milestone 2 prototype must show on the headset.
-- **2.2 First Steps: Teleport and Move** — Locomotion for the prototype: teleport areas and waystone anchors plus smooth movement from the Starter Assets rig, a runtime switch between teleport-only, smooth-only and hybrid, and a speed-driven comfort vignette — the movement third of the Milestone 2 headset prototype.
-- **2.3 Menus in Space** — The UI third of the Milestone 2 prototype: a world-space pause menu with Start/Resume/Quit driven by XRI's ray and UI input module, a lazy follow that keeps it in front of the head without gluing it there, and hover feedback — the foundation for every menu, inventory and dialogue panel in Realm of Legends.
-- **2.4 Build to Quest and Measure** — Your first Android build on the Quest 3 plus the tools to measure it: a frame-time HUD, a stress spawner that adds lit cubes on demand, and a CSV logger of frame time versus object count in persistentDataPath — the deployed prototype and the optional performance metrics of Milestone 2.
+- **2.1 Meet Your Game Scene**: Today you get the empty world that becomes your team's game. You walk through it, change numbers in scripts, and see what happens. That is how most people learn to program.
+- **2.2 Grab, Count, Press**: Grabbing things and pressing buttons are the two actions that every VR game needs. You learn how to add both to any object.
+- **2.3 Your Prototype on the Quest**: Things that work on a laptop do not always work in a headset. You test on the real device now, while the game is small and problems are easy to fix.
+- **2.4 How Fast Is Your Game?**: If a VR game is slow, people feel sick. You learn to measure speed with a number and not with a feeling.
 
-### Topic 3: 3D Modeling and VR Environments — Milestone 3 — Environment Creation
+### Topic 3: 3D Modeling and VR Environments
 
-- **3.1 Plant the Forest** — The Enchanted Forest grows from a greybox clearing into a populated environment: a scatter tool that plants dozens of trees, rocks, and bushes at random while keeping the path clear, wind sway for foliage, a scale gauge that tells you exactly how far off an imported model's size is, and your first PBR ground material from free textures.
-- **3.2 Mountain Pass: Terrain and Weather** — The Mountain Pass becomes a real Unity Terrain you can sculpt and paint, with a weather system that blends fog, light, wind, and snow between Clear, Overcast, and Blizzard, thickens the fog as you climb, and keeps a snow emitter over the player's head — the atmosphere layer of your second environment.
-- **3.3 Make It Fast: LOD, Occlusion, Lightmaps** — The optimization pass the milestone asks for, practiced on a dense ruins yard: a script that builds three-level LOD Groups, a culling reporter that counts what the camera actually draws, a frame-time probe that writes before/after rows, and the two bakes — occlusion culling and lightmaps — with a filled-in comparison table for three objects.
-- **3.4 Ancient Ruins: Modular Kit and Mechanisms** — The third environment gets its bones and its first puzzle: a ruins room assembled from grid-snapped modules, a physical lever (XR grab + hinge) that fires an event when pulled far enough, a stone door that slides open with eased motion, and a hidden chamber that reveals itself when the right artifact is placed on the altar.
+- **3.1 Plant the Forest**: You turn an empty floor into a place. You learn how to find free 3D models, bring them into Unity, and give them the right size.
+- **3.2 The Mountain Pass**: Fog, light and surface can change a feeling faster than any model. You use all three to make the second zone feel cold and high.
+- **3.3 Build the Ruins**: Big places are made from a few small parts that fit together, like LEGO. You learn to snap parts together and use them again and again.
+- **3.4 Make It Fast**: Your world is full now, and it may be slow. You use four tools that professionals use, and you prove with numbers that they work.
 
-### Topic 4: VR Interaction and User Interfaces — Milestone 4 — UI and Interaction Design
+### Topic 4: VR Interaction and User Interfaces
 
-- **4.1 The Hero's Satchel: Inventory** — A working body-anchored inventory: grab a collectible, bring it to your hip and it vanishes into a satchel list; a wrist-height world-space panel shows the slots and lets you pull any item back out — the inventory system your Milestone 4 prototype needs.
-- **4.2 Speak with the Sage: NPC Dialogue** — A branching NPC dialogue system: walk up to the Forest Sage and look at her, a dialogue box opens above her head, the text types itself out, and two choice buttons branch through Inspector-edited nodes — the dialogue boxes and NPC interaction your Milestone 4 prototype needs.
-- **4.3 The Runestone Puzzle** — A complete pattern-matching puzzle: three runestones must be placed into altar sockets in the order shown by glowing glyphs; XRSocketInteractors report placements, a state-machine controller validates the sequence, and light plus sound tell the player whether they got it right — the environment interaction and puzzle your Milestone 4 prototype needs.
-- **4.4 Usability Lab** — A reusable user-testing harness: a task prompt panel, a recorder that timestamps every grab, release and socket event and writes time-on-task, errors and success to a CSV, and an in-VR five-question survey — the instrument you will run on classmates for Milestone 4's user testing and iteration.
+- **4.1 The Guide Speaks**: Your world needs someone who tells the player what to do. You learn where to put words in VR, so people can read them without pain.
+- **4.2 A Belt for Treasure**: In VR an inventory does not need a menu. The player can put things on a belt, like a real person. That is easier to learn than any list.
+- **4.3 The Stone Puzzle**: A good puzzle makes people feel smart. You build one, give a hint, and connect it to a door.
+- **4.4 Test With Real People**: You know your game too well. Only other people can show you what is unclear. Testing is a skill, and today you practice it.
 
-### Topic 5: VR Locomotion and Movement — Milestone 5 — Movement Mechanics
+### Topic 5: VR Locomotion and Movement
 
-- **5.1 Teleport, Properly** — The teleport half of the milestone's locomotion set: a blink-to-black fade driven by the TeleportationProvider's events, your own projectile arc preview, and a landing validator that rejects steep or cramped spots — plus anchors that decide which way the player faces on arrival.
-- **5.2 Smooth Move and Turn** — The smooth-locomotion half of the milestone: a world-space tuning panel that sets move speed, snap-turn angle, and smooth-turn speed on the rig's providers at runtime, an acceleration ramp that eases speed in, and a click on every snap turn — the knobs you will expose as comfort settings in 5.4.
-- **5.3 Hybrid: Dash and Blink** — The hybrid third of the milestone's locomotion set: a 0.2 s dash along the pointed direction with a tunneling vignette, and a 2 m blink step behind a 100 ms fade, both moving the XR Origin directly with collision-clamped distances — plus the notes on when to graduate to a custom XRI LocomotionProvider.
-- **5.4 Comfort Settings and the Rest Point** — The comfort half of the milestone: a settings menu (locomotion mode, speed, turn type, vignette strength, height offset) saved with PlayerPrefs and applied to the rig's providers, a rest point the Guide invites you to, and an SSQ-lite comfort log that turns a 5-minute test with a classmate into a CSV you can quote.
+- **5.1 Jump From Place to Place**: Teleporting is the most comfortable way to move in VR, because the player's view never slides. You learn to decide **where** people may land.
+- **5.2 Walk and Turn**: Walking with the stick feels natural, but it can make people sick: the eyes move and the body does not. You find a speed and a turn that most people like.
+- **5.3 Give Players a Choice**: People are different. One person can walk for an hour, another feels sick after a minute. Good VR games let the player choose.
+- **5.4 Comfort Test, and Who Are You Building For?**: You collect proof that your movement is comfortable. Then you think about the bigger question: what good can your game do for the person who plays it?
 
-### Topic 6: VR Audio and Sound Design — Milestone 6 — Sound Design
+### Topic 6: VR Audio and Sound Design
 
-- **6.1 Hear the Forest: Spatial Audio** — Your first spatialized soundscape: three 3D AudioSources (stream, bird, fire) with visible rolloff rings, an audio beacon that swells as you turn toward it, and a check that the scene has exactly one AudioListener on the head — the placement and attenuation settings you will reuse on every sound in Realm of Legends.
-- **6.2 Soundscapes and Music Zones** — Three walk-through zones (Forest, Mountain, Ruins) that crossfade their music with equal power, swap a layered ambience (constant bed plus randomly timed, randomly placed one-shots), and switch AudioMixer snapshots — the background-music and ambient layers of Milestone 6.
-- **6.3 The Sound of Touch: SFX and Haptics** — Every grab, release and impact in the game gets a sound whose loudness follows impact speed and whose pitch varies slightly, played through a pooled one-shot player instead of spawning AudioSources — plus a guarded controller haptic pulse on grab. This is the SFX layer of Milestone 6 and the feedback your Milestone 4 interactions were missing.
-- **6.4 Dark Mode: Navigate by Sound** — A toggleable blackout in which the player must reach an audio-beacon objective while avoiding buzzing hazards, helped by a sonar ping that echoes off the nearest surfaces with distance-proportional delay and by low-pass occlusion when a wall stands between listener and source — the 'dark mode' deliverable of Milestone 6 and your first accessibility feature.
+- **6.1 Hear the Place**: Close your eyes in a forest and you still know where you are. Sound makes a virtual place believable, and it costs almost no speed.
+- **6.2 A Sound That Has a Place**: Some sounds come from one point: a fire, a river, a voice. In VR you can use them to pull the player in the right direction, without an arrow.
+- **6.3 Sounds That Answer**: When you press a real button, you hear and feel it. Without an answer, players press again and again and think that the game is broken.
+- **6.4 Find Your Way in the Dark**: What if the player cannot see at all? You build a part of the game that works only with sound. It is exciting to play, and it helps you understand people who do not see well.
 
-### Topic 7: VR Game Development Project — Milestone 7 — Final Integration
+### Topic 7: VR Game Development Project
 
-- **7.1 Portals and Scene Flow** — The skeleton of the integrated game: a Hub scene with three portals that fade to black, load the Forest, Mountain, and Ruins scenes asynchronously, and a persistent GameManager that remembers which artifact pieces you collected on the way.
-- **7.2 Quests and Saves** — The quest spine of the game: a three-step quest whose objectives fire from a grab, a socket, and an NPC approach, a wrist label that shows progress, and JSON save/load to disk so a playtester can stop and continue.
-- **7.3 Playtest Telemetry and Heatmap** — The evidence for your playtest report: a sampler that logs where testers walk, a heatmap grid that shows it as colored cells in the Scene view or as cubes in the world, and an in-VR bug reporter that saves a screenshot, position, and timestamp with one button.
-- **7.4 Juice: Feedback and Polish** — The polish layer that makes the integrated game feel finished: particles, a light flash, a scale punch and a procedural chime on every pickup, a world-space toast instead of screen text, and the Guide's anticipation-and-reveal moment when the last shard is taken.
-- **7.5 Performance Pass for Quest 3** — The last technical pass before the demo: a runtime HUD that measures frame time against the 13.9 ms Quest budget, and two editor audits that list the materials that break batching and the textures that are too large or not ASTC, so the integrated game ships at frame rate.
-- **7.6 Build, Record, Present** — The demo kit for the final presentation: a start scene with a world-space menu that jumps to any environment or feature, a screenshot tool, a demo countdown in your view, and a README that carries the presentation checklist and the Quest recording and casting instructions.
+- **7.1 One Game, Start to End**: You have all the pieces. Today they become one game that a stranger can start, play and finish.
+- **7.2 The Fix List**: Every game has problems. Good teams do not fix everything. They fix the right things first.
+- **7.3 Playtest Day**: Today other people play your whole game. You will see things that you never expected.
+- **7.4 Fix and Polish**: Small things make a game feel finished: a light, a sound, a better word. You also make sure that everybody can play it.
+- **7.5 The Final Build**: A game counts only when it runs on the headset. You make the version that you hand in, and a plan for the day when something goes wrong.
+- **7.6 Show Your Game**: You worked on this game for the whole course. Now you show it, and you explain the decisions behind it. In a job interview you do the same.
 
-## Folder layout of one activity
+## The earlier version
 
-```
-Activity-1.1-hello-elaria/
-├── README.md                     the activity: context, VR theory, math, tasks, deliverables
-├── Assets/
-│   ├── Editor/
-│   │   ├── ActivitySceneBuilder.cs   Activity > Build Starter Scene (creates the scene for this activity)
-│   │   ├── ActivityMenu.cs           Activity > Open README, Activity > Check Setup
-│   │   └── SceneBuilderUtil.cs       shared helpers used by the builder
-│   ├── Scenes/                       generated on demand
-│   └── Scripts/                      the files you complete — numbered TODOs inside
-├── Docs/
-│   ├── PortingToQuest3.md
-│   └── FreeAssets.md
-├── Packages/manifest.json            XR Interaction Toolkit 3.5.1, OpenXR 1.17.0
-├── ProjectSettings/ProjectVersion.txt
-└── .gitignore
-```
+The first version of this course used thirty separate Unity projects with more programming. It is still here under the tag [`fall-2026`](https://github.com/isac-artzi/Resources-for-Game-Development-Courses/tree/fall-2026/Introduction%20to%20VR/Activities).
 
 Created by Isac Artzi
