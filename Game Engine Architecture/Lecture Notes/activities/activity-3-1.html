@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Activity 3.1: Reuse, Do Not Rebuild — Game Engine Architecture</title><style>:root{--bg: #fbfbfd;--paper: #ffffff;--ink: #1d2233;--ink-2: #4a5169;--ink-3: #7b819a;--line: #e3e6ef;--line-2: #cfd4e3;--accent: #3b4fd8;--accent-2: #2a3aa6;--accent-soft: #eef0fd;--teal: #0f8b8d;--teal-soft: #e6f5f5;--amber: #b26a00;--amber-soft: #fff5e0;--rose: #c2334d;--rose-soft: #fdeaee;--green: #2f8f4e;--green-soft: #e8f6ec;--code-bg: #f4f5f9;--radius: 10px;--shadow: 0 1px 2px rgba(20,25,50,.06),0 6px 20px rgba(20,25,50,.05);--font: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;--mono: ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;--serif: Georgia,"Times New Roman",serif;color-scheme: light}*{box-sizing: border-box}html{scroll-behavior: smooth}body{margin: 0;background: var(--bg);color: var(--ink);font-family: var(--font);font-size: 16.5px;line-height: 1.6;-webkit-font-smoothing: antialiased}a{color: var(--accent);text-decoration: none}a:hover{text-decoration: underline}h1,h2,h3,h4{line-height: 1.25;margin: 0;font-weight: 700;letter-spacing: -0.01em}h2{font-size: 1.55rem;margin: 2.4rem 0 .8rem;padding-top: .4rem}h3{font-size: 1.2rem;margin: 1.8rem 0 .6rem;color: var(--ink)}h4{font-size: 1.02rem;margin: 1.2rem 0 .4rem}p,ul,ol{margin: 0 0 1rem}ul,ol{padding-left: 1.4rem}li{margin: .25rem 0}strong{font-weight: 650}code{font-family: var(--mono);font-size: .9em;background: var(--code-bg);padding: .1em .35em;border-radius: 5px}pre{margin: 1rem 0}pre code{background: none;padding: 0;font-size: .86rem}hr{border: 0;border-top: 1px solid var(--line);margin: 2rem 0}table{border-collapse: collapse;width: 100%;margin: 1rem 0;font-size: .95rem}th,td{text-align: left;padding: .55rem .7rem;border-bottom: 1px solid var(--line);vertical-align: top}th{background: var(--accent-soft);font-weight: 650;color: var(--accent-2)}.table-wrap{overflow-x: auto}.site-header{background: var(--paper);border-bottom: 1px solid var(--line);position: sticky;top: 0;z-index: 50}.site-header .inner{max-width: 1080px;margin: 0 auto;padding: .7rem 1.25rem 0}.crumbs{font-size: .8rem;color: var(--ink-3);display: flex;gap: .5rem;align-items: center;flex-wrap: wrap}.crumbs a{color: var(--ink-3)}.crumbs a:hover{color: var(--accent)}.title-row{display: flex;align-items: baseline;justify-content: space-between;gap: 1rem;flex-wrap: wrap;margin-top: .15rem}.title-row h1{font-size: 1.35rem}.title-row .topic-tag{font-size: .78rem;color: var(--accent-2);background: var(--accent-soft);padding: .15rem .6rem;border-radius: 999px;font-weight: 600;white-space: nowrap}main{max-width: 1080px;margin: 0 auto;padding: 1.5rem 1.25rem 4rem}@keyframes fade{from{opacity: 0;transform: translateY(4px)}to{opacity: 1;transform: none}}@media (max-width: 820px){.topic-intro{grid-template-columns: 1fr}}.box{background: var(--paper);border: 1px solid var(--line);border-radius: var(--radius);padding: 1rem 1.2rem;margin: 1.2rem 0;box-shadow: var(--shadow)}.box>:last-child{margin-bottom: 0}.box h4{margin-top: 0}.next{border-left: 4px solid var(--ink-3)}.next h4{color: var(--ink-2)}.callout{border-radius: var(--radius);padding: .9rem 1.1rem;margin: 1.2rem 0;border: 1px solid transparent}.callout>:last-child{margin-bottom: 0}.callout .label{display: block;font-weight: 700;font-size: .78rem;text-transform: uppercase;letter-spacing: .07em;margin-bottom: .3rem}.callout.note{background: var(--accent-soft);border-color: #d7dcf8}.callout.note .label{color: var(--accent-2)}.callout.tip{background: var(--green-soft);border-color: #cfe8d6}.callout.tip .label{color: var(--green)}.callout.warn{background: var(--amber-soft);border-color: #f2dfb3}.callout.warn .label{color: var(--amber)}.callout.unity{background: var(--teal-soft);border-color: #bfe3e3}.callout.unity .label{color: var(--teal)}.callout.project{background: #f3f0fb;border-color: #dcd3f2}.callout.project .label{color: #5b3fa8}.concepts{display: grid;grid-template-columns: repeat(auto-fit,minmax(280px,1fr));gap: .9rem;margin: 1.2rem 0}.concept{background: var(--paper);border: 1px solid var(--line);border-radius: var(--radius);padding: .9rem 1rem;box-shadow: var(--shadow)}.concept dt,.concept h4{font-weight: 700;color: var(--accent-2);margin: 0 0 .3rem;font-size: 1rem}.concept dd,.concept p{margin: 0;color: var(--ink-2);font-size: .95rem}.concept .why{margin-top: .5rem;font-size: .86rem;color: var(--ink-3);border-top: 1px dashed var(--line);padding-top: .4rem}.concept .why b{color: var(--ink-2)}dfn{font-style: normal;font-weight: 650;color: var(--accent-2);border-bottom: 1px dotted var(--accent);cursor: help}.steps{counter-reset: step;list-style: none;padding-left: 0;margin: 1rem 0}.steps>li{position: relative;padding-left: 2.6rem;margin: .7rem 0}.steps>li::before{counter-increment: step;content: counter(step);position: absolute;left: 0;top: .05rem;width: 1.8rem;height: 1.8rem;border-radius: 50%;background: var(--accent);color: #fff;font-weight: 700;font-size: .85rem;display: flex;align-items: center;justify-content: center}.steps>li>:first-child{margin-top: 0}.ui{font-weight: 600;color: var(--ink);background: #f0f1f6;padding: .05em .4em;border-radius: 4px;font-size: .92em}.code{position: relative;background: var(--code-bg);border: 1px solid var(--line);border-radius: var(--radius);margin: 1rem 0;overflow: hidden}.code .code-head{display: flex;justify-content: space-between;align-items: center;padding: .4rem .9rem;border-bottom: 1px solid var(--line);background: #eceef5;font-size: .8rem;color: var(--ink-2);font-family: var(--mono)}.code .code-head button{font: inherit;font-size: .75rem;border: 1px solid var(--line-2);background: #fff;border-radius: 6px;padding: .15rem .6rem;cursor: pointer;color: var(--ink-2)}.code .code-head button:hover{border-color: var(--accent);color: var(--accent)}.code pre{margin: 0;padding: .9rem 1rem;overflow-x: auto;line-height: 1.5}.code pre code{background: none}@media (max-width: 760px){.widget-body{grid-template-columns: 1fr}}@media (max-width: 760px){.controls{border-right: 0;border-bottom: 1px solid var(--line)}}details.more{border: 1px solid var(--line);border-radius: var(--radius);padding: .6rem 1rem;margin: 1rem 0;background: var(--paper)}details.more summary{cursor: pointer;font-weight: 650;color: var(--accent-2)}details.more[open] summary{margin-bottom: .5rem}@media (max-width: 760px){.cols{grid-template-columns: 1fr}}.site-footer{border-top: 1px solid var(--line);margin-top: 2rem;padding: 1.2rem 1.25rem 2rem;color: var(--ink-3);font-size: .85rem}.site-footer .inner{max-width: 1080px;margin: 0 auto;display: flex;justify-content: space-between;flex-wrap: wrap;gap: .5rem}@media print{.site-header{position: static}.tabs,.session-nav{display: none}.session{display: block !important;page-break-before: always}.widget{break-inside: avoid}}.engines{border:1px solid var(--line-2);border-radius:12px;margin:1.1rem 0;background:var(--paper);box-shadow:var(--shadow)}.engines .bar{display:flex;gap:.25rem;padding:.4rem .5rem 0;border-bottom:1px solid var(--line);background:#fafbfe;border-radius:12px 12px 0 0;align-items:center;flex-wrap:wrap}.engines .bar button{font:inherit;font-size:.92rem;font-weight:650;border:0;background:none;padding:.45rem .9rem;border-bottom:3px solid transparent;cursor:pointer;color:var(--ink-2)}.engines .bar button[aria-selected=true]{color:var(--accent-2);border-bottom-color:var(--accent)}.engines .pane{padding:.6rem 1.1rem .7rem}.engines .pane>h4{margin:.2rem 0 .5rem;color:var(--accent-2)}.js .engines .pane{display:none}.js .engines .pane.on{display:block}.js .engines .pane>h4{display:none}@media print{.js .engines .pane{display:block}.js .engines .pane>h4{display:block}.engines .bar{display:none}}@media(max-width:520px){.barrow{grid-template-columns:84px 1fr 62px}}main pre{overflow-x:auto;background:var(--code-bg);padding:.8rem 1rem;border-radius:8px;max-width:100%}main{max-width:860px}main ol.st{list-style:none;padding:0}main ol.st>li{display:flex;gap:.8rem;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.65rem .9rem;margin:.45rem 0}main ol.st>li>input{flex:none;width:1.25rem;height:1.25rem;margin:.2rem 0 0;accent-color:var(--green);cursor:pointer}main ol.st>li.done{background:var(--green-soft);border-color:#cfe8d6}.step{min-width:0;flex:1}.purpose{background:#f3f0fb;border:1px solid #dcd3f2;border-radius:10px;padding:1rem 1.2rem;margin:1rem 0 1.4rem}.purpose>:last-child{margin-bottom:0}blockquote{margin:1rem 0;padding:.8rem 1.1rem;background:var(--accent-soft);border-radius:10px}blockquote>:last-child{margin:0}.prog{display:flex;align-items:center;gap:.8rem;padding:.5rem 0 .7rem;font-size:.85rem;color:var(--ink-2)}.prog div{flex:1;height:8px;background:var(--line);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}pre{overflow-x:auto;background:var(--code-bg);padding:.7rem .9rem;border-radius:8px}.code pre{padding:.9rem 1rem}</style></head><body>
+<header class="site-header"><div class="inner"><div class="crumbs"><a href="../index.html">Game Engine Architecture</a><span>›</span><a href="../topic-3.html">Topic 3</a></div><div class="title-row"><h1>Activity 3.1: Reuse, Do Not Rebuild</h1></div><div class="crumbs">Week 6 · Wednesday · about 60 minutes</div><div class="prog"><div><i id="bar"></i></div><span id="txt"></span></div></div></header>
+<main><div class="purpose"><p><strong>Why we do this.</strong> When a game makes and destroys hundreds of things, the computer spends time on cleaning up. An object pool keeps finished things on a shelf and uses them again.</p><p><strong>It helps with:</strong> <em>Explore Memory Management in Game Engines</em>, Part 2, step 3: the object pool.</p></div><p><strong>You will make:</strong> a bullet spawner that works in two ways, with a pool and without a pool.</p><blockquote>
+<p>One bullet works for <strong>both</strong> ways. You only change one slot. So the comparison is fair, and nothing can get mixed up.</p>
+</blockquote>
+<h2>Part A. The bullet (15 min)</h2>
+<ol class="st">
+<li><span class="step">Follow the steps for your engine.</span></li>
+</ol>
+<div class="engines"><div class="bar" role="tablist" aria-label="Choose your engine"><button type="button" role="tab" data-e="unity">Unity</button><button type="button" role="tab" data-e="unreal">Unreal</button><button type="button" role="tab" data-e="godot">Godot</button></div><div class="pane" data-e="unity"><h4>Unity</h4><ol class="st">
+<li><span class="step">Create a <strong>Universal 3D</strong> project called <em>PoolLab</em>.</span></li>
+<li><span class="step">Add a small <strong>Sphere</strong> (scale 0.3). Remove its <strong>Sphere Collider</strong>. We do not need it.</span></li>
+<li><span class="step">Put this script on the sphere:</span></li>
+</ol>
+<div class="code"><div class="code-head"><span>Bullet.cs</span><button type="button" class="copy">Copy</button></div><pre><code>// Bullet.cs
+// Put this on your bullet PREFAB. The same prefab works with and without the pool.
+using UnityEngine;
+
+public class Bullet : MonoBehaviour
+{
+    public float speed = 10f;
+    public float lifetime = 3f;
+
+    float age;
+    BulletPool pool;      // empty (null) when we do not use a pool
+
+    // The spawner calls this every time the bullet is fired.
+    public void Launch(BulletPool owner, Vector3 position, Quaternion rotation)
+    {
+        pool = owner;
+        age = 0f;                                             // reset! Old values stay in a reused object
+        transform.SetPositionAndRotation(position, rotation);
+        gameObject.SetActive(true);
+    }
+
+    void Update()
+    {
+        transform.position += transform.forward * speed * Time.deltaTime;
+        age += Time.deltaTime;
+        if (age &lt; lifetime) return;
+
+        if (pool != null) pool.Return(this);                  // back on the shelf
+        else Destroy(gameObject);                             // thrown away
+    }
+}</code></pre></div>
+
+<ol class="st">
+<li><span class="step">Drag the sphere from the Hierarchy into the Project window. It is now a <strong>prefab</strong>. Then <strong>delete</strong> the sphere in the Hierarchy.</span></li>
+</ol></div><div class="pane" data-e="unreal"><h4>Unreal</h4><ol class="st">
+<li><span class="step">In a <strong>Blank</strong> project, make an Actor Blueprint <code>BP_Bullet</code>. Add a small <strong>Sphere</strong> and a <strong>Projectile Movement</strong> component (Initial Speed 1000, Max Speed 1000, Projectile Gravity Scale 0).</span></li>
+<li><span class="step">Add a variable <code>UsePool</code> (Boolean). Check <strong>Instance Editable</strong> and <strong>Expose on Spawn</strong>.</span></li>
+<li><span class="step">Add a <strong>Custom Event</strong> called <code>Finished</code>. In the event: <strong>Branch</strong> on <code>UsePool</code>. <em>False</em> → <strong>Destroy Actor</strong>. <em>True</em> → <code>Sleep</code>.</span></li>
+<li><span class="step">Add a function <code>Sleep</code>: <strong>Set Actor Hidden In Game</strong> (on) → <strong>Deactivate</strong> (Projectile Movement).</span></li>
+<li><span class="step">Add a function <code>Wake</code>: <strong>Set Actor Hidden In Game</strong> (off) → <strong>Set Velocity</strong> (Projectile Movement) = <em>Get Actor Forward Vector</em> × 1000 → <strong>Activate</strong> (Projectile Movement, Reset on) → <strong>Set Timer by Function Name</strong> (<code>Finished</code>, 3 seconds).</span></li>
+</ol></div><div class="pane" data-e="godot"><h4>Godot</h4><ol class="st">
+<li><span class="step">Make a new scene with a <strong>Node2D</strong> as the root. Add a <strong>Sprite2D</strong> with <code>icon.svg</code>, scale 0.15.</span></li>
+<li><span class="step">Put this script on the <strong>root</strong>:</span></li>
+</ol>
+<div class="code"><div class="code-head"><span>bullet.gd</span><button type="button" class="copy">Copy</button></div><pre><code># bullet.gd
+# Put this on the root node (Node2D) of your bullet scene: bullet.tscn
+extends Node2D
+
+@export var speed := 400.0
+@export var lifetime := 3.0
+
+var age := 0.0
+var pool: Node = null      # stays null when we do not use a pool
+
+# The spawner calls this every time the bullet is fired.
+func launch(owner_pool: Node, start: Vector2) -&gt; void:
+    pool = owner_pool
+    age = 0.0                        # reset! Old values stay in a reused object
+    global_position = start
+    show()
+    set_process(true)
+
+func _process(delta: float) -&gt; void:
+    position.x += speed * delta
+    age += delta
+    if age &lt; lifetime:
+        return
+    if pool != null:
+        pool.give_back(self)         # back on the shelf
+    else:
+        queue_free()                 # thrown away</code></pre></div>
+
+<ol class="st">
+<li><span class="step">Save the scene as <code>bullet.tscn</code>.</span></li>
+</ol></div></div>
+<h2>Part B. The spawner, without a pool (15 min)</h2>
+<ol class="st">
+<li><span class="step">Build the spawner. Leave the slot <em>Pool</em> empty.</span></li>
+</ol>
+<div class="engines"><div class="bar" role="tablist" aria-label="Choose your engine"><button type="button" role="tab" data-e="unity">Unity</button><button type="button" role="tab" data-e="unreal">Unreal</button><button type="button" role="tab" data-e="godot">Godot</button></div><div class="pane" data-e="unity"><h4>Unity</h4><ol class="st">
+<li><span class="step">Make an empty GameObject called <em>Spawner</em>. Put this script on it, and drag the bullet prefab into <strong>Bullet Prefab</strong>:</span></li>
+</ol>
+<div class="code"><div class="code-head"><span>BulletSpawner.cs</span><button type="button" class="copy">Copy</button></div><pre><code>// BulletSpawner.cs
+// Put this on an empty GameObject called &quot;Spawner&quot;.
+// Leave &quot;Pool&quot; empty = create and destroy. Drag the Pool object in = reuse.
+using UnityEngine;
+
+public class BulletSpawner : MonoBehaviour
+{
+    public Bullet bulletPrefab;
+    public BulletPool pool;                 // may stay empty
+    public float bulletsPerSecond = 20f;
+
+    float waiting;
+
+    void Update()
+    {
+        waiting += Time.deltaTime * bulletsPerSecond;
+        while (waiting &gt;= 1f)               // &quot;while&quot; also catches up after a slow frame
+        {
+            waiting -= 1f;
+            Bullet b = (pool != null) ? pool.Get() : Instantiate(bulletPrefab);
+            b.Launch(pool, transform.position, transform.rotation);
+        }
+    }
+}</code></pre></div>
+
+<ol class="st">
+<li><span class="step">Your project does not know <code>BulletPool</code> yet, so Unity shows an error. Add the script from Part C now. You do not need to use it yet.</span></li>
+<li><span class="step">Press <strong>Play</strong>. Watch the Hierarchy: bullets come and go.</span></li>
+</ol></div><div class="pane" data-e="unreal"><h4>Unreal</h4><ol class="st">
+<li><span class="step">In the <strong>Level Blueprint</strong>: <strong>Event BeginPlay</strong> → <strong>Set Timer by Event</strong> (0.05 seconds, Looping).</span></li>
+<li><span class="step">The timer event does this: <strong>Spawn Actor from Class</strong> (<code>BP_Bullet</code>, <code>UsePool</code> = off) → call <code>Wake</code> on the new bullet.</span></li>
+<li><span class="step">Press <strong>Play</strong>. Watch the Outliner: bullets come and go.</span></li>
+</ol></div><div class="pane" data-e="godot"><h4>Godot</h4><ol class="st">
+<li><span class="step">Make a new 2D scene. Add a <strong>Node2D</strong> called <em>Spawner</em> on the left side of the blue frame.</span></li>
+<li><span class="step">Put this script on it, and drag <code>bullet.tscn</code> into <strong>Bullet Scene</strong>:</span></li>
+</ol>
+<div class="code"><div class="code-head"><span>bullet_spawner.gd</span><button type="button" class="copy">Copy</button></div><pre><code># bullet_spawner.gd
+# Put this on a Node2D called &quot;Spawner&quot;, BELOW the Pool node in the scene tree.
+# Leave &quot;Pool&quot; empty = create and free. Choose the Pool node = reuse.
+extends Node2D
+
+@export var bullet_scene: PackedScene
+@export var pool: Node               # may stay empty
+@export var bullets_per_second := 20.0
+
+var waiting := 0.0
+
+func _process(delta: float) -&gt; void:
+    waiting += delta * bullets_per_second
+    while waiting &gt;= 1.0:            # &quot;while&quot; also catches up after a slow frame
+        waiting -= 1.0
+        var b: Node
+        if pool != null:
+            b = pool.take()
+        else:
+            b = bullet_scene.instantiate()
+            get_parent().add_child(b)
+        b.launch(pool, global_position)</code></pre></div>
+
+<ol class="st">
+<li><span class="step">Press <strong>F6</strong>. While the game runs, click <strong>Remote</strong> above the scene tree. Bullets come and go.</span></li>
+</ol></div></div>
+<h2>Part C. The pool (20 min)</h2>
+<ol class="st">
+<li><span class="step">Add the pool, and connect it.</span></li>
+</ol>
+<div class="engines"><div class="bar" role="tablist" aria-label="Choose your engine"><button type="button" role="tab" data-e="unity">Unity</button><button type="button" role="tab" data-e="unreal">Unreal</button><button type="button" role="tab" data-e="godot">Godot</button></div><div class="pane" data-e="unity"><h4>Unity</h4><ol class="st">
+<li><span class="step">Make an empty GameObject called <em>Pool</em>. Put this script on it, and drag the <strong>same</strong> bullet prefab into its slot:</span></li>
+</ol>
+<div class="code"><div class="code-head"><span>BulletPool.cs</span><button type="button" class="copy">Copy</button></div><pre><code>// BulletPool.cs
+// Put this on an empty GameObject called &quot;Pool&quot;. Drag your bullet prefab into the slot.
+using System.Collections.Generic;
+using UnityEngine;
+
+public class BulletPool : MonoBehaviour
+{
+    public Bullet bulletPrefab;       // only accepts a prefab that HAS the Bullet script
+    public int startSize = 50;
+    public int created = 0;           // watch this number in the Inspector
+
+    readonly Queue&lt;Bullet&gt; shelf = new Queue&lt;Bullet&gt;();   // bullets that wait
+
+    void Awake()                      // Awake runs before every Start, so the pool is ready first
+    {
+        for (int i = 0; i &lt; startSize; i++) shelf.Enqueue(Create());
+    }
+
+    Bullet Create()
+    {
+        Bullet b = Instantiate(bulletPrefab, transform);
+        b.gameObject.SetActive(false);
+        created++;
+        return b;
+    }
+
+    public Bullet Get()
+    {
+        if (shelf.Count &gt; 0) return shelf.Dequeue();      // reuse
+        Debug.LogWarning(&quot;Pool is empty. I make one more bullet. Try a bigger Start Size.&quot;);
+        return Create();
+    }
+
+    public void Return(Bullet b)
+    {
+        b.gameObject.SetActive(false);                    // hide it, keep it
+        shelf.Enqueue(b);
+    }
+}</code></pre></div>
+
+<ol class="st">
+<li><span class="step">Select <em>Spawner</em> and drag <em>Pool</em> into the slot <strong>Pool</strong>. Press <strong>Play</strong>.</span></li>
+<li><span class="step">Look at <strong>Created</strong> on the <em>Pool</em> object. Does it go up?</span></li>
+</ol></div><div class="pane" data-e="unreal"><h4>Unreal</h4><ol class="st">
+<li><span class="step">In the Level Blueprint, add a variable <code>Shelf</code>: an <strong>Array</strong> of <code>BP_Bullet</code>.</span></li>
+<li><span class="step">In <strong>Event BeginPlay</strong>, before the timer: <strong>For Loop</strong> (0 to 99) → <strong>Spawn Actor from Class</strong> (<code>BP_Bullet</code>, <code>UsePool</code> = on) → <code>Sleep</code> → <strong>Add</strong> to <code>Shelf</code>.</span></li>
+<li><span class="step">Add a variable <code>Next</code> (Integer). Change the timer event: <strong>Get</strong> (<code>Shelf</code>, <code>Next</code>) → <strong>Set Actor Location</strong> (your start point) → <code>Wake</code>. Then set <code>Next</code> = (<code>Next</code> + 1) <strong>%</strong> 100.</span></li>
+<li><span class="step">This is a <strong>ring</strong>: after bullet 99 comes bullet 0 again. It works because 100 bullets last 5 seconds, and one bullet lives only 3 seconds.</span></li>
+</ol></div><div class="pane" data-e="godot"><h4>Godot</h4><ol class="st">
+<li><span class="step">Add a <strong>Node</strong> called <em>Pool</em>. Drag it <strong>above</strong> <em>Spawner</em> in the scene tree.</span></li>
+<li><span class="step">Put this script on it, and drag the <strong>same</strong> <code>bullet.tscn</code> into its slot:</span></li>
+</ol>
+<div class="code"><div class="code-head"><span>bullet_pool.gd</span><button type="button" class="copy">Copy</button></div><pre><code># bullet_pool.gd
+# Put this on a Node called &quot;Pool&quot;. Drag bullet.tscn into the slot in the Inspector.
+extends Node
+
+@export var bullet_scene: PackedScene
+@export var start_size := 100
+var created := 0
+var shelf: Array[Node] = []          # bullets that wait
+
+func _ready() -&gt; void:
+    for i in start_size:
+        give_back(create())
+
+func create() -&gt; Node:
+    var b := bullet_scene.instantiate()
+    add_child(b)
+    created += 1
+    return b
+
+func take() -&gt; Node:
+    if shelf.is_empty():
+        push_warning(&quot;Pool is empty. I make one more bullet. Try a bigger start size.&quot;)
+        return create()
+    return shelf.pop_back()          # reuse
+
+func give_back(b: Node) -&gt; void:
+    b.hide()                         # hide it, keep it
+    b.set_process(false)
+    shelf.append(b)</code></pre></div>
+
+<ol class="st">
+<li><span class="step">Select <em>Spawner</em> and choose <em>Pool</em> in the slot <strong>Pool</strong>. Press <strong>F6</strong>.</span></li>
+<li><span class="step">Look at the <strong>Remote</strong> tree again. Do new bullets appear?</span></li>
+</ol></div></div>
+<ol class="st">
+<li><span class="step">Change the start size to 10. What does the warning say? How many bullets do you really need? (Bullets per second × lifetime.)</span></li>
+</ol>
+<h2>Part D. Explain it (10 min)</h2>
+<ol class="st">
+<li><span class="step">Find the line that <strong>resets</strong> the bullet. Remove it, play, and look. What goes wrong? Put it back.</span></li>
+</ol>
+<h2>You are done when</h2>
+<ul>
+<li>You can switch between the two ways with one slot (Unreal: one Boolean and the ring).</li>
+<li>Your <strong>POST</strong> has one screenshot of each way, and one sentence: <em>With the pool, the number of bullets that we create is ...</em></li>
+</ul>
+<h2>If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Try this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unity: I cannot drag the prefab into the slot</td>
+<td>The prefab has no <code>Bullet</code> script. Open the prefab and add it.</td>
+</tr>
+<tr>
+<td>No bullets with the pool</td>
+<td>Is the prefab in the slot of the <strong>Pool</strong> object too? It has its own slot.</td>
+</tr>
+<tr>
+<td>Bullets appear only for a moment</td>
+<td>The age is not reset. Look at the line <code>age = 0</code>.</td>
+</tr>
+<tr>
+<td>Unity: bullets fly out of the picture</td>
+<td>Turn the Spawner. Bullets fly along its blue arrow.</td>
+</tr>
+<tr>
+<td>Godot: <em>Pool is empty</em> at the start</td>
+<td><em>Pool</em> must be <strong>above</strong> <em>Spawner</em> in the scene tree.</td>
+</tr>
+</tbody>
+</table></div><div class="box next"><h4>More help</h4><p><a href="../tools/fix-it.html">Fix It: frequent errors</a> · <a href="../tools/dictionary.html">Engine Dictionary</a> · <a href="https://github.com/isac-artzi/Resources-for-Game-Development-Courses/tree/main/Game%20Engine%20Architecture/Activities/Topic-3-How-Low-Level-Systems-Are-Used-in-Game-Engines/Activity-3.1-reuse-do-not-rebuild">Files of this activity on GitHub</a></p></div></main><footer class="site-footer"><div class="inner"><span>Created by Isac Artzi</span><span>Game Engine Architecture</span></div></footer><script>!function(){document.documentElement.classList.add("js");var e="gea-engine",t="unity";try{t=localStorage.getItem(e)||t}catch(e){}var n=[].slice.call(document.querySelectorAll(".engines"));function c(c,o){if(t=c,n.forEach(function(e){[].forEach.call(e.querySelectorAll(".pane"),function(e){e.classList.toggle("on",e.dataset.e===c)}),[].forEach.call(e.querySelectorAll(".bar button"),function(e){var t=e.dataset.e===c;e.setAttribute("aria-selected",t),e.tabIndex=t?0:-1})}),o)try{localStorage.setItem(e,c)}catch(e){}document.dispatchEvent(new Event("gea:engine"))}n.forEach(function(e){var t=[].slice.call(e.querySelectorAll(".bar button"));t.forEach(function(e,n){e.onclick=function(){var t=e.getBoundingClientRect().top;c(e.dataset.e,!0),window.scrollBy(0,e.getBoundingClientRect().top-t)},e.onkeydown=function(e){var c="ArrowRight"===e.key?1:"ArrowLeft"===e.key?-1:0;if(c){var o=t[(n+c+t.length)%t.length];o.click(),o.focus()}}})}),c(t,!1)}();</script><script>!function(){var e="gea-"+location.pathname.split("/").pop(),t={};try{t=JSON.parse(localStorage.getItem(e)||"{}")}catch(e){}var n=[].slice.call(document.querySelectorAll("main ol.st > li")),o=document.getElementById("bar"),c=document.getElementById("txt");function a(e){var t=e.closest(".pane");return!t||t.classList.contains("on")}function l(){var l=n.filter(a),r=l.filter(function(e){return e.classList.contains("done")}).length;o.style.width=100*r/(l.length||1)+"%",c.textContent=r+" of "+l.length+" steps";try{localStorage.setItem(e,JSON.stringify(t))}catch(e){}}n.forEach(function(e,n){var o=document.createElement("input");o.type="checkbox",o.setAttribute("aria-label","Step done"),o.checked=!!t[n],e.classList.toggle("done",o.checked),e.insertBefore(o,e.firstChild),o.onchange=function(){t[n]=o.checked,e.classList.toggle("done",o.checked),l()}}),document.addEventListener("gea:engine",l),l(),[].forEach.call(document.querySelectorAll("button.copy"),function(e){e.onclick=function(){var t=e.closest(".code").querySelector("code").textContent;if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){e.textContent="Copied",setTimeout(function(){e.textContent="Copy"},1500)});else{var n=document.createRange();n.selectNodeContents(e.closest(".code").querySelector("code"));var o=getSelection();o.removeAllRanges(),o.addRange(n)}}})}();</script></body></html>

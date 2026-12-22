@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Activity 3.2: Load It Once — Game Engine Architecture</title><style>:root{--bg: #fbfbfd;--paper: #ffffff;--ink: #1d2233;--ink-2: #4a5169;--ink-3: #7b819a;--line: #e3e6ef;--line-2: #cfd4e3;--accent: #3b4fd8;--accent-2: #2a3aa6;--accent-soft: #eef0fd;--teal: #0f8b8d;--teal-soft: #e6f5f5;--amber: #b26a00;--amber-soft: #fff5e0;--rose: #c2334d;--rose-soft: #fdeaee;--green: #2f8f4e;--green-soft: #e8f6ec;--code-bg: #f4f5f9;--radius: 10px;--shadow: 0 1px 2px rgba(20,25,50,.06),0 6px 20px rgba(20,25,50,.05);--font: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;--mono: ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;--serif: Georgia,"Times New Roman",serif;color-scheme: light}*{box-sizing: border-box}html{scroll-behavior: smooth}body{margin: 0;background: var(--bg);color: var(--ink);font-family: var(--font);font-size: 16.5px;line-height: 1.6;-webkit-font-smoothing: antialiased}a{color: var(--accent);text-decoration: none}a:hover{text-decoration: underline}h1,h2,h3,h4{line-height: 1.25;margin: 0;font-weight: 700;letter-spacing: -0.01em}h2{font-size: 1.55rem;margin: 2.4rem 0 .8rem;padding-top: .4rem}h3{font-size: 1.2rem;margin: 1.8rem 0 .6rem;color: var(--ink)}h4{font-size: 1.02rem;margin: 1.2rem 0 .4rem}p,ul,ol{margin: 0 0 1rem}ul,ol{padding-left: 1.4rem}li{margin: .25rem 0}strong{font-weight: 650}code{font-family: var(--mono);font-size: .9em;background: var(--code-bg);padding: .1em .35em;border-radius: 5px}pre{margin: 1rem 0}pre code{background: none;padding: 0;font-size: .86rem}hr{border: 0;border-top: 1px solid var(--line);margin: 2rem 0}table{border-collapse: collapse;width: 100%;margin: 1rem 0;font-size: .95rem}th,td{text-align: left;padding: .55rem .7rem;border-bottom: 1px solid var(--line);vertical-align: top}th{background: var(--accent-soft);font-weight: 650;color: var(--accent-2)}.table-wrap{overflow-x: auto}.site-header{background: var(--paper);border-bottom: 1px solid var(--line);position: sticky;top: 0;z-index: 50}.site-header .inner{max-width: 1080px;margin: 0 auto;padding: .7rem 1.25rem 0}.crumbs{font-size: .8rem;color: var(--ink-3);display: flex;gap: .5rem;align-items: center;flex-wrap: wrap}.crumbs a{color: var(--ink-3)}.crumbs a:hover{color: var(--accent)}.title-row{display: flex;align-items: baseline;justify-content: space-between;gap: 1rem;flex-wrap: wrap;margin-top: .15rem}.title-row h1{font-size: 1.35rem}.title-row .topic-tag{font-size: .78rem;color: var(--accent-2);background: var(--accent-soft);padding: .15rem .6rem;border-radius: 999px;font-weight: 600;white-space: nowrap}main{max-width: 1080px;margin: 0 auto;padding: 1.5rem 1.25rem 4rem}@keyframes fade{from{opacity: 0;transform: translateY(4px)}to{opacity: 1;transform: none}}@media (max-width: 820px){.topic-intro{grid-template-columns: 1fr}}.box{background: var(--paper);border: 1px solid var(--line);border-radius: var(--radius);padding: 1rem 1.2rem;margin: 1.2rem 0;box-shadow: var(--shadow)}.box>:last-child{margin-bottom: 0}.box h4{margin-top: 0}.next{border-left: 4px solid var(--ink-3)}.next h4{color: var(--ink-2)}.callout{border-radius: var(--radius);padding: .9rem 1.1rem;margin: 1.2rem 0;border: 1px solid transparent}.callout>:last-child{margin-bottom: 0}.callout .label{display: block;font-weight: 700;font-size: .78rem;text-transform: uppercase;letter-spacing: .07em;margin-bottom: .3rem}.callout.note{background: var(--accent-soft);border-color: #d7dcf8}.callout.note .label{color: var(--accent-2)}.callout.tip{background: var(--green-soft);border-color: #cfe8d6}.callout.tip .label{color: var(--green)}.callout.warn{background: var(--amber-soft);border-color: #f2dfb3}.callout.warn .label{color: var(--amber)}.callout.unity{background: var(--teal-soft);border-color: #bfe3e3}.callout.unity .label{color: var(--teal)}.callout.project{background: #f3f0fb;border-color: #dcd3f2}.callout.project .label{color: #5b3fa8}.concepts{display: grid;grid-template-columns: repeat(auto-fit,minmax(280px,1fr));gap: .9rem;margin: 1.2rem 0}.concept{background: var(--paper);border: 1px solid var(--line);border-radius: var(--radius);padding: .9rem 1rem;box-shadow: var(--shadow)}.concept dt,.concept h4{font-weight: 700;color: var(--accent-2);margin: 0 0 .3rem;font-size: 1rem}.concept dd,.concept p{margin: 0;color: var(--ink-2);font-size: .95rem}.concept .why{margin-top: .5rem;font-size: .86rem;color: var(--ink-3);border-top: 1px dashed var(--line);padding-top: .4rem}.concept .why b{color: var(--ink-2)}dfn{font-style: normal;font-weight: 650;color: var(--accent-2);border-bottom: 1px dotted var(--accent);cursor: help}.steps{counter-reset: step;list-style: none;padding-left: 0;margin: 1rem 0}.steps>li{position: relative;padding-left: 2.6rem;margin: .7rem 0}.steps>li::before{counter-increment: step;content: counter(step);position: absolute;left: 0;top: .05rem;width: 1.8rem;height: 1.8rem;border-radius: 50%;background: var(--accent);color: #fff;font-weight: 700;font-size: .85rem;display: flex;align-items: center;justify-content: center}.steps>li>:first-child{margin-top: 0}.ui{font-weight: 600;color: var(--ink);background: #f0f1f6;padding: .05em .4em;border-radius: 4px;font-size: .92em}.code{position: relative;background: var(--code-bg);border: 1px solid var(--line);border-radius: var(--radius);margin: 1rem 0;overflow: hidden}.code .code-head{display: flex;justify-content: space-between;align-items: center;padding: .4rem .9rem;border-bottom: 1px solid var(--line);background: #eceef5;font-size: .8rem;color: var(--ink-2);font-family: var(--mono)}.code .code-head button{font: inherit;font-size: .75rem;border: 1px solid var(--line-2);background: #fff;border-radius: 6px;padding: .15rem .6rem;cursor: pointer;color: var(--ink-2)}.code .code-head button:hover{border-color: var(--accent);color: var(--accent)}.code pre{margin: 0;padding: .9rem 1rem;overflow-x: auto;line-height: 1.5}.code pre code{background: none}@media (max-width: 760px){.widget-body{grid-template-columns: 1fr}}@media (max-width: 760px){.controls{border-right: 0;border-bottom: 1px solid var(--line)}}details.more{border: 1px solid var(--line);border-radius: var(--radius);padding: .6rem 1rem;margin: 1rem 0;background: var(--paper)}details.more summary{cursor: pointer;font-weight: 650;color: var(--accent-2)}details.more[open] summary{margin-bottom: .5rem}@media (max-width: 760px){.cols{grid-template-columns: 1fr}}.site-footer{border-top: 1px solid var(--line);margin-top: 2rem;padding: 1.2rem 1.25rem 2rem;color: var(--ink-3);font-size: .85rem}.site-footer .inner{max-width: 1080px;margin: 0 auto;display: flex;justify-content: space-between;flex-wrap: wrap;gap: .5rem}@media print{.site-header{position: static}.tabs,.session-nav{display: none}.session{display: block !important;page-break-before: always}.widget{break-inside: avoid}}.engines{border:1px solid var(--line-2);border-radius:12px;margin:1.1rem 0;background:var(--paper);box-shadow:var(--shadow)}.engines .bar{display:flex;gap:.25rem;padding:.4rem .5rem 0;border-bottom:1px solid var(--line);background:#fafbfe;border-radius:12px 12px 0 0;align-items:center;flex-wrap:wrap}.engines .bar button{font:inherit;font-size:.92rem;font-weight:650;border:0;background:none;padding:.45rem .9rem;border-bottom:3px solid transparent;cursor:pointer;color:var(--ink-2)}.engines .bar button[aria-selected=true]{color:var(--accent-2);border-bottom-color:var(--accent)}.engines .pane{padding:.6rem 1.1rem .7rem}.engines .pane>h4{margin:.2rem 0 .5rem;color:var(--accent-2)}.js .engines .pane{display:none}.js .engines .pane.on{display:block}.js .engines .pane>h4{display:none}@media print{.js .engines .pane{display:block}.js .engines .pane>h4{display:block}.engines .bar{display:none}}@media(max-width:520px){.barrow{grid-template-columns:84px 1fr 62px}}main pre{overflow-x:auto;background:var(--code-bg);padding:.8rem 1rem;border-radius:8px;max-width:100%}main{max-width:860px}main ol.st{list-style:none;padding:0}main ol.st>li{display:flex;gap:.8rem;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.65rem .9rem;margin:.45rem 0}main ol.st>li>input{flex:none;width:1.25rem;height:1.25rem;margin:.2rem 0 0;accent-color:var(--green);cursor:pointer}main ol.st>li.done{background:var(--green-soft);border-color:#cfe8d6}.step{min-width:0;flex:1}.purpose{background:#f3f0fb;border:1px solid #dcd3f2;border-radius:10px;padding:1rem 1.2rem;margin:1rem 0 1.4rem}.purpose>:last-child{margin-bottom:0}blockquote{margin:1rem 0;padding:.8rem 1.1rem;background:var(--accent-soft);border-radius:10px}blockquote>:last-child{margin:0}.prog{display:flex;align-items:center;gap:.8rem;padding:.5rem 0 .7rem;font-size:.85rem;color:var(--ink-2)}.prog div{flex:1;height:8px;background:var(--line);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}pre{overflow-x:auto;background:var(--code-bg);padding:.7rem .9rem;border-radius:8px}.code pre{padding:.9rem 1rem}</style></head><body>
+<header class="site-header"><div class="inner"><div class="crumbs"><a href="../index.html">Game Engine Architecture</a><span>›</span><a href="../topic-3.html">Topic 3</a></div><div class="title-row"><h1>Activity 3.2: Load It Once</h1></div><div class="crumbs">Week 6 · Friday · about 60 minutes</div><div class="prog"><div><i id="bar"></i></div><span id="txt"></span></div></div></header>
+<main><div class="purpose"><p><strong>Why we do this.</strong> Pictures need more memory than anything else in most games. A cache remembers what is already loaded, so nothing is loaded twice.</p><p><strong>It helps with:</strong> <em>Explore Memory Management in Game Engines</em>, Part 2, steps 1 and 2: loading, unloading and reusing textures.</p></div><p><strong>You will make:</strong> a small texture cache with counters that prove that it works.</p><h2>Part A. Prepare pictures (10 min)</h2>
+<ol class="st">
+<li><span class="step">Get four pictures in different sizes. Free ones: <a href="https://kenney.nl/assets">kenney.nl</a> or <a href="https://ambientcg.com">ambientcg.com</a>.</span></li>
+<li><span class="step">Give them simple names: small letters, no spaces. Example: <code>ground</code>, <code>wall</code>, <code>sky</code>, <code>icon</code>.</span></li>
+<li><span class="step">Put them into the correct folder:</span></li>
+</ol>
+<div class="engines"><div class="bar" role="tablist" aria-label="Choose your engine"><button type="button" role="tab" data-e="unity">Unity</button><button type="button" role="tab" data-e="unreal">Unreal</button><button type="button" role="tab" data-e="godot">Godot</button></div><div class="pane" data-e="unity"><h4>Unity</h4><p>Make a folder with the exact name <code>Resources</code> inside <code>Assets</code>. Put the pictures there: <code>Assets/Resources/ground.png</code>.</p></div><div class="pane" data-e="unreal"><h4>Unreal</h4><p>Drag the pictures into a folder <code>Textures</code> in the Content Browser. Unreal turns them into Texture assets.</p></div><div class="pane" data-e="godot"><h4>Godot</h4><p>Make a folder <code>textures</code> in the FileSystem panel, and drag the pictures into it.</p></div></div>
+<h2>Part B. Build the cache (25 min)</h2>
+<ol class="st">
+<li><span class="step">Follow the steps for your engine.</span></li>
+</ol>
+<div class="engines"><div class="bar" role="tablist" aria-label="Choose your engine"><button type="button" role="tab" data-e="unity">Unity</button><button type="button" role="tab" data-e="unreal">Unreal</button><button type="button" role="tab" data-e="godot">Godot</button></div><div class="pane" data-e="unity"><h4>Unity</h4><ol class="st">
+<li><span class="step">Make an empty GameObject called <em>Cache</em> and put this script on it:</span></li>
+</ol>
+<div class="code"><div class="code-head"><span>TextureCache.cs</span><button type="button" class="copy">Copy</button></div><pre><code>// TextureCache.cs
+// Put this on ONE empty GameObject called &quot;Cache&quot;.
+// It loads a texture the first time. After that it gives you the same one again.
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Profiling;
+
+public class TextureCache : MonoBehaviour
+{
+    public static TextureCache Instance;
+
+    readonly Dictionary&lt;string, Texture2D&gt; cache = new Dictionary&lt;string, Texture2D&gt;();
+    public int loads = 0;       // came from the disk
+    public int hits = 0;        // was already in memory
+
+    void Awake() { Instance = this; }
+
+    public Texture2D Get(string textureName)
+    {
+        // 1. Do we have it already?
+        if (cache.TryGetValue(textureName, out Texture2D found))
+        {
+            hits++;
+            return found;
+        }
+
+        // 2. No. Load it from the folder Assets/Resources
+        Texture2D loaded = Resources.Load&lt;Texture2D&gt;(textureName);
+        if (loaded == null)
+        {
+            // Help: show the names that Unity CAN find.
+            string names = &quot;&quot;;
+            foreach (Texture2D t in Resources.LoadAll&lt;Texture2D&gt;(&quot;&quot;)) names += t.name + &quot;  &quot;;
+            Debug.LogError(&quot;I cannot find &#x27;&quot; + textureName + &quot;&#x27;. In Assets/Resources I see: &quot; + names);
+            return null;
+        }
+
+        // 3. Remember it for next time.
+        loads++;
+        cache[textureName] = loaded;
+        return loaded;
+    }
+
+    public void ClearAll()
+    {
+        foreach (Texture2D t in cache.Values) Resources.UnloadAsset(t);
+        cache.Clear();
+    }
+
+    // The real size in memory, measured by Unity (works in the editor).
+    public float MemoryInMB()
+    {
+        long bytes = 0;
+        foreach (Texture2D t in cache.Values) bytes += Profiler.GetRuntimeMemorySizeLong(t);
+        return bytes / 1024f / 1024f;
+    }
+}</code></pre></div>
+
+<ol class="st">
+<li><span class="step">Make a second empty GameObject called <em>Tester</em> with this script:</span></li>
+</ol>
+<div class="code"><div class="code-head"><span>CacheTester.cs</span><button type="button" class="copy">Copy</button></div><pre><code>// CacheTester.cs
+// Put this on another empty GameObject called &quot;Tester&quot;.
+// Type the names of YOUR textures in the Inspector, without .png or .jpg
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class CacheTester : MonoBehaviour
+{
+    public string[] textureNames;
+
+    void Update()
+    {
+        Keyboard k = Keyboard.current;
+        if (k == null) return;
+
+        if (k.lKey.wasPressedThisFrame)                 // L = load everything
+            foreach (string n in textureNames) TextureCache.Instance.Get(n);
+
+        if (k.cKey.wasPressedThisFrame)                 // C = clear the cache
+            TextureCache.Instance.ClearAll();
+    }
+
+    void OnGUI()
+    {
+        TextureCache c = TextureCache.Instance;
+        GUI.skin.label.fontSize = 24;
+        GUI.Label(new Rect(20, 20, 600, 160),
+            &quot;L = load all   C = clear&quot; +
+            &quot;\nLoads from disk: &quot; + c.loads +
+            &quot;\nCache hits: &quot; + c.hits +
+            &quot;\nTexture memory: &quot; + c.MemoryInMB().ToString(&quot;F1&quot;) + &quot; MB&quot;);
+    }
+}</code></pre></div>
+
+<ol class="st">
+<li><span class="step">Select <em>Tester</em>. Open <strong>Texture Names</strong>, press <strong>+</strong> four times, and type your names <strong>without</strong> <code>.png</code>.</span></li>
+<li><span class="step">Press <strong>Play</strong>, and press <strong>L</strong> three times.</span></li>
+</ol></div><div class="pane" data-e="unreal"><h4>Unreal</h4><ol class="st">
+<li><span class="step">In the <strong>Level Blueprint</strong>, add a variable <code>Names</code>: an Array of <strong>Soft Object Reference</strong> to <strong>Texture 2D</strong>. Choose your four textures. A <em>soft</em> reference knows the name, but does not load the picture.</span></li>
+<li><span class="step">Add a variable <code>Cache</code>: Type <strong>Texture 2D</strong> (Object Reference), as an <strong>Array</strong>. Add two Integers: <code>Loads</code> and <code>Hits</code>.</span></li>
+<li><span class="step">Build this for the key <strong>L</strong>:</span></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Setting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keyboard event: L → For Each Loop</td>
+<td>Array = <code>Names</code></td>
+</tr>
+<tr>
+<td>Is Valid (Soft Object Reference) → Branch</td>
+<td>Is this texture in memory already?</td>
+</tr>
+<tr>
+<td>True</td>
+<td><code>Hits</code> + 1</td>
+</tr>
+<tr>
+<td>False</td>
+<td><strong>Load Asset Blocking</strong> → Cast To Texture2D → <strong>Add</strong> to <code>Cache</code> → <code>Loads</code> + 1</td>
+</tr>
+<tr>
+<td>Completed → Print String</td>
+<td><code>Loads</code> and <code>Hits</code></td>
+</tr>
+</tbody>
+</table></div>
+<ol class="st">
+<li><span class="step">Press <strong>Play</strong>, and press <strong>L</strong> three times. The array <code>Cache</code> keeps the textures in memory.</span></li>
+</ol></div><div class="pane" data-e="godot"><h4>Godot</h4><ol class="st">
+<li><span class="step">Make a new 2D scene with a <strong>Label</strong>. Put this script on it:</span></li>
+</ol>
+<div class="code"><div class="code-head"><span>texture_cache.gd</span><button type="button" class="copy">Copy</button></div><pre><code># texture_cache.gd
+# Put this on a Label node. Put your images in the folder res://textures
+# Type their names in the Inspector, for example: ground.png
+extends Label
+
+@export var texture_names: Array[String] = []
+
+var cache := {}          # name -&gt; texture
+var loads := 0           # came from the disk
+var hits := 0            # was already in memory
+
+func get_texture_by_name(texture_name: String) -&gt; Texture2D:
+    # 1. Do we have it already?
+    if cache.has(texture_name):
+        hits += 1
+        return cache[texture_name]
+
+    # 2. No. Load it.
+    var path := &quot;res://textures/&quot; + texture_name
+    if not ResourceLoader.exists(path):
+        push_error(&quot;I cannot find &quot; + path + &quot;. In the folder I see: &quot;
+            + str(ResourceLoader.list_directory(&quot;res://textures&quot;)))
+        return null
+
+    # 3. Remember it for next time.
+    loads += 1
+    cache[texture_name] = load(path)
+    return cache[texture_name]
+
+func _unhandled_key_input(event: InputEvent) -&gt; void:
+    if not event.is_pressed() or event.is_echo():
+        return
+    if event.keycode == KEY_L:                  # L = load everything
+        for n in texture_names:
+            get_texture_by_name(n)
+    if event.keycode == KEY_C:                  # C = clear the cache
+        cache.clear()                           # nobody uses them now, so Godot frees them
+
+func _process(_delta: float) -&gt; void:
+    var mb := Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0
+    text = &quot;L = load all   C = clear\nLoads from disk: %d\nCache hits: %d\nTexture memory: %.1f MB&quot; % [
+        loads, hits, mb]</code></pre></div>
+
+<ol class="st">
+<li><span class="step">In the Inspector, open <strong>Texture Names</strong> and add your names <strong>with</strong> the ending: <code>ground.png</code>.</span></li>
+<li><span class="step">Press <strong>F6</strong>, and press <strong>L</strong> three times.</span></li>
+</ol></div></div>
+<h2>Part C. Read the numbers (15 min)</h2>
+<ol class="st">
+<li><span class="step">You pressed L three times with four pictures. How many loads do you expect? How many hits? Check it.</span></li>
+<li><span class="step">Press <strong>C</strong> to clear, and then <strong>L</strong> again. Which number changes now? Why?</span></li>
+<li><span class="step">Write a name with a mistake on purpose. Read the error message. It tells you which names exist.</span></li>
+</ol>
+<h2>Part D. Talk about it (10 min)</h2>
+<ol class="st">
+<li><span class="step">When should a game load a picture: at the start, before each level, or at the moment you need it? Find one good and one bad thing about each answer.</span></li>
+</ol>
+<h2>You are done when</h2>
+<ul>
+<li>Your numbers are 4 loads and 8 hits (with four pictures, and L pressed three times).</li>
+<li>Your <strong>POST</strong> has a screenshot of the numbers and your answer from Part D.</li>
+</ul>
+<h2>If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Try this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unity: <em>I cannot find ...</em></td>
+<td>Read the names in the message. Is the folder called <code>Resources</code> with a big R? Did you type <code>.png</code>? Remove it.</td>
+</tr>
+<tr>
+<td>Unity: the memory number is 0</td>
+<td>Press <strong>L</strong> first.</td>
+</tr>
+<tr>
+<td>Godot: <em>I cannot find ...</em></td>
+<td>In Godot you <strong>do</strong> type the ending, for example <code>ground.png</code>.</td>
+</tr>
+<tr>
+<td>Unreal: only hits and no loads</td>
+<td>The editor keeps textures that you opened. Restart the editor and try again.</td>
+</tr>
+</tbody>
+</table></div><div class="box next"><h4>More help</h4><p><a href="../tools/fix-it.html">Fix It: frequent errors</a> · <a href="../tools/dictionary.html">Engine Dictionary</a> · <a href="https://github.com/isac-artzi/Resources-for-Game-Development-Courses/tree/main/Game%20Engine%20Architecture/Activities/Topic-3-How-Low-Level-Systems-Are-Used-in-Game-Engines/Activity-3.2-load-it-once">Files of this activity on GitHub</a></p></div></main><footer class="site-footer"><div class="inner"><span>Created by Isac Artzi</span><span>Game Engine Architecture</span></div></footer><script>!function(){document.documentElement.classList.add("js");var e="gea-engine",t="unity";try{t=localStorage.getItem(e)||t}catch(e){}var n=[].slice.call(document.querySelectorAll(".engines"));function c(c,o){if(t=c,n.forEach(function(e){[].forEach.call(e.querySelectorAll(".pane"),function(e){e.classList.toggle("on",e.dataset.e===c)}),[].forEach.call(e.querySelectorAll(".bar button"),function(e){var t=e.dataset.e===c;e.setAttribute("aria-selected",t),e.tabIndex=t?0:-1})}),o)try{localStorage.setItem(e,c)}catch(e){}document.dispatchEvent(new Event("gea:engine"))}n.forEach(function(e){var t=[].slice.call(e.querySelectorAll(".bar button"));t.forEach(function(e,n){e.onclick=function(){var t=e.getBoundingClientRect().top;c(e.dataset.e,!0),window.scrollBy(0,e.getBoundingClientRect().top-t)},e.onkeydown=function(e){var c="ArrowRight"===e.key?1:"ArrowLeft"===e.key?-1:0;if(c){var o=t[(n+c+t.length)%t.length];o.click(),o.focus()}}})}),c(t,!1)}();</script><script>!function(){var e="gea-"+location.pathname.split("/").pop(),t={};try{t=JSON.parse(localStorage.getItem(e)||"{}")}catch(e){}var n=[].slice.call(document.querySelectorAll("main ol.st > li")),o=document.getElementById("bar"),c=document.getElementById("txt");function a(e){var t=e.closest(".pane");return!t||t.classList.contains("on")}function l(){var l=n.filter(a),r=l.filter(function(e){return e.classList.contains("done")}).length;o.style.width=100*r/(l.length||1)+"%",c.textContent=r+" of "+l.length+" steps";try{localStorage.setItem(e,JSON.stringify(t))}catch(e){}}n.forEach(function(e,n){var o=document.createElement("input");o.type="checkbox",o.setAttribute("aria-label","Step done"),o.checked=!!t[n],e.classList.toggle("done",o.checked),e.insertBefore(o,e.firstChild),o.onchange=function(){t[n]=o.checked,e.classList.toggle("done",o.checked),l()}}),document.addEventListener("gea:engine",l),l(),[].forEach.call(document.querySelectorAll("button.copy"),function(e){e.onclick=function(){var t=e.closest(".code").querySelector("code").textContent;if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){e.textContent="Copied",setTimeout(function(){e.textContent="Copy"},1500)});else{var n=document.createRange();n.selectNodeContents(e.closest(".code").querySelector("code"));var o=getSelection();o.removeAllRanges(),o.addRange(n)}}})}();</script></body></html>
