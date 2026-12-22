@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Activity 1.4: Into 3D, or Health and Damage — Game Engine Architecture</title><style>:root{--bg: #fbfbfd;--paper: #ffffff;--ink: #1d2233;--ink-2: #4a5169;--ink-3: #7b819a;--line: #e3e6ef;--line-2: #cfd4e3;--accent: #3b4fd8;--accent-2: #2a3aa6;--accent-soft: #eef0fd;--teal: #0f8b8d;--teal-soft: #e6f5f5;--amber: #b26a00;--amber-soft: #fff5e0;--rose: #c2334d;--rose-soft: #fdeaee;--green: #2f8f4e;--green-soft: #e8f6ec;--code-bg: #f4f5f9;--radius: 10px;--shadow: 0 1px 2px rgba(20,25,50,.06),0 6px 20px rgba(20,25,50,.05);--font: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;--mono: ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;--serif: Georgia,"Times New Roman",serif;color-scheme: light}*{box-sizing: border-box}html{scroll-behavior: smooth}body{margin: 0;background: var(--bg);color: var(--ink);font-family: var(--font);font-size: 16.5px;line-height: 1.6;-webkit-font-smoothing: antialiased}a{color: var(--accent);text-decoration: none}a:hover{text-decoration: underline}h1,h2,h3,h4{line-height: 1.25;margin: 0;font-weight: 700;letter-spacing: -0.01em}h2{font-size: 1.55rem;margin: 2.4rem 0 .8rem;padding-top: .4rem}h3{font-size: 1.2rem;margin: 1.8rem 0 .6rem;color: var(--ink)}h4{font-size: 1.02rem;margin: 1.2rem 0 .4rem}p,ul,ol{margin: 0 0 1rem}ul,ol{padding-left: 1.4rem}li{margin: .25rem 0}strong{font-weight: 650}code{font-family: var(--mono);font-size: .9em;background: var(--code-bg);padding: .1em .35em;border-radius: 5px}pre{margin: 1rem 0}pre code{background: none;padding: 0;font-size: .86rem}hr{border: 0;border-top: 1px solid var(--line);margin: 2rem 0}table{border-collapse: collapse;width: 100%;margin: 1rem 0;font-size: .95rem}th,td{text-align: left;padding: .55rem .7rem;border-bottom: 1px solid var(--line);vertical-align: top}th{background: var(--accent-soft);font-weight: 650;color: var(--accent-2)}.table-wrap{overflow-x: auto}.site-header{background: var(--paper);border-bottom: 1px solid var(--line);position: sticky;top: 0;z-index: 50}.site-header .inner{max-width: 1080px;margin: 0 auto;padding: .7rem 1.25rem 0}.crumbs{font-size: .8rem;color: var(--ink-3);display: flex;gap: .5rem;align-items: center;flex-wrap: wrap}.crumbs a{color: var(--ink-3)}.crumbs a:hover{color: var(--accent)}.title-row{display: flex;align-items: baseline;justify-content: space-between;gap: 1rem;flex-wrap: wrap;margin-top: .15rem}.title-row h1{font-size: 1.35rem}.title-row .topic-tag{font-size: .78rem;color: var(--accent-2);background: var(--accent-soft);padding: .15rem .6rem;border-radius: 999px;font-weight: 600;white-space: nowrap}main{max-width: 1080px;margin: 0 auto;padding: 1.5rem 1.25rem 4rem}@keyframes fade{from{opacity: 0;transform: translateY(4px)}to{opacity: 1;transform: none}}@media (max-width: 820px){.topic-intro{grid-template-columns: 1fr}}.box{background: var(--paper);border: 1px solid var(--line);border-radius: var(--radius);padding: 1rem 1.2rem;margin: 1.2rem 0;box-shadow: var(--shadow)}.box>:last-child{margin-bottom: 0}.box h4{margin-top: 0}.next{border-left: 4px solid var(--ink-3)}.next h4{color: var(--ink-2)}.callout{border-radius: var(--radius);padding: .9rem 1.1rem;margin: 1.2rem 0;border: 1px solid transparent}.callout>:last-child{margin-bottom: 0}.callout .label{display: block;font-weight: 700;font-size: .78rem;text-transform: uppercase;letter-spacing: .07em;margin-bottom: .3rem}.callout.note{background: var(--accent-soft);border-color: #d7dcf8}.callout.note .label{color: var(--accent-2)}.callout.tip{background: var(--green-soft);border-color: #cfe8d6}.callout.tip .label{color: var(--green)}.callout.warn{background: var(--amber-soft);border-color: #f2dfb3}.callout.warn .label{color: var(--amber)}.callout.unity{background: var(--teal-soft);border-color: #bfe3e3}.callout.unity .label{color: var(--teal)}.callout.project{background: #f3f0fb;border-color: #dcd3f2}.callout.project .label{color: #5b3fa8}.concepts{display: grid;grid-template-columns: repeat(auto-fit,minmax(280px,1fr));gap: .9rem;margin: 1.2rem 0}.concept{background: var(--paper);border: 1px solid var(--line);border-radius: var(--radius);padding: .9rem 1rem;box-shadow: var(--shadow)}.concept dt,.concept h4{font-weight: 700;color: var(--accent-2);margin: 0 0 .3rem;font-size: 1rem}.concept dd,.concept p{margin: 0;color: var(--ink-2);font-size: .95rem}.concept .why{margin-top: .5rem;font-size: .86rem;color: var(--ink-3);border-top: 1px dashed var(--line);padding-top: .4rem}.concept .why b{color: var(--ink-2)}dfn{font-style: normal;font-weight: 650;color: var(--accent-2);border-bottom: 1px dotted var(--accent);cursor: help}.steps{counter-reset: step;list-style: none;padding-left: 0;margin: 1rem 0}.steps>li{position: relative;padding-left: 2.6rem;margin: .7rem 0}.steps>li::before{counter-increment: step;content: counter(step);position: absolute;left: 0;top: .05rem;width: 1.8rem;height: 1.8rem;border-radius: 50%;background: var(--accent);color: #fff;font-weight: 700;font-size: .85rem;display: flex;align-items: center;justify-content: center}.steps>li>:first-child{margin-top: 0}.ui{font-weight: 600;color: var(--ink);background: #f0f1f6;padding: .05em .4em;border-radius: 4px;font-size: .92em}.code{position: relative;background: var(--code-bg);border: 1px solid var(--line);border-radius: var(--radius);margin: 1rem 0;overflow: hidden}.code .code-head{display: flex;justify-content: space-between;align-items: center;padding: .4rem .9rem;border-bottom: 1px solid var(--line);background: #eceef5;font-size: .8rem;color: var(--ink-2);font-family: var(--mono)}.code .code-head button{font: inherit;font-size: .75rem;border: 1px solid var(--line-2);background: #fff;border-radius: 6px;padding: .15rem .6rem;cursor: pointer;color: var(--ink-2)}.code .code-head button:hover{border-color: var(--accent);color: var(--accent)}.code pre{margin: 0;padding: .9rem 1rem;overflow-x: auto;line-height: 1.5}.code pre code{background: none}@media (max-width: 760px){.widget-body{grid-template-columns: 1fr}}@media (max-width: 760px){.controls{border-right: 0;border-bottom: 1px solid var(--line)}}details.more{border: 1px solid var(--line);border-radius: var(--radius);padding: .6rem 1rem;margin: 1rem 0;background: var(--paper)}details.more summary{cursor: pointer;font-weight: 650;color: var(--accent-2)}details.more[open] summary{margin-bottom: .5rem}@media (max-width: 760px){.cols{grid-template-columns: 1fr}}.site-footer{border-top: 1px solid var(--line);margin-top: 2rem;padding: 1.2rem 1.25rem 2rem;color: var(--ink-3);font-size: .85rem}.site-footer .inner{max-width: 1080px;margin: 0 auto;display: flex;justify-content: space-between;flex-wrap: wrap;gap: .5rem}@media print{.site-header{position: static}.tabs,.session-nav{display: none}.session{display: block !important;page-break-before: always}.widget{break-inside: avoid}}.engines{border:1px solid var(--line-2);border-radius:12px;margin:1.1rem 0;background:var(--paper);box-shadow:var(--shadow)}.engines .bar{display:flex;gap:.25rem;padding:.4rem .5rem 0;border-bottom:1px solid var(--line);background:#fafbfe;border-radius:12px 12px 0 0;align-items:center;flex-wrap:wrap}.engines .bar button{font:inherit;font-size:.92rem;font-weight:650;border:0;background:none;padding:.45rem .9rem;border-bottom:3px solid transparent;cursor:pointer;color:var(--ink-2)}.engines .bar button[aria-selected=true]{color:var(--accent-2);border-bottom-color:var(--accent)}.engines .pane{padding:.6rem 1.1rem .7rem}.engines .pane>h4{margin:.2rem 0 .5rem;color:var(--accent-2)}.js .engines .pane{display:none}.js .engines .pane.on{display:block}.js .engines .pane>h4{display:none}@media print{.js .engines .pane{display:block}.js .engines .pane>h4{display:block}.engines .bar{display:none}}@media(max-width:520px){.barrow{grid-template-columns:84px 1fr 62px}}main pre{overflow-x:auto;background:var(--code-bg);padding:.8rem 1rem;border-radius:8px;max-width:100%}main{max-width:860px}main ol.st{list-style:none;padding:0}main ol.st>li{display:flex;gap:.8rem;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.65rem .9rem;margin:.45rem 0}main ol.st>li>input{flex:none;width:1.25rem;height:1.25rem;margin:.2rem 0 0;accent-color:var(--green);cursor:pointer}main ol.st>li.done{background:var(--green-soft);border-color:#cfe8d6}.step{min-width:0;flex:1}.purpose{background:#f3f0fb;border:1px solid #dcd3f2;border-radius:10px;padding:1rem 1.2rem;margin:1rem 0 1.4rem}.purpose>:last-child{margin-bottom:0}blockquote{margin:1rem 0;padding:.8rem 1.1rem;background:var(--accent-soft);border-radius:10px}blockquote>:last-child{margin:0}.prog{display:flex;align-items:center;gap:.8rem;padding:.5rem 0 .7rem;font-size:.85rem;color:var(--ink-2)}.prog div{flex:1;height:8px;background:var(--line);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}pre{overflow-x:auto;background:var(--code-bg);padding:.7rem .9rem;border-radius:8px}.code pre{padding:.9rem 1rem}</style></head><body>
+<header class="site-header"><div class="inner"><div class="crumbs"><a href="../index.html">Game Engine Architecture</a><span>›</span><a href="../topic-1.html">Topic 1</a></div><div class="title-row"><h1>Activity 1.4: Into 3D, or Health and Damage</h1></div><div class="crumbs">Week 2 · Friday · about 60 minutes</div><div class="prog"><div><i id="bar"></i></div><span id="txt"></span></div></div></header>
+<main><div class="purpose"><p><strong>Why we do this.</strong> Today you choose what helps you most. Path 1 shows how 2D and 3D differ. Path 2 trains how a programmer thinks.</p><p><strong>It helps with:</strong> Path 1 helps with <em>Differentiate between 2D and 3D engine architectures</em>. Path 2 helps with your first prototype in Topic 2.</p></div><p><strong>You will make:</strong> a small 3D scene, or a health system.</p><blockquote>
+<p><strong>Choose one path.</strong> Is code new for you? Take <strong>Path 2</strong>. Do you feel fine with last class? Take <strong>Path 1</strong>. If your team has time, do both.</p>
+</blockquote>
+<h2>Path 1. Into 3D (50 min)</h2>
+<ol class="st">
+<li><span class="step">Follow the steps for your engine.</span></li>
+</ol>
+<div class="engines"><div class="bar" role="tablist" aria-label="Choose your engine"><button type="button" role="tab" data-e="unity">Unity</button><button type="button" role="tab" data-e="unreal">Unreal</button><button type="button" role="tab" data-e="godot">Godot</button></div><div class="pane" data-e="unity"><h4>Unity</h4><ol class="st">
+<li><span class="step">Create a new project with the template <strong>Universal 3D</strong>.</span></li>
+<li><span class="step">Add a floor: <strong>GameObject &gt; 3D Object &gt; Plane</strong>. Add a player: <strong>3D Object &gt; Cube</strong>, position (0, 0.5, 0).</span></li>
+<li><span class="step">Make a script <code>Mover3D</code>, paste this code, and drag it onto the cube.</span></li>
+</ol>
+<div class="code"><div class="code-head"><span>Mover3D.cs</span><button type="button" class="copy">Copy</button></div><pre><code>// Mover3D.cs
+// Put this on a Cube. It moves on the ground with the arrow keys or WASD.
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class Mover3D : MonoBehaviour
+{
+    public float speed = 5f;     // meters per second
+
+    void Update()
+    {
+        Keyboard k = Keyboard.current;
+        if (k == null) return;
+
+        Vector3 d = Vector3.zero;
+        if (k.leftArrowKey.isPressed  || k.aKey.isPressed) d.x -= 1;
+        if (k.rightArrowKey.isPressed || k.dKey.isPressed) d.x += 1;
+        if (k.downArrowKey.isPressed  || k.sKey.isPressed) d.z -= 1;   // z is forward and back
+        if (k.upArrowKey.isPressed    || k.wKey.isPressed) d.z += 1;   // y is up, so we leave it alone
+
+        transform.position += d.normalized * speed * Time.deltaTime;
+    }
+}</code></pre></div>
+
+<ol class="st">
+<li><span class="step">Move the <strong>Main Camera</strong> up and back, for example (0, 6, −8), and turn it down (rotation x = 35).</span></li>
+<li><span class="step">Press <strong>Play</strong>.</span></li>
+</ol></div><div class="pane" data-e="unreal"><h4>Unreal</h4><ol class="st">
+<li><span class="step">Use your project from last class. Unreal was 3D the whole time!</span></li>
+<li><span class="step">Put your camera behind the cube and a little higher, for example Pitch −30.</span></li>
+<li><span class="step">Open <code>BP_Player</code>. Add a second shape, for example a <strong>Cone</strong> on top, so you see where the front is.</span></li>
+<li><span class="step">Add a floor and three more shapes from <strong>Place Actors &gt; Shapes</strong>.</span></li>
+<li><span class="step">Add one <strong>Point Light</strong> and give it a color. Press <strong>Play</strong>.</span></li>
+</ol></div><div class="pane" data-e="godot"><h4>Godot</h4><ol class="st">
+<li><span class="step">Click <strong>3D Scene</strong>. Add a <strong>MeshInstance3D</strong>. In <strong>Mesh</strong>, choose <strong>New BoxMesh</strong>. This is your player.</span></li>
+<li><span class="step">Add a second <strong>MeshInstance3D</strong> with a <strong>New PlaneMesh</strong>, size 20 × 20. Move it down to y = −0.5. This is the floor.</span></li>
+<li><span class="step">Add a <strong>Camera3D</strong> at (0, 5, 8), rotation x = −30, and a <strong>DirectionalLight3D</strong>, rotation x = −60.</span></li>
+<li><span class="step">Put this script on the box:</span></li>
+</ol>
+<div class="code"><div class="code-head"><span>mover_3d.gd</span><button type="button" class="copy">Copy</button></div><pre><code># mover_3d.gd
+# Put this on a MeshInstance3D (a box). It moves on the ground with the arrow keys.
+extends Node3D
+
+@export var speed := 5.0   # meters per second
+
+func _process(delta: float) -&gt; void:
+    var d := Input.get_vector(&quot;ui_left&quot;, &quot;ui_right&quot;, &quot;ui_up&quot;, &quot;ui_down&quot;)
+    # y is up in Godot, so we move on x and z. Forward is MINUS z.
+    position += Vector3(d.x, 0.0, d.y) * speed * delta</code></pre></div>
+
+<ol class="st">
+<li><span class="step">Press <strong>F6</strong>.</span></li>
+</ol></div></div>
+<ol class="st">
+<li><span class="step">Look at the colored arrows of your object. Which color is up? Which letter is it?</span></li>
+<li><span class="step">Fill in the table for your engine, and for one other engine. Ask another team!</span></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>My engine</th>
+<th>Another engine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which axis is up in 3D?</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Which way is forward?</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>One unit is how long?</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Can I put 2D things into a 3D scene?</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>## Path 2. Health and damage (50 min)</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Think first, then type. That is how professional programmers work.</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<ol class="st">
+<li><span class="step"><strong>Say it in words.</strong> Finish these sentences: <em>The player starts with 100 health. When the player touches a red zone, ... When health is 0, ...</em></span></li>
+<li><span class="step"><strong>Draw it.</strong> Use boxes for actions and a diamond for a question, for example "health = 0?".</span></li>
+<li><span class="step"><strong>Write pseudo-code.</strong> No engine words. Example: <code>WHEN player touches zone: take 10 from health</code>.</span></li>
+<li><span class="step"><strong>Now build it</strong> in your engine.</span></li>
+</ol>
+<div class="engines"><div class="bar" role="tablist" aria-label="Choose your engine"><button type="button" role="tab" data-e="unity">Unity</button><button type="button" role="tab" data-e="unreal">Unreal</button><button type="button" role="tab" data-e="godot">Godot</button></div><div class="pane" data-e="unity"><h4>Unity</h4><ol class="st">
+<li><span class="step">Start with your 2D project from last class. The player has <code>Mover2D</code>.</span></li>
+<li><span class="step">On the player, add a <strong>Box Collider 2D</strong> and a <strong>Rigidbody 2D</strong>. Set <strong>Gravity Scale</strong> to 0.</span></li>
+<li><span class="step">Add this script to the player:</span></li>
+</ol>
+<div class="code"><div class="code-head"><span>PlayerHealth.cs</span><button type="button" class="copy">Copy</button></div><pre><code>// PlayerHealth.cs
+// Put this on the player. The player also needs a Collider2D and a Rigidbody2D.
+using UnityEngine;
+
+public class PlayerHealth : MonoBehaviour
+{
+    public int health = 100;
+
+    public void TakeDamage(int amount)
+    {
+        health = Mathf.Max(0, health - amount);      // never below zero
+        Debug.Log(&quot;Health: &quot; + health);
+        if (health == 0) Debug.Log(&quot;GAME OVER&quot;);
+    }
+
+    // Draws text on the screen. No Canvas is needed.
+    void OnGUI()
+    {
+        GUI.skin.label.fontSize = 28;
+        GUI.Label(new Rect(20, 20, 400, 50), health &gt; 0 ? &quot;Health: &quot; + health : &quot;GAME OVER&quot;);
+    }
+}</code></pre></div>
+
+<ol class="st">
+<li><span class="step">Make a red Square. Add a <strong>Box Collider 2D</strong>, check <strong>Is Trigger</strong>, and add this script:</span></li>
+</ol>
+<div class="code"><div class="code-head"><span>DamageZone.cs</span><button type="button" class="copy">Copy</button></div><pre><code>// DamageZone.cs
+// Put this on a red Square with a BoxCollider2D. Check &quot;Is Trigger&quot; on the collider.
+using UnityEngine;
+
+public class DamageZone : MonoBehaviour
+{
+    public int damage = 10;
+
+    // Runs ONE time when something enters the zone, not on every frame.
+    void OnTriggerEnter2D(Collider2D other)
+    {
+        PlayerHealth player = other.GetComponent&lt;PlayerHealth&gt;();
+        if (player != null) player.TakeDamage(damage);
+    }
+}</code></pre></div></div><div class="pane" data-e="unreal"><h4>Unreal</h4><ol class="st">
+<li><span class="step">In <code>BP_Player</code>, add a variable <code>Health</code> (Integer), default value 100.</span></li>
+<li><span class="step">Make a new Actor Blueprint <code>BP_DamageZone</code>. Add a <strong>Box Collision</strong> and a flat red Cube. Set the cube's collision to <strong>No Collision</strong>.</span></li>
+<li><span class="step">Click the Box Collision and add the event <strong>On Component Begin Overlap</strong>. Then build:</span></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Setting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On Component Begin Overlap</td>
+<td>gives you <em>Other Actor</em></td>
+</tr>
+<tr>
+<td>Cast To BP_Player</td>
+<td>Object = <em>Other Actor</em></td>
+</tr>
+<tr>
+<td>Set Health</td>
+<td><em>Health</em> − 10</td>
+</tr>
+<tr>
+<td>Print String</td>
+<td>the new <em>Health</em></td>
+</tr>
+<tr>
+<td>Branch</td>
+<td><em>Health</em> &lt;= 0</td>
+</tr>
+<tr>
+<td>Print String (True)</td>
+<td>"GAME OVER"</td>
+</tr>
+</tbody>
+</table></div>
+<ol class="st">
+<li><span class="step">In <code>BP_Player</code>, click the Cube and check <strong>Generate Overlap Events</strong>.</span></li>
+</ol></div><div class="pane" data-e="godot"><h4>Godot</h4><ol class="st">
+<li><span class="step">Make a new 2D scene. Add an <strong>Area2D</strong> called <em>Player</em>. Give it two children: a <strong>Sprite2D</strong> with <code>icon.svg</code>, and a <strong>CollisionShape2D</strong> with a <strong>New RectangleShape2D</strong> that is as big as the picture.</span></li>
+<li><span class="step">Put this script on <em>Player</em>:</span></li>
+</ol>
+<div class="code"><div class="code-head"><span>player_health.gd</span><button type="button" class="copy">Copy</button></div><pre><code># player_health.gd
+# Put this on an Area2D that has a CollisionShape2D and a Sprite2D as children.
+# Arrow keys move the player. Damage zones are Area2D nodes in the group &quot;damage&quot;.
+extends Area2D
+
+@export var speed := 300.0
+var health := 100
+
+func _ready() -&gt; void:
+    area_entered.connect(_on_area_entered)   # call our function when we touch an area
+    print(&quot;Health: &quot;, health)
+
+func _process(delta: float) -&gt; void:
+    position += Input.get_vector(&quot;ui_left&quot;, &quot;ui_right&quot;, &quot;ui_up&quot;, &quot;ui_down&quot;) * speed * delta
+
+func _on_area_entered(area: Area2D) -&gt; void:
+    if area.is_in_group(&quot;damage&quot;):
+        health = max(0, health - 10)         # never below zero
+        print(&quot;Health: &quot;, health)
+        if health == 0:
+            print(&quot;GAME OVER&quot;)</code></pre></div>
+
+<ol class="st">
+<li><span class="step">Add a second <strong>Area2D</strong> called <em>Zone</em>, also with a Sprite2D and a CollisionShape2D. Make it red with <strong>Modulate</strong>.</span></li>
+<li><span class="step">Select <em>Zone</em>, open the <strong>Node</strong> panel next to the Inspector, click <strong>Groups</strong>, and add the group <code>damage</code>.</span></li>
+</ol></div></div>
+<h2>You are done when</h2>
+<ul>
+<li>Path 1: your 3D scene runs, and the table is full.</li>
+<li>Path 2: health goes down by 10 every time, and "GAME OVER" appears.</li>
+<li>Your <strong>POST</strong> has two screenshots. For Path 2, add a photo of your drawing and the pseudo-code.</li>
+</ul>
+<h2>If something goes wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Try this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Everything is black in 3D</td>
+<td>You need a light. Also check that the camera looks at your object.</td>
+</tr>
+<tr>
+<td>The player falls out of the world (Unity)</td>
+<td>Set <strong>Gravity Scale</strong> to 0 on the Rigidbody 2D.</td>
+</tr>
+<tr>
+<td>Nothing happens when I touch the zone</td>
+<td>Both things need a collision shape. In Unity the zone needs <strong>Is Trigger</strong>, and the player needs a Rigidbody 2D.</td>
+</tr>
+<tr>
+<td>Godot: no message</td>
+<td>Is the zone in the group <code>damage</code>? The spelling must be the same.</td>
+</tr>
+<tr>
+<td>Health falls very fast</td>
+<td>The damage must run when you <strong>enter</strong> the zone, not on every frame.</td>
+</tr>
+</tbody>
+</table></div><div class="box next"><h4>More help</h4><p><a href="../tools/fix-it.html">Fix It: frequent errors</a> · <a href="../tools/dictionary.html">Engine Dictionary</a> · <a href="https://github.com/isac-artzi/Resources-for-Game-Development-Courses/tree/main/Game%20Engine%20Architecture/Activities/Topic-1-Game-Engine-Fundamentals/Activity-1.4-into-3d-or-health-and-damage">Files of this activity on GitHub</a></p></div></main><footer class="site-footer"><div class="inner"><span>Created by Isac Artzi</span><span>Game Engine Architecture</span></div></footer><script>!function(){document.documentElement.classList.add("js");var e="gea-engine",t="unity";try{t=localStorage.getItem(e)||t}catch(e){}var n=[].slice.call(document.querySelectorAll(".engines"));function c(c,o){if(t=c,n.forEach(function(e){[].forEach.call(e.querySelectorAll(".pane"),function(e){e.classList.toggle("on",e.dataset.e===c)}),[].forEach.call(e.querySelectorAll(".bar button"),function(e){var t=e.dataset.e===c;e.setAttribute("aria-selected",t),e.tabIndex=t?0:-1})}),o)try{localStorage.setItem(e,c)}catch(e){}document.dispatchEvent(new Event("gea:engine"))}n.forEach(function(e){var t=[].slice.call(e.querySelectorAll(".bar button"));t.forEach(function(e,n){e.onclick=function(){var t=e.getBoundingClientRect().top;c(e.dataset.e,!0),window.scrollBy(0,e.getBoundingClientRect().top-t)},e.onkeydown=function(e){var c="ArrowRight"===e.key?1:"ArrowLeft"===e.key?-1:0;if(c){var o=t[(n+c+t.length)%t.length];o.click(),o.focus()}}})}),c(t,!1)}();</script><script>!function(){var e="gea-"+location.pathname.split("/").pop(),t={};try{t=JSON.parse(localStorage.getItem(e)||"{}")}catch(e){}var n=[].slice.call(document.querySelectorAll("main ol.st > li")),o=document.getElementById("bar"),c=document.getElementById("txt");function a(e){var t=e.closest(".pane");return!t||t.classList.contains("on")}function l(){var l=n.filter(a),r=l.filter(function(e){return e.classList.contains("done")}).length;o.style.width=100*r/(l.length||1)+"%",c.textContent=r+" of "+l.length+" steps";try{localStorage.setItem(e,JSON.stringify(t))}catch(e){}}n.forEach(function(e,n){var o=document.createElement("input");o.type="checkbox",o.setAttribute("aria-label","Step done"),o.checked=!!t[n],e.classList.toggle("done",o.checked),e.insertBefore(o,e.firstChild),o.onchange=function(){t[n]=o.checked,e.classList.toggle("done",o.checked),l()}}),document.addEventListener("gea:engine",l),l(),[].forEach.call(document.querySelectorAll("button.copy"),function(e){e.onclick=function(){var t=e.closest(".code").querySelector("code").textContent;if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){e.textContent="Copied",setTimeout(function(){e.textContent="Copy"},1500)});else{var n=document.createRange();n.selectNodeContents(e.closest(".code").querySelector("code"));var o=getSelection();o.removeAllRanges(),o.addRange(n)}}})}();</script></body></html>
